@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import FixtureList from './FixtureList.astro';
+import { url, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
+
+interface Props {
+  team: string;
+  info: { intro?: string | null; photo?: string | null; trainer?: string | null; competition?: string | null };
+}
+const { team, info } = Astro.props;
+
+const players = (await getCollection('players')).filter((p) => p.data.team === team);
+const fixtures = (await getCollection('fixtures')).filter((f) => f.data.team === team);
+const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(byDateAsc);
+const results = fixtures.filter(isPlayed).sort(byDateDesc);
+
+const order = ['Doelman', 'Verdediger', 'Middenvelder', 'Aanvaller', 'Staf'];
+const plural: Record<string, string> = {
+  Doelman: 'Doelmannen',
+  Verdediger: 'Verdedigers',
+  Middenvelder: 'Middenvelders',
+  Aanvaller: 'Aanvallers',
+  Staf: 'Staf',
+};
+const positions = [...order, ...new Set(players.map((p) => p.data.position).filter((p) => !order.includes(p)))];
+const groups = positions
+  .map((position) => ({
+    position,
+    players: players
+      .filter((p) => p.data.position === position)
+      .sort((a, b) => (a.data.number ?? 999) - (b.data.number ?? 999) || a.data.name.localeCompare(b.data.name)),
+  }))
+  .filter((g) => g.players.length > 0);
+---
+
+<Layout title={team} description={info.intro || undefined}>
+  <h1>{team}</h1>
+  {info.photo && <img class="team-photo" src={url(info.photo)} alt={`Ploegfoto ${team}`} />}
+  {info.intro && <p class="prose" style="white-space: pre-line">{info.intro}</p>}
+  {
+    (info.trainer || info.competition) && (
+      <p class="muted">
+        {info.competition}
+        {info.trainer && info.competition && ' · '}
+        {info.trainer && `Trainer: ${info.trainer}`}
+      </p>
+    )
+  }
+
+  <h2>Spelers</h2>
+  {groups.length === 0 && <p class="muted">Nog geen spelers toegevoegd.</p>}
+  {
+    groups.map((group) => (
+      <section>
+        <h3>{plural[group.position] ?? group.position}</h3>
+        <ul class="grid">
+          {group.players.map((p) => (
+            <li class="card">
+              {p.data.photo && <img src={url(p.data.photo)} alt={p.data.name} loading="lazy" />}
+              <h3>{p.data.name}</h3>
+              {typeof p.data.number === 'number' && <p class="muted">Nr. {p.data.number}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <h2>Kalender</h2>
+  <FixtureList fixtures={upcoming} empty="Geen geplande wedstrijden." />
+
+  <h2>Uitslagen</h2>
+  <FixtureList fixtures={results} empty="Nog geen uitslagen." />
+</Layout>

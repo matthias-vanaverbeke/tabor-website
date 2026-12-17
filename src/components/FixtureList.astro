@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { fmtDate, isPlayed, teams, score } from '../lib/util';
+
+interface Props {
+  fixtures: CollectionEntry<'fixtures'>[];
+  showTeam?: boolean;
+  empty: string;
+}
+const { fixtures, showTeam = false, empty } = Astro.props;
+---
+
+{fixtures.length === 0 && <p class="muted">{empty}</p>}
+<ul class="match-list">
+  {
+    fixtures.map((f) => (
+      <li class="card">
+        <div class="match">
+          <span>{teams(f)[0]}</span>
+          <span class="mid">{isPlayed(f) ? score(f) : f.data.time || 'vs'}</span>
+          <span class="away">{teams(f)[1]}</span>
+        </div>
+        <p class="muted">
+          {showTeam && `${f.data.team} · `}
+          {fmtDate(f.data.date, true)}
+          {f.data.competition && ` · ${f.data.competition}`}
+          {!isPlayed(f) && f.data.location && ` · ${f.data.location}`}
+        </p>
+      </li>
+    ))
+  }
+</ul>

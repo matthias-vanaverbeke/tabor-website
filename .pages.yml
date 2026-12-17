@@ -28,11 +28,18 @@ content:
     path: src/content/players
     filename: '{primary}.yml'
     view:
-      fields: [name, number, position]
+      fields: [name, team, number, position]
       primary: name
       sort: [name, number]
     fields:
       - { name: name, label: Naam, type: string, required: true }
+      - name: team
+        label: Ploeg
+        type: select
+        required: true
+        default: Eerste ploeg
+        options:
+          values: [Eerste ploeg, Veteranen]
       - { name: number, label: Rugnummer, type: number }
       - name: position
         label: Positie
@@ -48,7 +55,7 @@ content:
     path: src/content/fixtures
     filename: '{fields.date}-{primary}.yml'
     view:
-      fields: [opponent, date, competition]
+      fields: [opponent, team, date, competition]
       primary: opponent
       sort: [date]
       default:
@@ -56,6 +63,13 @@ content:
         order: desc
     fields:
       - { name: opponent, label: Tegenstander, type: string, required: true }
+      - name: team
+        label: Ploeg
+        type: select
+        required: true
+        default: Eerste ploeg
+        options:
+          values: [Eerste ploeg, Veteranen]
       - { name: date, label: Datum, type: date, required: true }
       - { name: time, label: Aftrap (bv. 15:00), type: string }
       - { name: home, label: Thuiswedstrijd, type: boolean, default: true }
@@ -87,5 +101,28 @@ content:
       - { name: description, label: Korte beschrijving, type: text }
       - { name: email, label: E-mailadres, type: string }
       - { name: address, label: Adres terrein, type: text }
+      - { name: phone, label: Telefoon, type: string }
       - { name: facebook, label: Facebook-link, type: string }
       - { name: instagram, label: Instagram-link, type: string }
+
+  - name: teams
+    label: Ploeginfo
+    type: file
+    path: src/data/teams.json
+    fields:
+      - name: eerstePloeg
+        label: Eerste ploeg
+        type: object
+        fields:
+          - { name: intro, label: Voorstelling, type: text }
+          - { name: photo, label: Ploegfoto, type: image }
+          - { name: trainer, label: Trainer, type: string }
+          - { name: competition, label: Reeks / competitie, type: string }
+      - name: veteranen
+        label: Veteranen
+        type: object
+        fields:
+          - { name: intro, label: Voorstelling, type: text }
+          - { name: photo, label: Ploegfoto, type: image }
+          - { name: trainer, label: Trainer, type: string }
+          - { name: competition, label: Reeks / competitie, type: string }

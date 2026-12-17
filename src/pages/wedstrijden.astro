@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { fmtDate, isPlayed, teams, score, byDateAsc, byDateDesc } from '../lib/util';
+import FixtureList from '../components/FixtureList.astro';
+import { isPlayed, byDateAsc, byDateDesc } from '../lib/util';
 
 const fixtures = await getCollection('fixtures');
 const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(byDateAsc);
@@ -10,45 +11,8 @@ const results = fixtures.filter(isPlayed).sort(byDateDesc);
 
 <Layout title="Wedstrijden">
   <h1>Wedstrijden</h1>
-
   <h2>Kalender</h2>
-  {upcoming.length === 0 && <p class="muted">Geen geplande wedstrijden.</p>}
-  <ul class="match-list">
-    {
-      upcoming.map((f) => (
-        <li class="card">
-          <div class="match">
-            <span>{teams(f)[0]}</span>
-            <span class="mid">{f.data.time || 'vs'}</span>
-            <span class="away">{teams(f)[1]}</span>
-          </div>
-          <p class="muted">
-            {fmtDate(f.data.date, true)}
-            {f.data.competition && ` · ${f.data.competition}`}
-            {f.data.location && ` · ${f.data.location}`}
-          </p>
-        </li>
-      ))
-    }
-  </ul>
-
+  <FixtureList fixtures={upcoming} showTeam empty="Geen geplande wedstrijden." />
   <h2>Uitslagen</h2>
-  {results.length === 0 && <p class="muted">Nog geen uitslagen.</p>}
-  <ul class="match-list">
-    {
-      results.map((f) => (
-        <li class="card">
-          <div class="match">
-            <span>{teams(f)[0]}</span>
-            <span class="mid">{score(f)}</span>
-            <span class="away">{teams(f)[1]}</span>
-          </div>
-          <p class="muted">
-            {fmtDate(f.data.date, true)}
-            {f.data.competition && ` · ${f.data.competition}`}
-          </p>
-        </li>
-      ))
-    }
-  </ul>
+  <FixtureList fixtures={results} showTeam empty="Nog geen uitslagen." />
 </Layout>

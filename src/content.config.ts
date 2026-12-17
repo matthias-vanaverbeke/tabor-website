@@ -3,6 +3,10 @@ import { glob } from 'astro/loaders';
 
 const text = z.string().nullish();
 const num = z.number().nullish();
+const team = z
+  .string()
+  .nullish()
+  .transform((v) => v || 'Eerste ploeg');
 
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
@@ -18,6 +22,7 @@ const players = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/players' }),
   schema: z.object({
     name: z.string(),
+    team,
     number: num,
     position: z.string(),
     photo: text,
@@ -28,6 +33,7 @@ const fixtures = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/fixtures' }),
   schema: z.object({
     opponent: z.string(),
+    team,
     date: z.coerce.date(),
     time: text,
     home: z.boolean().nullish(),

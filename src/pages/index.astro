@@ -1,12 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import FixtureList from '../components/FixtureList.astro';
 import site from '../data/site.json';
-import { url, fmtDate, isPlayed, teams, byDateAsc, byDateDesc } from '../lib/util';
+import { url, fmtDate, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
 
 const news = (await getCollection('news')).sort(byDateDesc).slice(0, 3);
-const next = (await getCollection('fixtures')).filter((f) => !isPlayed(f)).sort(byDateAsc)[0];
-const sponsors = await getCollection('sponsors');
+const upcoming = (await getCollection('fixtures')).filter((f) => !isPlayed(f)).sort(byDateAsc);
+// The next match of each team.
+const next = upcoming.filter((f, i) => upcoming.findIndex((g) => g.data.team === f.data.team) === i);
+const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+
+const facebookEmbed =
+  site.facebook &&
+  `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(site.facebook)}` +
+    '&tabs=timeline&width=340&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false';
+const instagramEmbed = site.instagram && site.instagram.replace(/\/?(\?.*)?$/, '') + '/embed/';
 ---
 
 <Layout>
@@ -15,27 +24,8 @@ const sponsors = await getCollection('sponsors');
     {site.tagline && <p>{site.tagline}</p>}
   </section>
 
-  {
-    next && (
-      <section>
-        <h2>Volgende wedstrijd</h2>
-        <div class="card">
-          <div class="match">
-            <span>{teams(next)[0]}</span>
-            <span class="mid">{next.data.time || 'vs'}</span>
-            <span class="away">{teams(next)[1]}</span>
-          </div>
-          <p class="muted">
-            {fmtDate(next.data.date, true)}
-            {next.data.location && ` · ${next.data.location}`}
-          </p>
-        </div>
-      </section>
-    )
-  }
-
   <div class="section-head">
-    <h2>Laatste nieuws</h2>
+    <h2>Nieuws</h2>
     <a href={url('/nieuws/')}>Alle berichten</a>
   </div>
   {news.length === 0 && <p class="muted">Nog geen nieuws.</p>}
@@ -43,7 +33,7 @@ const sponsors = await getCollection('sponsors');
     {
       news.map((post) => (
         <li class="card">
-          {post.data.image && <img src={url(post.data.image)} alt="" loading="lazy" />}
+          {post.data.image && <img src={url(post.data.image)} alt="" loading="lazy" style="object-position: top" />}
           <h3>
             <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
           </h3>
@@ -55,14 +45,48 @@ const sponsors = await getCollection('sponsors');
   </ul>
 
   {
+    next.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>Volgende wedstrijden</h2>
+          <a href={url('/wedstrijden/')}>Volledige kalender</a>
+        </div>
+        <FixtureList fixtures={next} showTeam empty="" />
+      </section>
+    )
+  }
+
+  {
+    (facebookEmbed || instagramEmbed) && (
+      <section>
+        <h2>Volg ons</h2>
+        <div class="embeds">
+          {facebookEmbed && (
+            <iframe src={facebookEmbed} title={`${site.name} op Facebook`} height="500" loading="lazy" scrolling="no" />
+          )}
+          {instagramEmbed && (
+            <iframe src={instagramEmbed} title={`${site.name} op Instagram`} height="500" loading="lazy" scrolling="no" />
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
     sponsors.length > 0 && (
-      <>
+      <section>
         <div class="section-head">
           <h2>Sponsors</h2>
           <a href={url('/sponsors/')}>Alle sponsors</a>
         </div>
-        <p>{sponsors.map((s) => s.data.name).join(' · ')}</p>
-      </>
+        <ul class="logos">
+          {sponsors.map((s) => (
+            <li>
+              {s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} loading="lazy" /> : s.data.name}
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
 </Layout>

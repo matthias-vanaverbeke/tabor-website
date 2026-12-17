@@ -1,11 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import site from '../data/site.json';
+
+const mapEmbed =
+  site.address && `https://www.google.com/maps?q=${encodeURIComponent(site.address.replace(/\s+/g, ' '))}&output=embed`;
+const mapLink =
+  site.address &&
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.replace(/\s+/g, ' '))}`;
 ---
 
 <Layout title="Contact">
+  <h1>Contact</h1>
   <div class="prose">
-    <h1>Contact</h1>
     {site.description && <p>{site.description}</p>}
     {
       site.email && (
@@ -14,7 +20,34 @@ import site from '../data/site.json';
         </p>
       )
     }
-    {site.address && <p style="white-space: pre-line">{site.address}</p>}
-    {!site.email && !site.address && <p class="muted">Contactgegevens volgen binnenkort.</p>}
+    {
+      site.phone && (
+        <p>
+          Telefoon: <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>
+        </p>
+      )
+    }
+    {
+      (site.facebook || site.instagram) && (
+        <p>
+          {site.facebook && <a href={site.facebook}>Facebook</a>}
+          {site.facebook && site.instagram && ' · '}
+          {site.instagram && <a href={site.instagram}>Instagram</a>}
+        </p>
+      )
+    }
+    {!site.email && !site.phone && !site.address && <p class="muted">Contactgegevens volgen binnenkort.</p>}
   </div>
+  {
+    site.address && (
+      <section>
+        <h2>Terrein</h2>
+        <p style="white-space: pre-line">{site.address}</p>
+        <iframe class="map" src={mapEmbed} title="Kaart met het terrein" height="380" loading="lazy" />
+        <p>
+          <a href={mapLink}>Open in Google Maps</a>
+        </p>
+      </section>
+    )
+  }
 </Layout>
