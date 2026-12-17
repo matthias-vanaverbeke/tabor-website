@@ -719,3 +719,8 @@ ul.plain {
   border: 2px solid var(--line);
   box-shadow: none;
 }
+@media (max-width: 40rem) {
+  .board-under {
+    margin-top: -1.25rem;
+  }
+}
