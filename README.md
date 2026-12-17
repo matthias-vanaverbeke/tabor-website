@@ -1,4 +1,4 @@
-# Tabor website
+# FC Tabor Heverlee website
 
 Astro site for the team, deployed to GitHub Pages and edited through [Pages CMS](https://pagescms.org).
 
