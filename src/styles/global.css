@@ -1,13 +1,14 @@
 :root {
-  /* Club palette: the navy and yellow of the kit, on the green of the pitch. */
+  /* Club palette: the navy and yellow of the kit. */
   --navy: #0b1b3d;
   --ink: #0f1a33;
   --muted: #586156;
   --chalk: #fff;
   --paper: #f2f5ef;
   --line: #d9dfd4;
-  --pitch: #1f6b43;
-  --pitch-dark: #185736;
+  /* Heading bands: mown stripes in two blues, with chalk lines. */
+  --pitch: #17367a;
+  --pitch-dark: #122c66;
   --yellow: #e6d21a;
   --display: 'Bricolage Grotesque Variable', 'Arial Black', system-ui, sans-serif;
   --body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -37,7 +38,7 @@ a {
   text-underline-offset: 0.18em;
 }
 a:hover {
-  text-decoration-color: var(--pitch);
+  text-decoration-color: var(--yellow);
 }
 :focus-visible {
   outline: 3px solid var(--yellow);
@@ -196,7 +197,7 @@ ul.plain {
   fill: none;
   stroke: var(--chalk);
   stroke-width: 3;
-  opacity: 0.4;
+  opacity: 0.28;
   pointer-events: none;
 }
 .pitch > .wrap {
@@ -278,6 +279,9 @@ ul.plain {
   background: var(--chalk);
   border-color: var(--chalk);
   color: var(--navy);
+}
+.page-head {
+  border-bottom: 5px solid var(--yellow);
 }
 .page-head > .wrap {
   padding-top: 2.25rem;
