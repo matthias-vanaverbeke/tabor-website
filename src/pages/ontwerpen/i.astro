@@ -1,0 +1,192 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/figtree';
+import BackChip from '../../components/BackChip.astro';
+import { getHome } from '../../lib/home';
+const h = await getHome();
+const { site } = h;
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ontwerp I, Clubhuis | {site.name}</title>
+  </head>
+  <body class="vi">
+    <section class="hero">
+      <img class="bg" src={h.photo} alt="Het terrein van FC Tabor wordt gemaaid" />
+      <header>
+        <a class="brand" href="#top"><img src={h.logo} alt="" />{site.name}</a>
+        <nav><a href="#nieuws">Nieuws</a><a href="#ploegen">Ploegen</a><a href="#match">Wedstrijden</a><a href="#sponsors">Sponsors</a><a href="#contact">Contact</a></nav>
+      </header>
+      <div class="welcome" id="top">
+        <h1>Welkom bij {site.name}</h1>
+        <p class="links"><a href="#match">Volgende wedstrijd</a><a href="#contact">Kom meespelen</a></p>
+      </div>
+    </section>
+
+    <section class="pillars">
+      <h2>Pijlers</h2>
+      <ul>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7l4 3-1.5 5h-5L8 10z"></path></svg>
+          <div>
+            <h3>Voetbal uit liefde</h3>
+            <p>Bij Tabor spelen we omdat we het graag doen. Winnen is mooi, samen spelen is beter.</p>
+          </div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"></circle><circle cx="16" cy="9" r="3"></circle><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M13 14.5c.9-.3 1.9-.5 3-.5 3 0 5.500 2 5.500 5"></path></svg>
+          <div>
+            <h3>Twee ploegen</h3>
+            <p>Een eerste ploeg en een veteranenploeg, onder één dak en met één kantine.</p>
+          </div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"></path></svg>
+          <div>
+            <h3>Een warme club</h3>
+            <p>Spelers, vrijwilligers en supporters kennen elkaar hier bij naam.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about">
+      <h2>{site.name}</h2>
+      <div>
+        <p><strong>{site.tagline}.</strong></p>
+        <p>{site.description}</p>
+        <p><strong>Ontdek onze ploegen, kom kijken en word deel van Tabor.</strong></p>
+      </div>
+    </section>
+
+    <section class="news" id="nieuws">
+      {
+        h.news.map((n) => (
+          <a href={n.href}>
+            <h3>{n.title}</h3>
+            <p>{n.summary}</p>
+            <span>{n.date}</span>
+          </a>
+        ))
+      }
+    </section>
+
+    <section class="promo" id="match">
+      <div class="card">
+        <h2>{h.next ? `${h.next.home} tegen ${h.next.away}` : 'Kom eens kijken'}</h2>
+        <div>
+          {
+            h.next && (
+              <p>
+                {h.next.weekday} {h.next.day} {h.next.month} om <strong>{h.next.time}</strong>, {h.next.team.toLowerCase()}.
+              </p>
+            )
+          }
+          {
+            h.results[0] && (
+              <p>
+                Laatste uitslag: {h.results[0].home} tegen {h.results[0].away}, <strong>{h.results[0].score}</strong>.
+              </p>
+            )
+          }
+          <p><strong>Supporters zijn welkom, de toegang is vrij.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="squads" id="ploegen">
+      {
+        h.squads.map((s) => (
+          <a href={s.href}>
+            <h3>{s.name}</h3>
+            <span>{s.label}</span>
+          </a>
+        ))
+      }
+    </section>
+
+    <section class="sponsors" id="sponsors">
+      <h2>Onze sponsors</h2>
+      <div>{h.sponsors.map((s) => <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} /> : s.name}</a>)}</div>
+    </section>
+
+    <footer id="contact">
+      <ul>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li style="white-space:pre-line">{site.address}</li>
+        <li><a href={site.facebook}>Facebook</a></li>
+        <li><a href={site.instagram}>Instagram</a></li>
+      </ul>
+      <iframe src={h.map} title="Kaart met het terrein" loading="lazy"></iframe>
+    </footer>
+
+    <section class="closing">
+      <h2>Kom meespelen</h2>
+      <p class="links"><a href={`mailto:${site.email}`}>Stuur een mailtje</a><a href={h.squads[0].rbfa}>Kalender op RBFA</a></p>
+    </section>
+    <BackChip label="I Clubhuis" />
+  </body>
+</html>
+
+<style is:global>
+  .vi { margin: 0; background: #fff; color: #2a2f3a; font: 400 1rem/1.75 'Figtree Variable', system-ui, sans-serif; }
+  .vi * { box-sizing: border-box; }
+  .vi a { color: inherit; }
+  .vi h1, .vi h2, .vi h3, .vi .brand { font-family: 'Fraunces Variable', Georgia, serif; font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; }
+  .vi .hero { position: relative; min-height: min(82vh, 40rem); display: grid; grid-template-rows: auto 1fr; color: #fff; background: #0b1b3d; }
+  .vi .hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .vi .hero::after { content: ''; position: absolute; inset: 0; background: rgb(6 14 34 / 0.62); }
+  .vi header, .vi .welcome { position: relative; z-index: 1; }
+  .vi header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 2rem; padding: 1.1rem max(1.25rem, calc(50vw - 36rem)); }
+  .vi .brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; text-decoration: none; }
+  .vi .brand img { height: 2.6rem; }
+  .vi nav { display: flex; gap: 1.6rem; overflow-x: auto; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+  .vi nav a { text-decoration: none; white-space: nowrap; }
+  .vi .welcome { align-self: center; text-align: center; padding: 2rem 1.25rem 4rem; }
+  .vi h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 2rem; }
+  .vi .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem 2rem; margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+  .vi .links a { text-decoration: none; padding-bottom: 0.35rem; border-bottom: 2px solid #e6d21a; }
+  .vi .pillars { background: #071127; color: #fff; padding: 2.5rem max(1.25rem, calc(50vw - 30rem)) 3rem; }
+  .vi .pillars h2 { text-align: center; font-size: 1.5rem; margin: 0 0 2rem; }
+  .vi .pillars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .vi .pillars li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.9rem; }
+  .vi .pillars svg { width: 2.2rem; height: 2.2rem; fill: none; stroke: #e6d21a; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .vi .pillars h3 { font-size: 1.1rem; margin: 0 0 0.3rem; }
+  .vi .pillars p { margin: 0; color: #b9c2d8; font-size: 0.95rem; line-height: 1.6; }
+  .vi .about, .vi .news, .vi .promo, .vi .squads, .vi .sponsors { padding-left: max(1.25rem, calc(50vw - 30rem)); padding-right: max(1.25rem, calc(50vw - 30rem)); }
+  .vi .about { display: grid; gap: 1rem 3rem; padding-top: 4rem; padding-bottom: 2rem; }
+  @media (min-width: 46rem) { .vi .about { grid-template-columns: 1fr 2.2fr; } .vi .about h2 { text-align: right; } }
+  .vi .about h2 { font-size: 1.9rem; margin: 0; color: #0b1b3d; }
+  .vi .about p { margin: 0 0 0.9rem; color: #5a6273; }
+  .vi .about strong { color: #0b1b3d; }
+  .vi .news { display: grid; gap: 0; padding-top: 1rem; padding-bottom: 3rem; }
+  .vi .news a { display: block; text-decoration: none; padding: 1.6rem 0; border-top: 1px solid #e4e7ee; }
+  @media (min-width: 46rem) { .vi .news a { margin-left: calc((100% - 3rem) / 3.2 + 3rem); } }
+  .vi .news h3 { font-size: 1.5rem; margin: 0 0 0.4rem; color: #0b1b3d; }
+  .vi .news p { margin: 0 0 0.3rem; color: #5a6273; }
+  .vi .news span { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8a91a1; }
+  .vi .card { display: grid; gap: 1rem 3rem; border: 1px solid #e4e7ee; padding: 2.25rem; box-shadow: 0 0.5rem 2rem rgb(11 27 61 / 0.05); }
+  @media (min-width: 46rem) { .vi .card { grid-template-columns: 1fr 1.6fr; align-items: center; } }
+  .vi .card h2 { font-size: 1.6rem; margin: 0; color: #0b1b3d; }
+  .vi .card p { margin: 0 0 0.6rem; color: #5a6273; }
+  .vi .card strong { color: #0b1b3d; }
+  .vi .squads { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding-top: 3.5rem; }
+  .vi .squads a { text-decoration: none; text-align: center; padding: 2.5rem 1rem; background: #071127; color: #fff; }
+  .vi .squads h3 { font-size: 1.8rem; margin: 0 0 0.3rem; }
+  .vi .squads span { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: #e6d21a; }
+  .vi .sponsors { text-align: center; padding-top: 4rem; padding-bottom: 4rem; }
+  .vi .sponsors h2 { font-size: 1.7rem; margin: 0 0 2rem; color: #0b1b3d; }
+  .vi .sponsors div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2rem 3.5rem; }
+  .vi .sponsors img { height: 3.4rem; max-width: 12rem; object-fit: contain; display: block; }
+  .vi footer { background: #f1f2f5; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); padding: 3rem max(1.25rem, calc(50vw - 30rem)); }
+  .vi footer ul { list-style: none; margin: 0; padding: 0; color: #5a6273; }
+  .vi footer li { padding: 0.35rem 0; }
+  .vi footer iframe { width: 100%; height: 14rem; border: 0; filter: grayscale(1); }
+  .vi .closing { text-align: center; padding: 4rem 1.25rem 6rem; color: #0b1b3d; }
+  .vi .closing h2 { font-size: 1.7rem; margin: 0 0 1.5rem; }
+</style>
