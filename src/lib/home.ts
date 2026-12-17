@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import site from '../data/site.json';
 import teams from '../data/teams.json';
-import { getMatches, isPlayed, soonestFirst, latestFirst, score, type Match } from './matches';
+import { getMatches, getRanking, isPlayed, soonestFirst, latestFirst, score, type Match } from './matches';
 import { url, fmtDate, dateParts, byDateDesc } from './util';
 
 /** Everything a homepage design needs, already formatted, so each design only handles layout. */
@@ -28,6 +28,8 @@ export async function getHome() {
       time: m.time ?? '',
       score: isPlayed(m) ? score(m) : '',
       competition: m.competition ?? '',
+      iso: `${m.date.toISOString().slice(0, 10)}T${m.time || '00:00'}:00`,
+      atHome: m.home === site.name,
     };
   };
   const all = await getMatches();
@@ -41,8 +43,8 @@ export async function getHome() {
   const count = (team: string) => players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
   const label = (n: number) => (n === 1 ? '1 speler' : `${n} spelers`);
   const squads = [
-    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg'), label: label(count('Eerste ploeg')), next: nextOf('Eerste ploeg'), last: lastOf('Eerste ploeg') },
-    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen'), label: label(count('Veteranen')), next: nextOf('Veteranen'), last: lastOf('Veteranen') },
+    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg'), label: label(count('Eerste ploeg')), next: nextOf('Eerste ploeg'), last: lastOf('Eerste ploeg'), upcoming: allUpcoming.filter((m) => m.team === 'Eerste ploeg').slice(0, 5), ranking: getRanking('Eerste ploeg') },
+    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen'), label: label(count('Veteranen')), next: nextOf('Veteranen'), last: lastOf('Veteranen'), upcoming: allUpcoming.filter((m) => m.team === 'Veteranen').slice(0, 5), ranking: getRanking('Veteranen') },
   ];
   const sponsors = (await getCollection('sponsors'))
     .sort((a, b) => a.data.name.localeCompare(b.data.name))

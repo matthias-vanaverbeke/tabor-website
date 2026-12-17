@@ -1,0 +1,279 @@
+---
+import '@fontsource-variable/outfit';
+import BackChip from '../../components/BackChip.astro';
+import { getHome } from '../../lib/home';
+const h = await getHome();
+const { site } = h;
+const lead = h.news[0];
+const short = (w: string) => w.slice(0, 2);
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ontwerp K, Stadion | {site.name}</title>
+  </head>
+  <body class="vk">
+    <section class="hero" id="top">
+      <img class="bg" src={h.photo} alt="Het terrein van FC Tabor wordt gemaaid" />
+      <div class="util">
+        <span>
+          <a href={h.squads[0].rbfa}>Kalender</a><a href="#ploegen">Ploegen</a><a href="#contact">Kom meespelen</a>
+        </span>
+        <span><a href={site.facebook}>Facebook</a><a href={site.instagram}>Instagram</a></span>
+      </div>
+      <header>
+        <a class="brand" href="#top"><img src={h.logo} alt="" />{site.name}</a>
+        <nav><a href="#nieuws">Nieuws</a><a href="#wedstrijden">Wedstrijden</a><a href="#ploegen">Ploegen</a><a href="#sponsors">Sponsors</a></nav>
+        <a class="pill" href="#contact">Contact</a>
+      </header>
+      <div class="stage">
+        <div class="headline">
+          <h1>{lead ? lead.title : site.name}</h1>
+          <a class="pill solid" href={lead ? lead.href : '#nieuws'}>Lees meer</a>
+        </div>
+        <aside class="glass">
+          <h2>Volgende match</h2>
+          <input type="radio" name="hm" id="hm0" checked /><label for="hm0">{h.squads[0].name}</label>
+          <input type="radio" name="hm" id="hm1" /><label for="hm1">{h.squads[1].name}</label>
+          {
+            h.squads.map((s, i) => (
+              <div class={`pane hp${i}`}>
+                {s.next ? (
+                  <>
+                    <p class="when">
+                      {s.next.weekday} {s.next.day} {s.next.month}
+                    </p>
+                    <p class="duel">
+                      <span>{s.next.home}</span>
+                      <b>{s.next.time}</b>
+                      <span>{s.next.away}</span>
+                    </p>
+                    <p class="count" data-kickoff={s.next.iso}>
+                      <span><b>--</b>dagen</span>
+                      <span><b>--</b>uren</span>
+                      <span><b>--</b>minuten</span>
+                      <span><b>--</b>seconden</span>
+                    </p>
+                  </>
+                ) : (
+                  <p class="when">Nog geen wedstrijd ingevoerd.</p>
+                )}
+              </div>
+            ))
+          }
+        </aside>
+      </div>
+    </section>
+
+    <section id="nieuws">
+      <div class="head">
+        <h2>Laatste nieuws</h2>
+        <a class="pill grey" href={lead ? lead.href : '#'}>Nieuws</a>
+      </div>
+      <div class="cards">
+        {
+          h.news.map((n) => (
+            <a href={n.href}>
+              <img src={n.image ?? h.photo} alt="" />
+              <p class="meta"><span class="tag">Club</span>{n.date}</p>
+              <p class="title">{n.title}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="grey" id="wedstrijden">
+      <div class="head">
+        <h2>Komende wedstrijden</h2>
+      </div>
+      <div class="tabs">
+        <input type="radio" name="fx" id="fx0" checked /><label for="fx0">{h.squads[0].name}</label>
+        <input type="radio" name="fx" id="fx1" /><label for="fx1">{h.squads[1].name}</label>
+        {
+          h.squads.map((s, i) => (
+            <div class={`pane fp${i}`}>
+              {s.upcoming.length === 0 && <p class="none">Nog geen wedstrijden ingevoerd voor deze ploeg.</p>}
+              {s.upcoming.map((m) => (
+                <div class="row">
+                  <span class="d">
+                    {short(m.weekday)}, {m.day} {m.month}
+                  </span>
+                  <span class="t">{m.time}</span>
+                  <span class="m">
+                    {m.home} <i>tegen</i> {m.away}
+                  </span>
+                  <span class="pill small">{m.atHome ? 'Thuis' : 'Uit'}</span>
+                </div>
+              ))}
+              <p><a class="pill dark" href={s.rbfa}>Volledige kalender</a></p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>Laatste uitslagen</h3>
+          {h.results.length === 0 && <p class="none">Nog geen uitslagen.</p>}
+          {
+            h.results.map((m) => (
+              <div class="res">
+                <span>{m.home}</span>
+                <b>{m.score}</b>
+                <span>{m.away}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div>
+          <h3>Klassement</h3>
+          {
+            h.squads[0].ranking.length > 0 ? (
+              <table>
+                <tr><th>#</th><th>Ploeg</th><th>M</th><th>Ptn</th></tr>
+                {h.squads[0].ranking.map((r, i) => (
+                  <tr class:list={{ us: /tabor/i.test(r.team) }}>
+                    <td>{i + 1}</td><td>{r.team}</td><td>{r.played}</td><td>{r.points}</td>
+                  </tr>
+                ))}
+              </table>
+            ) : (
+              <p class="none">Het klassement volgt. Bekijk het intussen <a href={h.squads[0].rbfa}>op RBFA</a>.</p>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="promo" id="ploegen">
+      <h2>Meer dan toeschouwer. Kom meespelen.</h2>
+      <p>
+        {h.squads.map((s) => <a class="pill solid" href={s.href}>{s.name}, {s.label}</a>)}
+      </p>
+    </section>
+
+    <section class="partners" id="sponsors">
+      {h.sponsors.map((s) => <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} /> : s.name}</a>)}
+    </section>
+
+    <footer id="contact">
+      <div>
+        <h3>{site.name}</h3>
+        <p style="white-space:pre-line">{site.address}</p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p><a href={site.facebook}>Facebook</a> &nbsp; <a href={site.instagram}>Instagram</a></p>
+      </div>
+      <iframe src={h.map} title="Kaart met het terrein" loading="lazy"></iframe>
+    </footer>
+    <BackChip label="K Stadion" />
+
+    <script is:inline>
+      (function () {
+        var boxes = document.querySelectorAll('.count[data-kickoff]');
+        function tick() {
+          boxes.forEach(function (box) {
+            var left = Math.max(0, new Date(box.dataset.kickoff).getTime() - Date.now());
+            var s = Math.floor(left / 1000);
+            var parts = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+            box.querySelectorAll('b').forEach(function (b, i) {
+              b.textContent = String(parts[i]).padStart(2, '0');
+            });
+          });
+        }
+        if (boxes.length) {
+          tick();
+          setInterval(tick, 1000);
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .vk { margin: 0; overflow-x: clip; background: #fff; color: #10182e; font: 400 1rem/1.55 'Outfit Variable', system-ui, sans-serif; }
+  .vk * { box-sizing: border-box; }
+  .vk a { color: inherit; }
+  .vk h1, .vk h2, .vk h3 { font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.02; margin: 0; }
+  .vk .util, .vk header, .vk .stage, .vk section:not(.hero), .vk footer { padding-left: max(1.25rem, calc(50vw - 35rem)); padding-right: max(1.25rem, calc(50vw - 35rem)); }
+  .vk .hero { position: relative; color: #fff; background: #0b1b3d; }
+  .vk .hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .vk .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(5 12 30 / 0.85), rgb(5 12 30 / 0.35) 45%, rgb(5 12 30 / 0.75)); }
+  .vk .hero > :not(.bg) { position: relative; z-index: 1; }
+  .vk .util { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.85rem; padding-top: 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid rgb(255 255 255 / 0.3); }
+  .vk .util a { text-decoration: none; margin-right: 1.4rem; white-space: nowrap; }
+  .vk .util span:last-child a { margin: 0 0 0 1.2rem; }
+  .vk header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; padding-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgb(255 255 255 / 0.3); }
+  .vk .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; text-transform: uppercase; font-size: 1.15rem; text-decoration: none; }
+  .vk .brand img { height: 2.6rem; }
+  .vk nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; margin-right: auto; max-width: 100%; }
+  .vk nav a { text-decoration: none; }
+  .vk .pill { display: inline-block; text-decoration: none; padding: 0.45rem 1.1rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.6); background: rgb(255 255 255 / 0.15); white-space: nowrap; }
+  .vk .pill.solid { background: #fff; color: #10182e; border-color: #fff; }
+  .vk .pill.grey { background: #eceef2; border-color: #eceef2; }
+  .vk .pill.dark { background: #0b1b3d; color: #fff; border-color: #0b1b3d; }
+  .vk .pill.small { padding: 0.15rem 0.8rem; font-size: 0.85rem; background: #e6d21a; border-color: #e6d21a; color: #10182e; }
+  .vk .stage { display: grid; gap: 2rem; align-items: end; padding-top: clamp(3rem, 12vw, 9rem); padding-bottom: clamp(2rem, 6vw, 4rem); }
+  @media (min-width: 58rem) { .vk .stage { grid-template-columns: 1fr 19rem; } }
+  .vk h1 { font-size: clamp(2rem, 6.5vw, 3.6rem); max-width: 12em; margin-bottom: 1.25rem; text-wrap: balance; }
+  .vk .glass { background: rgb(8 16 38 / 0.62); backdrop-filter: blur(6px); border-radius: 0.8rem; padding: 1.4rem 1.2rem; text-align: center; border-top: 4px solid #e6d21a; }
+  .vk .glass h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+  .vk input[type='radio'] { position: absolute; opacity: 0; }
+  .vk .glass label, .vk .tabs label { display: inline-block; cursor: pointer; text-transform: uppercase; font-size: 0.9rem; padding: 0.3rem 0.8rem 0.5rem; border-bottom: 2px solid transparent; opacity: 0.7; }
+  .vk input:checked + label { opacity: 1; border-bottom-color: currentColor; }
+  .vk input:focus-visible + label { outline: 2px solid #e6d21a; }
+  .vk .pane { display: none; }
+  .vk #hm0:checked ~ .hp0, .vk #hm1:checked ~ .hp1, .vk #fx0:checked ~ .fp0, .vk #fx1:checked ~ .fp1 { display: block; }
+  .vk .when { margin: 1rem 0 0.8rem; }
+  .vk .duel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.6rem; align-items: center; margin: 0; font-size: 0.9rem; line-height: 1.2; }
+  .vk .duel b { font-size: 1.5rem; font-weight: 800; }
+  .vk .count { display: flex; justify-content: center; gap: 0.9rem; margin: 1rem 0 0; }
+  .vk .count span { display: grid; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .vk .count b { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .vk section:not(.hero) { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .vk .grey { background: #f3f4f7; }
+  .vk .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+  .vk .head h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+  .vk .cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .vk .cards a { text-decoration: none; display: grid; gap: 0.5rem; align-content: start; }
+  .vk .cards img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 100%; border-radius: 0.6rem; }
+  .vk .meta { margin: 0; font-size: 0.85rem; color: #6a7389; display: flex; align-items: center; gap: 0.6rem; }
+  .vk .tag { background: #0b1b3d; color: #fff; border-radius: 999px; padding: 0.1rem 0.7rem; }
+  .vk .title { margin: 0; font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+  .vk .tabs label { color: #10182e; }
+  .vk .tabs .pane { margin-top: 1rem; }
+  .vk .row { display: grid; grid-template-columns: 6.5rem 3.5rem 1fr auto; gap: 0.75rem; align-items: center; background: #fff; border-radius: 0.6rem; padding: 0.9rem 1rem; margin-bottom: 0.6rem; }
+  .vk .row .d { text-transform: uppercase; font-weight: 800; font-size: 0.9rem; }
+  .vk .row .t { color: #6a7389; }
+  .vk .row .m { font-weight: 600; }
+  .vk .row i { font-style: normal; font-weight: 400; color: #6a7389; }
+  @media (max-width: 36rem) { .vk .row { grid-template-columns: 1fr auto; } .vk .row .t { text-align: right; } .vk .row .m { grid-column: 1; } }
+  .vk .none { color: #6a7389; }
+  .vk .two { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-top: 3rem; }
+  .vk .two h3 { font-size: 1.3rem; margin-bottom: 1rem; }
+  .vk .res { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: center; background: #fff; border-radius: 0.6rem; padding: 0.8rem 1rem; margin-bottom: 0.6rem; }
+  .vk .res span:last-child { text-align: right; }
+  .vk .res b { background: #0b1b3d; color: #fff; border-radius: 0.4rem; padding: 0.15rem 0.6rem; white-space: nowrap; }
+  .vk table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 0.6rem; overflow: hidden; }
+  .vk th, .vk td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid #eceef2; }
+  .vk tr.us td { background: #e6d21a; font-weight: 600; }
+  .vk .promo { background: #0b1b3d; color: #fff; text-align: center; }
+  .vk .promo h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin-bottom: 1.5rem; }
+  .vk .promo p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 0; }
+  .vk .partners { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem 3.5rem; }
+  .vk .partners img { height: 3.2rem; max-width: 11rem; object-fit: contain; display: block; }
+  .vk footer { background: #070f24; color: #fff; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); padding-top: 3rem; padding-bottom: 5rem; }
+  .vk footer h3 { font-size: 1.2rem; margin-bottom: 0.8rem; }
+  .vk footer p { margin: 0 0 0.5rem; color: #c3cbe0; }
+  .vk footer iframe { width: 100%; height: 14rem; border: 0; border-radius: 0.6rem; }
+  @media (max-width: 40rem) {
+    .vk .util span:first-child a:not(:first-child) { display: none; }
+    .vk header { gap: 0.4rem 1rem; }
+    .vk nav { order: 3; width: 100%; gap: 0.1rem 1.1rem; font-size: 0.95rem; }
+    .vk header .pill { margin-left: auto; }
+  }
+</style>
