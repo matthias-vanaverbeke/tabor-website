@@ -1,0 +1,42 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { url, fmtDate } from '../lib/util';
+import { routes, ui, pick, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  post: CollectionEntry<'news'>;
+}
+const { lang, post } = Astro.props;
+const t = ui[lang];
+const { Content } = await render(post);
+const english = lang === 'en' && post.data.bodyEn ? post.data.bodyEn.split(/\n\s*\n/).filter(Boolean) : null;
+const other = lang === 'nl' ? 'en' : 'nl';
+---
+
+<Layout
+  title={pick(lang, post.data.title, post.data.titleEn)}
+  description={pick(lang, post.data.summary, post.data.summaryEn) || undefined}
+  intro={fmtDate(post.data.date, false, lang)}
+  lang={lang}
+  page="news"
+  altPath={`${routes.news[other]}${post.id}/`}
+>
+  <article class="prose">
+    {post.data.image && <img src={url(post.data.image)} alt="" />}
+    {
+      english ? (
+        english.map((p) => <p style="white-space: pre-line">{p}</p>)
+      ) : (
+        <>
+          {lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
+          <div lang="nl">
+            <Content />
+          </div>
+        </>
+      )
+    }
+    <p><a href={url(routes.news[lang])}>{t.backToNews}</a></p>
+  </article>
+</Layout>

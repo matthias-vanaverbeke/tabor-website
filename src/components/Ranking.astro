@@ -1,11 +1,15 @@
 ---
 import { getRanking, lastSynced } from '../lib/matches';
 import { fmtDate } from '../lib/util';
+import { ui, type Lang } from '../i18n';
 
 interface Props {
   team: string;
+  lang?: Lang;
 }
-const { team } = Astro.props;
+const { team, lang = 'nl' } = Astro.props;
+const t = ui[lang];
+const c = t.rankCols;
 const rows = getRanking(team);
 const synced = lastSynced(team);
 const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -14,33 +18,21 @@ const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 {
   rows.length > 0 && (
     <>
-      <h2>Klassement</h2>
+      <h2>{t.ranking}</h2>
       <div class="ranking">
         <table>
           <thead>
             <tr>
               <th scope="col" class="num">
-                <abbr title="Plaats">#</abbr>
+                <abbr title={c.pos}>#</abbr>
               </th>
-              <th scope="col">Ploeg</th>
-              <th scope="col" class="num">
-                <abbr title="Gespeeld">M</abbr>
-              </th>
-              <th scope="col" class="num wide">
-                <abbr title="Gewonnen">W</abbr>
-              </th>
-              <th scope="col" class="num wide">
-                <abbr title="Gelijk">G</abbr>
-              </th>
-              <th scope="col" class="num wide">
-                <abbr title="Verloren">V</abbr>
-              </th>
-              <th scope="col" class="num">
-                <abbr title="Doelsaldo">+/-</abbr>
-              </th>
-              <th scope="col" class="num">
-                <abbr title="Punten">Ptn</abbr>
-              </th>
+              <th scope="col">{c.team}</th>
+              <th scope="col" class="num"><abbr title={c.played[1]}>{c.played[0]}</abbr></th>
+              <th scope="col" class="num wide"><abbr title={c.won[1]}>{c.won[0]}</abbr></th>
+              <th scope="col" class="num wide"><abbr title={c.drawn[1]}>{c.drawn[0]}</abbr></th>
+              <th scope="col" class="num wide"><abbr title={c.lost[1]}>{c.lost[0]}</abbr></th>
+              <th scope="col" class="num"><abbr title={c.diff[1]}>{c.diff[0]}</abbr></th>
+              <th scope="col" class="num"><abbr title={c.points[1]}>{c.points[0]}</abbr></th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +51,11 @@ const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
           </tbody>
         </table>
       </div>
-      {synced && <p class="muted" style="margin-top: 0.5rem">Bijgewerkt op {fmtDate(synced)}</p>}
+      {synced && (
+        <p class="muted" style="margin-top: 0.5rem">
+          {t.updated} {fmtDate(synced, false, lang)}
+        </p>
+      )}
     </>
   )
 }

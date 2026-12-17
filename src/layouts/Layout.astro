@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Pitch from '../components/Pitch.astro';
 import site from '../data/site.json';
 import { url } from '../lib/util';
+import { routes, ui, pick, type Lang, type Page } from '../i18n';
 
 interface Props {
   title?: string;
@@ -12,31 +13,30 @@ interface Props {
   intro?: string;
   /** Home page: no heading band, sections manage their own width. */
   bleed?: boolean;
+  lang?: Lang;
+  /** Which menu item this page belongs to. */
+  page?: Page;
+  /** Path of this same page in the other language, when it is not a menu page. */
+  altPath?: string;
 }
-const { title, description = site.description, intro, bleed = false } = Astro.props;
+const { title, intro, bleed = false, lang = 'nl', page, altPath } = Astro.props;
+const t = ui[lang];
+const description = Astro.props.description ?? pick(lang, site.description, site.descriptionEn);
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
-const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/nieuws/', label: 'Nieuws' },
-  { href: '/eerste-ploeg/', label: 'Eerste ploeg' },
-  { href: '/veteranen/', label: 'Veteranen' },
-  { href: '/wedstrijden/', label: 'Wedstrijden' },
-  { href: '/sponsors/', label: 'Sponsors' },
-  { href: '/contact/', label: 'Contact' },
-];
-const current = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (href: string) =>
-  href === '/' ? current === url('/') : current.startsWith(url(href));
+const other: Lang = lang === 'nl' ? 'en' : 'nl';
+const otherHref = url(altPath ?? routes[page ?? 'home'][other]);
+const nav = (Object.keys(routes) as Page[]).map((key) => ({ key, href: url(routes[key][lang]), label: t.nav[key] }));
 ---
 
 <!doctype html>
-<html lang="nl">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b1b3d" />
     <link rel="icon" type="image/png" href={url('/icon-fc-tabor.png')} />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="alternate" hreflang={other} href={otherHref} />
     <title>{pageTitle}</title>
     {description && <meta name="description" content={description} />}
     <meta name="generator" content={Astro.generator} />
@@ -44,23 +44,15 @@ const isCurrent = (href: string) =>
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href={url('/')}>
-          {
-            site.logo ? (
-              <img src={url(site.logo)} alt="" />
-            ) : (
-              <svg viewBox="0 0 40 44" aria-hidden="true">
-                <path d="M3 3h34v22c0 9-7 14-17 17C10 39 3 34 3 25z" fill="#fff" stroke="#fff" stroke-width="2" />
-                <path d="M11 12h18v5h-6v15h-6V17h-6z" fill="#0b1b3d" />
-              </svg>
-            )
-          }
+        <a class="brand" href={url(routes.home[lang])}>
+          {site.logo && <img src={url(site.logo)} alt="" />}
           <span>{site.name}</span>
         </a>
-        <nav aria-label="Hoofdmenu">
+        <a class="lang" href={otherHref} lang={other} hreflang={other}>{t.other}</a>
+        <nav aria-label={t.menu}>
           {
             nav.map((item) => (
-              <a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <a href={item.href} aria-current={item.key === page ? 'page' : undefined}>
                 {item.label}
               </a>
             ))
@@ -103,7 +95,7 @@ const isCurrent = (href: string) =>
           {
             nav.slice(1).map((item) => (
               <li>
-                <a href={url(item.href)}>{item.label}</a>
+                <a href={item.href}>{item.label}</a>
               </li>
             ))
           }
@@ -121,6 +113,9 @@ const isCurrent = (href: string) =>
               </li>
             )
           }
+          <li>
+            <a href={otherHref} lang={other} hreflang={other}>{t.other}</a>
+          </li>
         </ul>
       </div>
     </footer>

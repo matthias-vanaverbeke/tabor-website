@@ -7,8 +7,8 @@ export function url(path = '/'): string {
   return base + (path.startsWith('/') ? path : '/' + path);
 }
 
-export function fmtDate(date: Date, withWeekday = false): string {
-  return new Intl.DateTimeFormat('nl-BE', {
+export function fmtDate(date: Date, withWeekday = false, lang: 'nl' | 'en' = 'nl'): string {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nl-BE', {
     weekday: withWeekday ? 'long' : undefined,
     day: 'numeric',
     month: 'long',
@@ -22,8 +22,9 @@ export const byDateAsc = (a: { data: { date: Date } }, b: { data: { date: Date }
 export const byDateDesc = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
   b.data.date.getTime() - a.data.date.getTime();
 
-export function dateParts(date: Date) {
-  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nl-BE', { ...o, timeZone: 'UTC' }).format(date);
+export function dateParts(date: Date, lang: 'nl' | 'en' = 'nl') {
+  const f = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nl-BE', { ...o, timeZone: 'UTC' }).format(date);
   return { day: f({ day: 'numeric' }), month: f({ month: 'short' }).replace('.', ''), weekday: f({ weekday: 'long' }), year: f({ year: 'numeric' }) };
 }
 

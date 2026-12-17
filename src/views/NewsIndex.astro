@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { byDateDesc } from '../lib/util';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const news = (await getCollection('news')).sort(byDateDesc);
+---
+
+<Layout title={t.nav.news} intro={t.newsIntro} lang={lang} page="news">
+  {news.length === 0 && <p class="empty">{t.noNews}</p>}
+  <ul class="plain news">
+    {news.map((post) => <PostCard post={post} lang={lang} />)}
+  </ul>
+</Layout>

@@ -1,17 +1,20 @@
 ---
 import { dateParts } from '../lib/util';
 import { isPlayed, score, type Match } from '../lib/matches';
+import { ui, label, type Lang } from '../i18n';
 
 interface Props {
   fixtures: Match[];
   showTeam?: boolean;
   empty: string;
+  lang?: Lang;
 }
-const { fixtures, showTeam = false, empty } = Astro.props;
+const { fixtures, showTeam = false, empty, lang = 'nl' } = Astro.props;
+const t = ui[lang];
 
 const meta = (m: Match) => {
-  const d = dateParts(m.date);
-  return [`${d.weekday} ${d.day} ${d.month} ${d.year}`, showTeam && m.team, m.competition, !isPlayed(m) && m.location]
+  const d = dateParts(m.date, lang);
+  return [`${d.weekday} ${d.day} ${d.month} ${d.year}`, showTeam && label(lang, m.team), m.competition, !isPlayed(m) && m.location]
     .filter(Boolean)
     .join(', ');
 };
@@ -24,12 +27,12 @@ const meta = (m: Match) => {
       {fixtures.map((m) => (
         <li class="fixture">
           <div class="when" aria-hidden="true">
-            <span class="day">{dateParts(m.date).day}</span>
-            <span class="mon">{dateParts(m.date).month}</span>
+            <span class="day">{dateParts(m.date, lang).day}</span>
+            <span class="mon">{dateParts(m.date, lang).month}</span>
           </div>
           <div>
             <p class="teams">
-              {m.home}{' '}<span class="vs">tegen</span>{' '}{m.away}
+              {m.home}{' '}<span class="vs">{t.vs}</span>{' '}{m.away}
             </p>
             <p class="meta">{meta(m)}</p>
           </div>

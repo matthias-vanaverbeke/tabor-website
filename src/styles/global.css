@@ -728,3 +728,34 @@ ul.plain {
     margin-top: -1.25rem;
   }
 }
+
+/* Language switch in the header */
+.site-header .lang {
+  margin-left: auto;
+  order: 2;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.site-header .lang:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.site-header nav {
+  order: 3;
+  margin-left: 0;
+}
+@media (min-width: 64rem) {
+  .site-header .lang {
+    order: 3;
+    margin-left: 1rem;
+  }
+  .site-header nav {
+    order: 2;
+    margin-left: auto;
+  }
+}

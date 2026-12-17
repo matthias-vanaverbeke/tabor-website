@@ -1,20 +1,23 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { url, fmtDate } from '../lib/util';
+import { routes, pick, type Lang } from '../i18n';
 
 interface Props {
   post: CollectionEntry<'news'>;
+  lang?: Lang;
 }
-const { post } = Astro.props;
+const { post, lang = 'nl' } = Astro.props;
+const summary = pick(lang, post.data.summary, post.data.summaryEn);
 ---
 
 <li class="post">
   {post.data.image ? <img class="thumb" src={url(post.data.image)} alt="" loading="lazy" /> : <div class="thumb" />}
   <div class="text">
-    <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmtDate(post.data.date)}</time>
+    <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmtDate(post.data.date, false, lang)}</time>
     <h3>
-      <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
+      <a href={url(`${routes.news[lang]}${post.id}/`)}>{pick(lang, post.data.title, post.data.titleEn)}</a>
     </h3>
-    {post.data.summary && <p>{post.data.summary}</p>}
+    {summary && <p>{summary}</p>}
   </div>
 </li>

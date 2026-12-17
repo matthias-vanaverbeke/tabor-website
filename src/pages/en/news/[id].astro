@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import View from '../../../views/NewsPost.astro';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news');
+  return news.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+---
+
+<View lang="en" post={post} />

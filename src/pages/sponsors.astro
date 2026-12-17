@@ -1,26 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import { url } from '../lib/util';
-
-const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+import View from '../views/Sponsors.astro';
 ---
 
-<Layout title="Sponsors" intro="Dankzij hen kunnen wij elke week het veld op.">
-  {sponsors.length === 0 && <p class="empty">Nog geen sponsors toegevoegd.</p>}
-  <div class="logos big">
-    {
-      sponsors.map((s) =>
-        s.data.url ? (
-          <a href={s.data.url}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
-        ) : (
-          <span>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>
-        ),
-      )
-    }
-  </div>
-  <h2>Ook sponsor worden?</h2>
-  <p class="prose">
-    Wil je onze club steunen? <a href={url('/contact/')}>Neem contact op</a>, dan bekijken we samen wat past.
-  </p>
-</Layout>
+<View lang="nl" />

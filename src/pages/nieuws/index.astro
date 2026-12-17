@@ -1,15 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import PostCard from '../../components/PostCard.astro';
-import { byDateDesc } from '../../lib/util';
-
-const news = (await getCollection('news')).sort(byDateDesc);
+import View from '../../views/NewsIndex.astro';
 ---
 
-<Layout title="Nieuws" intro="Verslagen, aankondigingen en alles wat er leeft bij Tabor.">
-  {news.length === 0 && <p class="empty">Nog geen nieuws. Het eerste bericht komt eraan.</p>}
-  <ul class="plain news">
-    {news.map((post) => <PostCard post={post} />)}
-  </ul>
-</Layout>
+<View lang="nl" />

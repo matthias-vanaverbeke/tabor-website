@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Pitch from '../components/Pitch.astro';
+import FixtureList from '../components/FixtureList.astro';
+import PostCard from '../components/PostCard.astro';
+import site from '../data/site.json';
+import { url, byDateDesc } from '../lib/util';
+import { getMatches, isPlayed, soonestFirst } from '../lib/matches';
+import { routes, ui, pick, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const news = (await getCollection('news')).sort(byDateDesc).slice(0, 4);
+const upcoming = (await getMatches()).filter((m) => !isPlayed(m)).sort(soonestFirst);
+// The next match of each team.
+const next = upcoming.filter((f, i) => upcoming.findIndex((g) => g.team === f.team) === i);
+const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const players = await getCollection('players');
+const count = (team: string) => {
+  const n = players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
+  return n === 0 ? t.meetTeam : t.players(n);
+};
+const tagline = pick(lang, site.tagline, site.taglineEn);
+const boardTitle = next.length > 1 ? t.nextMatches : t.nextMatch;
+
+const facebookEmbed =
+  site.facebook &&
+  `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(site.facebook)}` +
+    '&tabs=timeline&width=500&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false';
+const instagramEmbed = site.instagram && site.instagram.replace(/\/?(\?.*)?$/, '') + '/embed/';
+---
+
+<Layout bleed lang={lang} page="home">
+  <section class:list={['pitch', 'hero', { photo: site.heroImage }]}>
+    {site.heroImage ? <img class="bg" src={url(site.heroImage)} alt={t.heroAlt} /> : <Pitch />}
+    <div class="wrap">
+      <div>
+        <h1>{site.name}</h1>
+        {tagline && <p class="tagline">{tagline}</p>}
+        <div class="actions">
+          <a class="btn primary" href={url(routes.fixtures[lang])}>{t.viewCalendar}</a>
+          <a class="btn" href={url(routes.contact[lang])}>{t.joinUs}</a>
+        </div>
+      </div>
+      {
+        !site.heroImage && next.length > 0 && (
+          <div class="board">
+            <h2>{boardTitle}</h2>
+            <FixtureList fixtures={next} showTeam empty="" lang={lang} />
+          </div>
+        )
+      }
+    </div>
+  </section>
+  {
+    site.heroImage && next.length > 0 && (
+      <div class="wrap board-under">
+        <div class="board">
+          <h2>{boardTitle}</h2>
+          <FixtureList fixtures={next} showTeam empty="" lang={lang} />
+        </div>
+      </div>
+    )
+  }
+
+  <section class="wrap block">
+    <div class="head-row">
+      <h2>{t.newsHeading}</h2>
+      <a href={url(routes.news[lang])}>{t.allPosts}</a>
+    </div>
+    {news.length === 0 && <p class="empty">{t.noNews}</p>}
+    <ul class:list={['plain', 'news', { lead: news.length > 1 }]}>
+      {news.map((post) => <PostCard post={post} lang={lang} />)}
+    </ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>{t.twoTeams}</h2>
+    <div class="teams-grid">
+      <a class="team-tile" href={url(routes.first[lang])}>
+        <strong>{t.nav.first}</strong>
+        <span>{count('Eerste ploeg')}</span>
+      </a>
+      <a class="team-tile alt" href={url(routes.vets[lang])}>
+        <strong>{t.nav.vets}</strong>
+        <span>{count('Veteranen')}</span>
+      </a>
+    </div>
+  </section>
+
+  {
+    (facebookEmbed || instagramEmbed) && (
+      <section class="wrap block">
+        <h2>{t.followUs}</h2>
+        <div class="embeds">
+          {facebookEmbed && <iframe src={facebookEmbed} title={`${site.name} ${t.on} Facebook`} height="560" scrolling="no" />}
+          {instagramEmbed && <iframe src={instagramEmbed} title={`${site.name} ${t.on} Instagram`} height="560" scrolling="no" />}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>{t.thanksSponsors}</h2>
+        <a href={url(routes.sponsors[lang])}>{t.allSponsors}</a>
+      </div>
+      {sponsors.length === 0 && <p class="muted">{t.becomeSponsorShort}</p>}
+      <div class="logos">
+        {
+          sponsors.map((s) =>
+            s.data.url ? (
+              <a href={s.data.url}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
+            ) : (
+              <span>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>
+            ),
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

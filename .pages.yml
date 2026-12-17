@@ -19,6 +19,9 @@ content:
       - { name: title, label: Titel, type: string, required: true }
       - { name: date, label: Datum, type: date, required: true }
       - { name: summary, label: Korte samenvatting, type: text }
+      - { name: titleEn, label: Titel in het Engels (optioneel), type: string }
+      - { name: summaryEn, label: Samenvatting in het Engels (optioneel), type: text }
+      - { name: bodyEn, label: Tekst in het Engels (optioneel), type: text }
       - { name: image, label: Afbeelding, type: image }
       - { name: body, label: Tekst, type: rich-text }
 
@@ -100,6 +103,8 @@ content:
       - { name: logo, label: Clublogo, type: image }
       - { name: heroImage, label: Grote foto op de startpagina, type: image }
       - { name: description, label: Korte beschrijving, type: text }
+      - { name: taglineEn, label: Slogan in het Engels, type: string }
+      - { name: descriptionEn, label: Korte beschrijving in het Engels, type: text }
       - { name: email, label: E-mailadres, type: string }
       - { name: address, label: Adres terrein, type: text }
       - { name: phone, label: Telefoon, type: string }
@@ -116,6 +121,7 @@ content:
         type: object
         fields:
           - { name: intro, label: Voorstelling, type: text }
+          - { name: introEn, label: Voorstelling in het Engels, type: text }
           - { name: photo, label: Ploegfoto, type: image }
           - { name: trainer, label: Trainer, type: string }
           - { name: competition, label: Reeks / competitie, type: string }
@@ -125,6 +131,7 @@ content:
         type: object
         fields:
           - { name: intro, label: Voorstelling, type: text }
+          - { name: introEn, label: Voorstelling in het Engels, type: text }
           - { name: photo, label: Ploegfoto, type: image }
           - { name: trainer, label: Trainer, type: string }
           - { name: competition, label: Reeks / competitie, type: string }
