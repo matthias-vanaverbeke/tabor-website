@@ -1,14 +1,14 @@
 :root {
-  /* Club palette: black-and-white kit, the pitch, and a yellow card for highlights. */
-  --black: #000;
-  --ink: #1a1c1a;
+  /* Club palette: the navy and yellow of the kit, on the green of the pitch. */
+  --navy: #0b1b3d;
+  --ink: #0f1a33;
   --muted: #586156;
   --chalk: #fff;
   --paper: #f2f5ef;
   --line: #d9dfd4;
   --pitch: #1f6b43;
   --pitch-dark: #185736;
-  --yellow: #ffd23f;
+  --yellow: #e6d21a;
   --display: 'Bricolage Grotesque Variable', 'Arial Black', system-ui, sans-serif;
   --body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --wrap: 68rem;
@@ -42,7 +42,7 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--black);
+  box-shadow: 0 0 0 5px var(--navy);
 }
 h1,
 h2,
@@ -116,7 +116,7 @@ ul.plain {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--black);
+  background: var(--navy);
   color: var(--chalk);
 }
 .site-header .wrap {
@@ -262,22 +262,22 @@ ul.plain {
 .btn.primary {
   background: var(--yellow);
   border-color: var(--yellow);
-  color: var(--black);
+  color: var(--navy);
 }
 .btn.dark {
-  background: var(--black);
-  border-color: var(--black);
+  background: var(--navy);
+  border-color: var(--navy);
   color: var(--chalk);
 }
 .btn.dark:hover {
   background: var(--yellow);
   border-color: var(--yellow);
-  color: var(--black);
+  color: var(--navy);
 }
 .btn:hover {
   background: var(--chalk);
   border-color: var(--chalk);
-  color: var(--black);
+  color: var(--navy);
 }
 .page-head > .wrap {
   padding-top: 2.25rem;
@@ -372,12 +372,12 @@ ul.plain {
   white-space: nowrap;
   padding: 0.3rem 0.7rem;
   border-radius: 0.6rem;
-  border: 2px solid var(--black);
+  border: 2px solid var(--navy);
 }
 .chip.score {
   background: var(--yellow);
   border-color: var(--yellow);
-  color: var(--black);
+  color: var(--navy);
 }
 .empty {
   border: 2px dashed var(--line);
@@ -459,7 +459,7 @@ ul.plain {
   text-decoration: none;
   border-radius: 1.25rem;
   padding: 1.5rem;
-  background: var(--black);
+  background: var(--navy);
   color: var(--chalk);
   min-height: 11rem;
   display: flex;
@@ -468,8 +468,8 @@ ul.plain {
 }
 .team-tile.alt {
   background: var(--chalk);
-  color: var(--black);
-  border: 2px solid var(--black);
+  color: var(--navy);
+  border: 2px solid var(--navy);
 }
 .team-tile strong {
   font-family: var(--display);
@@ -514,7 +514,7 @@ ul.plain {
   margin: 0 auto 0.6rem;
   display: grid;
   place-items: center;
-  background: var(--black);
+  background: var(--navy);
   color: var(--chalk);
   font-family: var(--display);
   font-weight: 800;
@@ -603,7 +603,7 @@ ul.plain {
 
 /* Footer */
 .site-footer {
-  background: var(--black);
+  background: var(--navy);
   color: var(--chalk);
   padding: 2.5rem 0;
 }
@@ -678,7 +678,7 @@ ul.plain {
 
 /* Hero with a photo: the name sits over the dark tree line, the pitch stays visible below. */
 .hero.photo {
-  background: var(--black);
+  background: var(--navy);
 }
 .hero.photo > img.bg {
   position: absolute;
