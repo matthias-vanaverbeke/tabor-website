@@ -114,7 +114,7 @@ const { site } = h;
       <section class="panel" id="sponsors">
         <h2>Sponsors</h2>
         <p class="chips">
-          {h.sponsors.map((s) => <a href={s.href}>{s.name}</a>)}
+          {h.sponsors.map((s) => <a class={s.logo ? 'logo' : ''} href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} /> : s.name}</a>)}
         </p>
       </section>
 
@@ -170,4 +170,6 @@ const { site } = h;
   .vd iframe { width: 100%; height: 13rem; border: 0; border-radius: 0.6rem; margin-top: 0.5rem; filter: invert(0.9) hue-rotate(180deg); }
   .vd > nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0c1a3d; border-top: 1px solid #1b2b55; padding: 0.8rem 0.5rem 3.2rem; font-size: 0.85rem; }
   @media (min-width: 50rem) { .vd > nav { padding-bottom: 0.8rem; justify-content: center; gap: 2.5rem; } .vd { padding-bottom: 3.5rem; } }
+  .vd .chips a.logo { background: #fff; border-color: #fff; border-radius: 0.6rem; padding: 0.6rem 0.9rem; }
+  .vd .chips a.logo img { display: block; height: 2.2rem; max-width: 9rem; object-fit: contain; }
 </style>

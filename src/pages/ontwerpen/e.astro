@@ -90,7 +90,7 @@ const { site } = h;
       <section id="sponsors">
         <h2>Sponsors</h2>
         <p class="spons">
-          {h.sponsors.map((s) => <a href={s.href}>{s.name}</a>)}
+          {h.sponsors.map((s) => <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} /> : s.name}</a>)}
         </p>
       </section>
 
@@ -141,4 +141,6 @@ const { site } = h;
   .ve .spons { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; font-size: 1.8rem; font-weight: 300; }
   .ve .spons a { text-decoration: none; }
   .ve iframe { width: 100%; height: 20rem; border: 0; border-radius: 1.5rem; margin-top: 1rem; }
+  .ve .spons { align-items: center; }
+  .ve .spons img { display: block; height: 3.2rem; max-width: 12rem; object-fit: contain; }
 </style>

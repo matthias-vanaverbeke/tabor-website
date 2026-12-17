@@ -99,7 +99,7 @@ const { site } = h;
             h.sponsors.map((s, i) => (
               <>
                 {i > 0 && ' en '}
-                <a href={s.href}>{s.name}</a>
+                <a class="sp" href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} /> : s.name}</a>
               </>
             ))
           }
@@ -154,4 +154,5 @@ const { site } = h;
   .vc figcaption { font: 600 1.7rem/1.4 'Caveat Variable', cursive; text-align: center; padding-top: 0.4rem; }
   .vc .mapnote { padding: 0.75rem; }
   .vc iframe { width: 100%; height: 15rem; border: 0; display: block; }
+  .vc .sp img { height: 2.6rem; max-width: 10rem; object-fit: contain; vertical-align: middle; }
 </style>
