@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import { url, fmtDate, isPlayed, teams, byDateAsc, byDateDesc } from '../lib/util';
+
+const news = (await getCollection('news')).sort(byDateDesc).slice(0, 3);
+const next = (await getCollection('fixtures')).filter((f) => !isPlayed(f)).sort(byDateAsc)[0];
+const sponsors = await getCollection('sponsors');
+---
+
+<Layout>
+  <section class="hero">
+    <h1>{site.name}</h1>
+    {site.tagline && <p>{site.tagline}</p>}
+  </section>
+
+  {
+    next && (
+      <section>
+        <h2>Volgende wedstrijd</h2>
+        <div class="card">
+          <div class="match">
+            <span>{teams(next)[0]}</span>
+            <span class="mid">{next.data.time || 'vs'}</span>
+            <span class="away">{teams(next)[1]}</span>
+          </div>
+          <p class="muted">
+            {fmtDate(next.data.date, true)}
+            {next.data.location && ` · ${next.data.location}`}
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="section-head">
+    <h2>Laatste nieuws</h2>
+    <a href={url('/nieuws/')}>Alle berichten</a>
+  </div>
+  {news.length === 0 && <p class="muted">Nog geen nieuws.</p>}
+  <ul class="grid">
+    {
+      news.map((post) => (
+        <li class="card">
+          {post.data.image && <img src={url(post.data.image)} alt="" loading="lazy" />}
+          <h3>
+            <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
+          </h3>
+          <p class="muted">{fmtDate(post.data.date)}</p>
+          {post.data.summary && <p>{post.data.summary}</p>}
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    sponsors.length > 0 && (
+      <>
+        <div class="section-head">
+          <h2>Sponsors</h2>
+          <a href={url('/sponsors/')}>Alle sponsors</a>
+        </div>
+        <p>{sponsors.map((s) => s.data.name).join(' · ')}</p>
+      </>
+    )
+  }
+</Layout>

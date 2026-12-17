@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/util';
+
+const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Layout title="Sponsors">
+  <h1>Sponsors</h1>
+  {sponsors.length === 0 && <p class="muted">Nog geen sponsors toegevoegd.</p>}
+  <ul class="grid">
+    {
+      sponsors.map((s) => (
+        <li class="card">
+          {s.data.logo && <img src={url(s.data.logo)} alt="" loading="lazy" style="object-fit: contain" />}
+          <h3>{s.data.url ? <a href={s.data.url}>{s.data.name}</a> : s.data.name}</h3>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

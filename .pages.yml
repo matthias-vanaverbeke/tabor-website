@@ -1,0 +1,91 @@
+media:
+  input: public/media
+  output: /media
+
+content:
+  - name: news
+    label: Nieuws
+    type: collection
+    path: src/content/news
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - { name: date, label: Datum, type: date, required: true }
+      - { name: summary, label: Korte samenvatting, type: text }
+      - { name: image, label: Afbeelding, type: image }
+      - { name: body, label: Tekst, type: rich-text }
+
+  - name: players
+    label: Spelers
+    type: collection
+    path: src/content/players
+    filename: '{primary}.yml'
+    view:
+      fields: [name, number, position]
+      primary: name
+      sort: [name, number]
+    fields:
+      - { name: name, label: Naam, type: string, required: true }
+      - { name: number, label: Rugnummer, type: number }
+      - name: position
+        label: Positie
+        type: select
+        required: true
+        options:
+          values: [Doelman, Verdediger, Middenvelder, Aanvaller, Staf]
+      - { name: photo, label: Foto, type: image }
+
+  - name: fixtures
+    label: Wedstrijden
+    type: collection
+    path: src/content/fixtures
+    filename: '{fields.date}-{primary}.yml'
+    view:
+      fields: [opponent, date, competition]
+      primary: opponent
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: opponent, label: Tegenstander, type: string, required: true }
+      - { name: date, label: Datum, type: date, required: true }
+      - { name: time, label: Aftrap (bv. 15:00), type: string }
+      - { name: home, label: Thuiswedstrijd, type: boolean, default: true }
+      - { name: competition, label: Competitie, type: string }
+      - { name: location, label: Locatie, type: string }
+      - { name: goalsFor, label: Doelpunten Tabor (leeg laten tot na de wedstrijd), type: number }
+      - { name: goalsAgainst, label: Doelpunten tegenstander, type: number }
+
+  - name: sponsors
+    label: Sponsors
+    type: collection
+    path: src/content/sponsors
+    filename: '{primary}.yml'
+    view:
+      fields: [name]
+      primary: name
+    fields:
+      - { name: name, label: Naam, type: string, required: true }
+      - { name: logo, label: Logo, type: image }
+      - { name: url, label: Website, type: string }
+
+  - name: site
+    label: Site-instellingen
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: name, label: Clubnaam, type: string, required: true }
+      - { name: tagline, label: Slogan, type: string }
+      - { name: description, label: Korte beschrijving, type: text }
+      - { name: email, label: E-mailadres, type: string }
+      - { name: address, label: Adres terrein, type: text }
+      - { name: facebook, label: Facebook-link, type: string }
+      - { name: instagram, label: Instagram-link, type: string }

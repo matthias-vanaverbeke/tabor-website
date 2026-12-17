@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/util';
+
+const players = await getCollection('players');
+const order = ['Doelman', 'Verdediger', 'Middenvelder', 'Aanvaller', 'Staf'];
+const plural: Record<string, string> = {
+  Doelman: 'Doelmannen',
+  Verdediger: 'Verdedigers',
+  Middenvelder: 'Middenvelders',
+  Aanvaller: 'Aanvallers',
+  Staf: 'Staf',
+};
+const positions = [...order, ...new Set(players.map((p) => p.data.position).filter((p) => !order.includes(p)))];
+const groups = positions
+  .map((position) => ({
+    position,
+    players: players
+      .filter((p) => p.data.position === position)
+      .sort((a, b) => (a.data.number ?? 999) - (b.data.number ?? 999) || a.data.name.localeCompare(b.data.name)),
+  }))
+  .filter((g) => g.players.length > 0);
+---
+
+<Layout title="Ploeg">
+  <h1>Ploeg</h1>
+  {groups.length === 0 && <p class="muted">Nog geen spelers toegevoegd.</p>}
+  {
+    groups.map((group) => (
+      <section>
+        <h2>{plural[group.position] ?? group.position}</h2>
+        <ul class="grid">
+          {group.players.map((p) => (
+            <li class="card">
+              {p.data.photo && <img src={url(p.data.photo)} alt={p.data.name} loading="lazy" />}
+              <h3>{p.data.name}</h3>
+              {typeof p.data.number === 'number' && <p class="muted">Nr. {p.data.number}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Layout>
