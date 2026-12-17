@@ -1,0 +1,144 @@
+---
+import '@fontsource-variable/outfit';
+import BackChip from '../../components/BackChip.astro';
+import { getHome } from '../../lib/home';
+const h = await getHome();
+const { site } = h;
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ontwerp E, Rustig | {site.name}</title>
+  </head>
+  <body class="ve">
+    <header>
+      <a class="brand" href="#top"><img src={h.logo} alt="" />{site.name}</a>
+      <nav>
+        <a href="#match">Wedstrijden</a><a href="#nieuws">Nieuws</a><a href="#ploegen">Ploegen</a><a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <h1>Voetbal onder vrienden, elke week opnieuw.</h1>
+      <p class="intro">{site.description}</p>
+      <img class="photo" src={h.photo} alt="Het terrein van FC Tabor wordt gemaaid" />
+
+      <section id="match">
+        <h2>Wedstrijden</h2>
+        <ul class="rows">
+          {
+            h.upcoming.map((m) => (
+              <li>
+                <span>
+                  {m.weekday} {m.day} {m.month}
+                </span>
+                <b>
+                  {m.home} tegen {m.away}
+                </b>
+                <span>{m.time}</span>
+              </li>
+            ))
+          }
+          {
+            h.results.map((m) => (
+              <li>
+                <span>
+                  {m.day} {m.month}
+                </span>
+                <b>
+                  {m.home} tegen {m.away}
+                </b>
+                <mark>{m.score}</mark>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="nieuws">
+        <h2>Nieuws</h2>
+        {
+          h.news.map((n) => (
+            <article>
+              <p class="meta">{n.date}</p>
+              <h3><a href={n.href}>{n.title}</a></h3>
+              <p>{n.summary}</p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section id="ploegen">
+        <h2>Ploegen</h2>
+        <ul class="rows">
+          {
+            h.squads.map((s) => (
+              <li>
+                <b><a href={s.href}>{s.name}</a></b>
+                <span>{s.count} spelers</span>
+                <a href={s.rbfa}>Kalender op RBFA</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="sponsors">
+        <h2>Sponsors</h2>
+        <p class="spons">
+          {h.sponsors.map((s) => <a href={s.href}>{s.name}</a>)}
+        </p>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p style="white-space:pre-line">{site.address}</p>
+        <p>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+        <p>
+          <a href={site.facebook}>Facebook</a> &nbsp; <a href={site.instagram}>Instagram</a>
+        </p>
+        <iframe src={h.map} title="Kaart met het terrein" loading="lazy"></iframe>
+      </section>
+    </main>
+    <BackChip label="E Rustig" />
+  </body>
+</html>
+
+<style is:global>
+  .ve { margin: 0; background: #fff; color: #0b1b3d; font: 400 1.1rem/1.65 'Outfit Variable', system-ui, sans-serif; }
+  .ve * { box-sizing: border-box; }
+  .ve a { color: inherit; text-decoration: underline; text-decoration-color: #e6d21a; text-decoration-thickness: 3px; text-underline-offset: 0.22em; }
+  .ve header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+  .ve .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; text-decoration: none; }
+  .ve .brand img { height: 2.4rem; }
+  .ve nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: 1rem; }
+  .ve nav a { text-decoration: none; }
+  .ve nav a:hover { text-decoration: underline; }
+  .ve main { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+  .ve h1 { font-weight: 300; font-size: clamp(2.4rem, 8vw, 5rem); line-height: 1.05; letter-spacing: -0.03em; margin: clamp(3rem, 10vw, 7rem) 0 1.5rem; max-width: 14em; }
+  .ve .intro { max-width: 34rem; margin: 0 0 3rem; color: #3b4766; }
+  .ve .photo { width: 100%; display: block; border-radius: 1.5rem; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 100%; }
+  .ve section { display: grid; gap: 1rem 3rem; padding: 4rem 0 0; margin-top: 4rem; border-top: 1px solid #d8dce8; }
+  @media (min-width: 48rem) { .ve section { grid-template-columns: 14rem 1fr; } .ve section > :not(h2) { grid-column: 2; } }
+  .ve h2 { font-weight: 500; font-size: 1.1rem; margin: 0; }
+  .ve h3 { font-weight: 400; font-size: 1.8rem; line-height: 1.2; margin: 0 0 0.4rem; }
+  .ve h3 a { text-decoration: none; }
+  .ve p { margin: 0 0 0.8rem; }
+  .ve .meta { color: #6a7592; font-size: 0.95rem; margin: 0; }
+  .ve .rows { list-style: none; margin: 0; padding: 0; }
+  .ve .rows li { display: grid; grid-template-columns: 1fr; gap: 0.1rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid #d8dce8; }
+  @media (min-width: 40rem) { .ve .rows li { grid-template-columns: 11rem 1fr auto; align-items: baseline; } }
+  .ve .rows li:first-child { padding-top: 0; }
+  .ve .rows b { font-weight: 500; }
+  .ve .rows span { color: #6a7592; }
+  .ve mark { background: #e6d21a; color: #0b1b3d; padding: 0 0.5rem; border-radius: 0.3rem; justify-self: start; font-weight: 500; }
+  .ve .spons { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; font-size: 1.8rem; font-weight: 300; }
+  .ve .spons a { text-decoration: none; }
+  .ve iframe { width: 100%; height: 20rem; border: 0; border-radius: 1.5rem; margin-top: 1rem; }
+</style>

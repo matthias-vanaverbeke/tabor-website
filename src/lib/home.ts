@@ -1,0 +1,59 @@
+import { getCollection } from 'astro:content';
+import site from '../data/site.json';
+import teams from '../data/teams.json';
+import { getMatches, isPlayed, soonestFirst, latestFirst, score, type Match } from './matches';
+import { url, fmtDate, dateParts, byDateDesc } from './util';
+
+/** Everything a homepage design needs, already formatted, so each design only handles layout. */
+export async function getHome() {
+  const news = (await getCollection('news'))
+    .sort(byDateDesc)
+    .slice(0, 3)
+    .map((p) => ({
+      title: p.data.title,
+      date: fmtDate(p.data.date),
+      summary: p.data.summary ?? '',
+      image: p.data.image ? url(p.data.image) : null,
+      href: url(`/nieuws/${p.id}/`),
+    }));
+  const fmt = (m: Match) => {
+    const d = dateParts(m.date);
+    return {
+      team: m.team,
+      day: d.day,
+      month: d.month,
+      weekday: d.weekday,
+      home: m.home,
+      away: m.away,
+      time: m.time ?? '',
+      score: isPlayed(m) ? score(m) : '',
+      competition: m.competition ?? '',
+    };
+  };
+  const all = await getMatches();
+  const upcoming = all.filter((m) => !isPlayed(m)).sort(soonestFirst).slice(0, 5).map(fmt);
+  const results = all.filter(isPlayed).sort(latestFirst).slice(0, 5).map(fmt);
+  const players = await getCollection('players');
+  const count = (team: string) => players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
+  const squads = [
+    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg') },
+    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen') },
+  ];
+  const sponsors = (await getCollection('sponsors'))
+    .sort((a, b) => a.data.name.localeCompare(b.data.name))
+    .map((s) => ({ name: s.data.name, href: s.data.url ?? '', logo: s.data.logo ? url(s.data.logo) : null }));
+  const flat = site.address.replace(/\s+/g, ' ').trim();
+  return {
+    site,
+    logo: url(site.logo),
+    photo: url(site.heroImage),
+    news,
+    upcoming,
+    results,
+    next: upcoming[0] ?? null,
+    squads,
+    sponsors,
+    map: `https://www.google.com/maps?q=${encodeURIComponent(flat)}&output=embed`,
+    overview: url('/ontwerpen/'),
+  };
+}

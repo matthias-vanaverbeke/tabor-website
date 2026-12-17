@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { url } from '../../lib/util';
+
+const designs = [
+  { id: 'a', name: 'A. Affiche', text: 'Luid en sportief, als een matchaffiche: reuzegrote letters, veel geel, schuine vlakken.' },
+  { id: 'b', name: 'B. Clubblad', text: 'Rustig en klassiek, als een krantje: schreefletters, kolommen, de agenda in de marge.' },
+  { id: 'c', name: 'C. Kantine', text: 'Warm en speels, als het prikbord in de kantine: briefjes, plakband en handschrift.' },
+  { id: 'd', name: 'D. Scorebord', text: 'Donker en modern, als een sportapp: de volgende match als scorebord, alles in tegels.' },
+  { id: 'e', name: 'E. Rustig', text: 'Licht en sober: veel wit, één grote foto, dunne letters en weinig franjes.' },
+];
+---
+
+<Layout title="Ontwerpen" intro="Vijf verschillende richtingen voor dezelfde inhoud. Elk ontwerp toont de startpagina; de gekozen richting wordt daarna op alle pagina's toegepast.">
+  <ul class="plain fixtures">
+    {
+      designs.map((d) => (
+        <li class="fixture" style="grid-template-columns: 1fr auto">
+          <div>
+            <p class="teams">{d.name}</p>
+            <p class="meta">{d.text}</p>
+          </div>
+          <a class="btn dark" href={url(`/ontwerpen/${d.id}/`)}>Bekijk</a>
+        </li>
+      ))
+    }
+    <li class="fixture" style="grid-template-columns: 1fr auto">
+      <div>
+        <p class="teams">Huidig ontwerp</p>
+        <p class="meta">De site zoals ze nu online staat, ter vergelijking.</p>
+      </div>
+      <a class="btn dark" href={url('/')}>Bekijk</a>
+    </li>
+  </ul>
+</Layout>
