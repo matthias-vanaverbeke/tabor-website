@@ -9,6 +9,9 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.0.0"
+    "astro": "^5.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.0.0",
+    "@fontsource-variable/figtree": "^5.0.0",
+    "@fontsource-variable/caveat": "^5.0.0"
   }
 }

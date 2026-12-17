@@ -1,92 +1,113 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Pitch from '../components/Pitch.astro';
 import FixtureList from '../components/FixtureList.astro';
+import PostCard from '../components/PostCard.astro';
 import site from '../data/site.json';
-import { url, fmtDate, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
+import { url, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
 
-const news = (await getCollection('news')).sort(byDateDesc).slice(0, 3);
+const news = (await getCollection('news')).sort(byDateDesc).slice(0, 4);
 const upcoming = (await getCollection('fixtures')).filter((f) => !isPlayed(f)).sort(byDateAsc);
 // The next match of each team.
 const next = upcoming.filter((f, i) => upcoming.findIndex((g) => g.data.team === f.data.team) === i);
 const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const players = await getCollection('players');
+const count = (team: string) => {
+  const n = players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
+  return n === 0 ? 'Maak kennis met de ploeg' : n === 1 ? '1 speler' : `${n} spelers`;
+};
 
 const facebookEmbed =
   site.facebook &&
   `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(site.facebook)}` +
-    '&tabs=timeline&width=340&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false';
+    '&tabs=timeline&width=500&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false';
 const instagramEmbed = site.instagram && site.instagram.replace(/\/?(\?.*)?$/, '') + '/embed/';
 ---
 
-<Layout>
-  <section class="hero">
-    <h1>{site.name}</h1>
-    {site.tagline && <p>{site.tagline}</p>}
+<Layout bleed>
+  <section class="pitch hero">
+    <Pitch />
+    <div class="wrap">
+      <div>
+        {site.shout && <p class="shout">{site.shout}</p>}
+        <h1>{site.name}</h1>
+        {site.tagline && <p class="tagline">{site.tagline}</p>}
+        <div class="actions">
+          <a class="btn primary" href={url('/wedstrijden/')}>Bekijk de kalender</a>
+          <a class="btn" href={url('/contact/')}>Kom meespelen</a>
+        </div>
+      </div>
+      {
+        next.length > 0 && (
+          <div class="board">
+            <h2>{next.length > 1 ? 'Volgende wedstrijden' : 'Volgende wedstrijd'}</h2>
+            <FixtureList fixtures={next} showTeam empty="" />
+          </div>
+        )
+      }
+    </div>
   </section>
 
-  <div class="section-head">
-    <h2>Nieuws</h2>
-    <a href={url('/nieuws/')}>Alle berichten</a>
-  </div>
-  {news.length === 0 && <p class="muted">Nog geen nieuws.</p>}
-  <ul class="grid">
-    {
-      news.map((post) => (
-        <li class="card">
-          {post.data.image && <img src={url(post.data.image)} alt="" loading="lazy" style="object-position: top" />}
-          <h3>
-            <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
-          </h3>
-          <p class="muted">{fmtDate(post.data.date)}</p>
-          {post.data.summary && <p>{post.data.summary}</p>}
-        </li>
-      ))
-    }
-  </ul>
+  <section class="wrap block">
+    <div class="head-row">
+      <h2>Nieuws uit de kleedkamer</h2>
+      <a href={url('/nieuws/')}>Alle berichten</a>
+    </div>
+    {news.length === 0 && <p class="empty">Nog geen nieuws. Het eerste bericht komt eraan.</p>}
+    <ul class:list={['plain', 'news', { lead: news.length > 1 }]}>
+      {news.map((post) => <PostCard post={post} />)}
+    </ul>
+  </section>
 
-  {
-    next.length > 0 && (
-      <section>
-        <div class="section-head">
-          <h2>Volgende wedstrijden</h2>
-          <a href={url('/wedstrijden/')}>Volledige kalender</a>
-        </div>
-        <FixtureList fixtures={next} showTeam empty="" />
-      </section>
-    )
-  }
+  <section class="wrap block">
+    <h2>Twee ploegen, één club</h2>
+    <div class="teams-grid">
+      <a class="team-tile" href={url('/eerste-ploeg/')}>
+        <strong>Eerste ploeg</strong>
+        <span>{count('Eerste ploeg')}</span>
+      </a>
+      <a class="team-tile alt" href={url('/veteranen/')}>
+        <strong>Veteranen</strong>
+        <span>{count('Veteranen')}</span>
+      </a>
+    </div>
+  </section>
 
   {
     (facebookEmbed || instagramEmbed) && (
-      <section>
+      <section class="wrap block">
         <h2>Volg ons</h2>
         <div class="embeds">
           {facebookEmbed && (
-            <iframe src={facebookEmbed} title={`${site.name} op Facebook`} height="500" loading="lazy" scrolling="no" />
+            <iframe src={facebookEmbed} title={`${site.name} op Facebook`} height="560" scrolling="no" />
           )}
           {instagramEmbed && (
-            <iframe src={instagramEmbed} title={`${site.name} op Instagram`} height="500" loading="lazy" scrolling="no" />
+            <iframe src={instagramEmbed} title={`${site.name} op Instagram`} height="560" scrolling="no" />
           )}
         </div>
       </section>
     )
   }
 
-  {
-    sponsors.length > 0 && (
-      <section>
-        <div class="section-head">
-          <h2>Sponsors</h2>
-          <a href={url('/sponsors/')}>Alle sponsors</a>
-        </div>
-        <ul class="logos">
-          {sponsors.map((s) => (
-            <li>
-              {s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} loading="lazy" /> : s.data.name}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  <section class="band">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>Met dank aan onze sponsors</h2>
+        <a href={url('/sponsors/')}>Alle sponsors</a>
+      </div>
+      {sponsors.length === 0 && <p class="muted">Sponsor worden? Neem contact op.</p>}
+      <div class="logos">
+        {
+          sponsors.map((s) =>
+            s.data.url ? (
+              <a href={s.data.url}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
+            ) : (
+              <span>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>
+            ),
+          )
+        }
+      </div>
+    </div>
+  </section>
 </Layout>

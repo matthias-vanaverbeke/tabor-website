@@ -1,26 +1,15 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { url, fmtDate, byDateDesc } from '../../lib/util';
+import PostCard from '../../components/PostCard.astro';
+import { byDateDesc } from '../../lib/util';
 
 const news = (await getCollection('news')).sort(byDateDesc);
 ---
 
-<Layout title="Nieuws">
-  <h1>Nieuws</h1>
-  {news.length === 0 && <p class="muted">Nog geen nieuws.</p>}
-  <ul class="grid">
-    {
-      news.map((post) => (
-        <li class="card">
-          {post.data.image && <img src={url(post.data.image)} alt="" loading="lazy" />}
-          <h3>
-            <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
-          </h3>
-          <p class="muted">{fmtDate(post.data.date)}</p>
-          {post.data.summary && <p>{post.data.summary}</p>}
-        </li>
-      ))
-    }
+<Layout title="Nieuws" intro="Verslagen, aankondigingen en alles wat er leeft bij Tabor.">
+  {news.length === 0 && <p class="empty">Nog geen nieuws. Het eerste bericht komt eraan.</p>}
+  <ul class="plain news">
+    {news.map((post) => <PostCard post={post} />)}
   </ul>
 </Layout>

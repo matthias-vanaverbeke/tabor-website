@@ -98,6 +98,8 @@ content:
     fields:
       - { name: name, label: Clubnaam, type: string, required: true }
       - { name: tagline, label: Slogan, type: string }
+      - { name: shout, label: Handgeschreven kreet op de startpagina, type: string }
+      - { name: logo, label: Clublogo, type: image }
       - { name: description, label: Korte beschrijving, type: text }
       - { name: email, label: E-mailadres, type: string }
       - { name: address, label: Adres terrein, type: text }

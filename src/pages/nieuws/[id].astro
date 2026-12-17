@@ -12,12 +12,10 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<Layout title={post.data.title} description={post.data.summary ?? undefined}>
+<Layout title={post.data.title} description={post.data.summary ?? undefined} intro={fmtDate(post.data.date)}>
   <article class="prose">
-    <p><a href={url('/nieuws/')}>← Alle berichten</a></p>
-    <h1>{post.data.title}</h1>
-    <p class="muted">{fmtDate(post.data.date)}</p>
     {post.data.image && <img src={url(post.data.image)} alt="" />}
     <Content />
+    <p><a href={url('/nieuws/')}>Terug naar alle berichten</a></p>
   </article>
 </Layout>

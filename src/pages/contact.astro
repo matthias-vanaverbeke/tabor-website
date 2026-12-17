@@ -2,52 +2,60 @@
 import Layout from '../layouts/Layout.astro';
 import site from '../data/site.json';
 
-const mapEmbed =
-  site.address && `https://www.google.com/maps?q=${encodeURIComponent(site.address.replace(/\s+/g, ' '))}&output=embed`;
-const mapLink =
-  site.address &&
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.replace(/\s+/g, ' '))}`;
+const flat = site.address.replace(/\s+/g, ' ').trim();
+const mapEmbed = flat && `https://www.google.com/maps?q=${encodeURIComponent(flat)}&output=embed`;
+const mapLink = flat && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(flat)}`;
 ---
 
-<Layout title="Contact">
-  <h1>Contact</h1>
-  <div class="prose">
-    {site.description && <p>{site.description}</p>}
-    {
-      site.email && (
-        <p>
-          E-mail: <a href={`mailto:${site.email}`}>{site.email}</a>
-        </p>
-      )
-    }
-    {
-      site.phone && (
-        <p>
-          Telefoon: <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>
-        </p>
-      )
-    }
-    {
-      (site.facebook || site.instagram) && (
-        <p>
-          {site.facebook && <a href={site.facebook}>Facebook</a>}
-          {site.facebook && site.instagram && ' · '}
-          {site.instagram && <a href={site.instagram}>Instagram</a>}
-        </p>
-      )
-    }
-    {!site.email && !site.phone && !site.address && <p class="muted">Contactgegevens volgen binnenkort.</p>}
+<Layout title="Contact" intro="Zin om mee te spelen, te komen kijken of de club te steunen? Laat iets weten.">
+  <div class="contact-grid">
+    <div>
+      <h2>Spreek ons aan</h2>
+      {site.description && <p>{site.description}</p>}
+      {
+        site.email && (
+          <p>
+            E-mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )
+      }
+      {
+        site.phone && (
+          <p>
+            Telefoon: <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>
+          </p>
+        )
+      }
+      {
+        site.facebook && (
+          <p>
+            <a href={site.facebook}>Stuur een bericht via Facebook</a>
+          </p>
+        )
+      }
+      {
+        site.instagram && (
+          <p>
+            <a href={site.instagram}>Volg ons op Instagram</a>
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <h2>Ons terrein</h2>
+      {
+        flat ? (
+          <>
+            <p style="white-space: pre-line">{site.address}</p>
+            <iframe class="map" src={mapEmbed} title="Kaart met het terrein" height="380" loading="lazy" />
+            <p style="margin-top: 0.75rem">
+              <a href={mapLink}>Open in Google Maps</a>
+            </p>
+          </>
+        ) : (
+          <p class="empty">Het adres en de kaart volgen binnenkort.</p>
+        )
+      }
+    </div>
   </div>
-  {
-    site.address && (
-      <section>
-        <h2>Terrein</h2>
-        <p style="white-space: pre-line">{site.address}</p>
-        <iframe class="map" src={mapEmbed} title="Kaart met het terrein" height="380" loading="lazy" />
-        <p>
-          <a href={mapLink}>Open in Google Maps</a>
-        </p>
-      </section>
-    )
-  }
 </Layout>

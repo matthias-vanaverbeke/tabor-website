@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import FixtureList from './FixtureList.astro';
-import { url, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
+import { url, isPlayed, byDateAsc, byDateDesc, initials } from '../lib/util';
 
 interface Props {
   team: string;
@@ -32,44 +32,41 @@ const groups = positions
       .sort((a, b) => (a.data.number ?? 999) - (b.data.number ?? 999) || a.data.name.localeCompare(b.data.name)),
   }))
   .filter((g) => g.players.length > 0);
+const facts = [info.competition, info.trainer && `Trainer: ${info.trainer}`].filter(Boolean).join(', ');
 ---
 
-<Layout title={team} description={info.intro || undefined}>
-  <h1>{team}</h1>
+<Layout title={team} description={info.intro || undefined} intro={facts || undefined}>
   {info.photo && <img class="team-photo" src={url(info.photo)} alt={`Ploegfoto ${team}`} />}
   {info.intro && <p class="prose" style="white-space: pre-line">{info.intro}</p>}
-  {
-    (info.trainer || info.competition) && (
-      <p class="muted">
-        {info.competition}
-        {info.trainer && info.competition && ' · '}
-        {info.trainer && `Trainer: ${info.trainer}`}
-      </p>
-    )
-  }
 
-  <h2>Spelers</h2>
-  {groups.length === 0 && <p class="muted">Nog geen spelers toegevoegd.</p>}
+  <h2>De ploeg</h2>
+  {groups.length === 0 && <p class="empty">De spelerslijst volgt binnenkort.</p>}
   {
     groups.map((group) => (
-      <section>
-        <h3>{plural[group.position] ?? group.position}</h3>
-        <ul class="grid">
+      <>
+        <h3 class="group-title">{plural[group.position] ?? group.position}</h3>
+        <ul class="plain players">
           {group.players.map((p) => (
-            <li class="card">
-              {p.data.photo && <img src={url(p.data.photo)} alt={p.data.name} loading="lazy" />}
-              <h3>{p.data.name}</h3>
-              {typeof p.data.number === 'number' && <p class="muted">Nr. {p.data.number}</p>}
+            <li class="player">
+              {p.data.photo ? (
+                <img class="face" src={url(p.data.photo)} alt="" loading="lazy" />
+              ) : (
+                <div class="face" aria-hidden="true">
+                  {typeof p.data.number === 'number' ? p.data.number : initials(p.data.name)}
+                </div>
+              )}
+              <p class="name">{p.data.name}</p>
+              {typeof p.data.number === 'number' && p.data.photo && <p class="nr">Nummer {p.data.number}</p>}
             </li>
           ))}
         </ul>
-      </section>
+      </>
     ))
   }
 
   <h2>Kalender</h2>
-  <FixtureList fixtures={upcoming} empty="Geen geplande wedstrijden." />
+  <FixtureList fixtures={upcoming} empty="Er staan nog geen wedstrijden gepland." />
 
   <h2>Uitslagen</h2>
-  <FixtureList fixtures={results} empty="Nog geen uitslagen." />
+  <FixtureList fixtures={results} empty="Nog geen uitslagen dit seizoen." />
 </Layout>

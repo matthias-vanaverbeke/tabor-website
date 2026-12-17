@@ -1,0 +1,629 @@
+:root {
+  /* Club palette: black-and-white kit, the pitch, and a yellow card for highlights. */
+  --black: #000;
+  --ink: #1a1c1a;
+  --muted: #586156;
+  --chalk: #fff;
+  --paper: #f2f5ef;
+  --line: #d9dfd4;
+  --pitch: #1f6b43;
+  --pitch-dark: #185736;
+  --yellow: #ffd23f;
+  --display: 'Bricolage Grotesque Variable', 'Arial Black', system-ui, sans-serif;
+  --body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hand: 'Caveat Variable', 'Bradley Hand', cursive;
+  --wrap: 68rem;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-color: var(--pitch);
+}
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--black);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+}
+h1 {
+  font-size: clamp(2.25rem, 7vw, 4rem);
+}
+h2 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+p {
+  margin: 0 0 1em;
+}
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+.block {
+  padding-top: 3rem;
+}
+.page {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+.page > h2 {
+  margin-top: 2.5rem;
+}
+.muted {
+  color: var(--muted);
+}
+.prose {
+  max-width: 40rem;
+}
+.prose img {
+  border-radius: 1rem;
+  margin: 0.5rem 0 1rem;
+}
+.head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+.head-row h2 {
+  margin: 0;
+}
+.head-row a {
+  font-weight: 600;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--black);
+  color: var(--chalk);
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  flex-wrap: wrap;
+  padding-top: 0.6rem;
+  padding-bottom: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  padding-bottom: 0.6rem;
+}
+.brand img,
+.brand svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: contain;
+  flex: none;
+}
+.site-header nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.site-header nav::-webkit-scrollbar {
+  display: none;
+}
+.site-header nav a {
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.5rem 0.7rem 0.75rem;
+  border-bottom: 4px solid transparent;
+}
+.site-header nav a:hover {
+  border-bottom-color: rgb(255 255 255 / 0.4);
+}
+.site-header nav a[aria-current='page'] {
+  border-bottom-color: var(--yellow);
+}
+@media (max-width: 52rem) {
+  .site-header nav {
+    margin-left: -0.7rem;
+    width: calc(100% + 1.4rem);
+    max-width: none;
+  }
+}
+
+/* The pitch: mown stripes with chalk lines, used for the hero and page headings. */
+.pitch {
+  position: relative;
+  overflow: hidden;
+  color: var(--chalk);
+  background: repeating-linear-gradient(90deg, var(--pitch) 0 7rem, var(--pitch-dark) 7rem 14rem);
+}
+.pitch > svg.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 3;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.pitch > .wrap {
+  position: relative;
+}
+.hero .lines > * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chalk 1.6s ease-out 0.15s forwards;
+}
+@keyframes chalk {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .lines > * {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+.hero > .wrap {
+  display: grid;
+  gap: 2rem;
+  align-items: end;
+  padding-top: clamp(2.5rem, 8vw, 5.5rem);
+  padding-bottom: clamp(2.5rem, 7vw, 4.5rem);
+}
+@media (min-width: 56rem) {
+  .hero > .wrap {
+    grid-template-columns: 1.3fr 1fr;
+  }
+}
+.hero h1 {
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  margin: 0;
+  text-wrap: balance;
+}
+.hero .tagline {
+  font-size: 1.2rem;
+  margin: 1rem 0 0;
+  max-width: 28rem;
+}
+.shout {
+  display: inline-block;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1;
+  color: var(--yellow);
+  transform: rotate(-4deg);
+  margin: 0 0 0.6rem 0.2rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.btn {
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid var(--chalk);
+}
+.btn.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+.btn:hover {
+  background: var(--chalk);
+  border-color: var(--chalk);
+  color: var(--black);
+}
+.page-head > .wrap {
+  padding-top: 2.25rem;
+  padding-bottom: 2rem;
+}
+.page-head h1 {
+  margin: 0;
+}
+.page-head p {
+  margin: 0.5rem 0 0;
+  max-width: 40rem;
+}
+
+/* Scoreboard in the hero */
+.board {
+  background: var(--chalk);
+  color: var(--ink);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  box-shadow: 0 0.6rem 0 rgb(0 0 0 / 0.18);
+}
+.board h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+.board .fixture {
+  border: 0;
+  border-top: 2px solid var(--line);
+  border-radius: 0;
+  padding: 0.9rem 0 0;
+  margin-top: 0.9rem;
+  background: none;
+}
+.board .fixture:first-of-type {
+  border-top: 0;
+  margin-top: 0.25rem;
+}
+
+/* Fixtures */
+.fixtures {
+  display: grid;
+  gap: 0.6rem;
+}
+.fixture {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  background: var(--chalk);
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+}
+.fixture .when {
+  display: grid;
+  justify-items: center;
+  min-width: 3rem;
+  line-height: 1;
+}
+.fixture .day {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.9rem;
+}
+.fixture .mon {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.fixture .teams {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  margin: 0;
+}
+.fixture .teams .vs {
+  font-family: var(--body);
+  font-weight: 500;
+  color: var(--muted);
+}
+.fixture .meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.chip {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.6rem;
+  border: 2px solid var(--black);
+}
+.chip.score {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
+.empty {
+  border: 2px dashed var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  color: var(--muted);
+}
+
+/* News */
+.news {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 48rem) {
+  .news {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .news.lead > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+.post {
+  display: flex;
+  flex-direction: column;
+  background: var(--chalk);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--line);
+}
+.post .thumb {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.post div.thumb {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 2.4rem, rgb(255 255 255 / 0.45) 2.4rem 2.55rem, transparent 2.55rem),
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.45) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(90deg, var(--pitch) 0 3rem, var(--pitch-dark) 3rem 6rem);
+}
+.post .text {
+  padding: 1rem 1.1rem 1.2rem;
+}
+.post h3 {
+  margin: 0.2rem 0 0.4rem;
+}
+.post h3 a {
+  text-decoration: none;
+}
+.post h3 a:hover {
+  text-decoration: underline;
+}
+.news.lead > :first-child h3 {
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+}
+.post time {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.post p {
+  margin: 0;
+}
+
+/* Two teams */
+.teams-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 44rem) {
+  .teams-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.team-tile {
+  display: block;
+  text-decoration: none;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  background: var(--black);
+  color: var(--chalk);
+  min-height: 11rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.team-tile.alt {
+  background: var(--chalk);
+  color: var(--black);
+  border: 2px solid var(--black);
+}
+.team-tile strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.team-tile span {
+  margin-top: 0.4rem;
+}
+.team-tile:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 4px;
+}
+.team-photo {
+  width: 100%;
+  border-radius: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Players */
+.players {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  margin-bottom: 1.5rem;
+}
+.player {
+  background: var(--chalk);
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  text-align: center;
+}
+.player .face {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 0.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--black);
+  color: var(--chalk);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+}
+.player .name {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+.player .nr {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.group-title {
+  font-size: 1.1rem;
+  margin: 1.25rem 0 0.6rem;
+  color: var(--muted);
+}
+
+/* Social, sponsors, map */
+.embeds {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.embeds iframe,
+.map {
+  width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--chalk);
+  display: block;
+}
+.band {
+  background: var(--chalk);
+  border-top: 2px solid var(--line);
+  margin-top: 3.5rem;
+  padding: 2.5rem 0 3rem;
+}
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.logos a,
+.logos span {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  min-width: 9rem;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.9rem;
+  font-family: var(--display);
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--chalk);
+}
+.logos img {
+  max-height: 3.5rem;
+  max-width: 9rem;
+  object-fit: contain;
+}
+.logos.big a,
+.logos.big span {
+  min-height: 7rem;
+  min-width: 13rem;
+}
+.logos.big img {
+  max-height: 5.5rem;
+  max-width: 12rem;
+}
+.contact-grid {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 52rem) {
+  .contact-grid {
+    grid-template-columns: 1fr 1.4fr;
+  }
+}
+
+/* Footer */
+.site-footer {
+  background: var(--black);
+  color: var(--chalk);
+  padding: 2.5rem 0;
+}
+.site-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.site-footer .hand {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--yellow);
+  margin: 0 0 0.5rem;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  max-width: 24rem;
+}

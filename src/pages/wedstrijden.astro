@@ -9,10 +9,9 @@ const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(byDateAsc);
 const results = fixtures.filter(isPlayed).sort(byDateDesc);
 ---
 
-<Layout title="Wedstrijden">
-  <h1>Wedstrijden</h1>
-  <h2>Kalender</h2>
-  <FixtureList fixtures={upcoming} showTeam empty="Geen geplande wedstrijden." />
+<Layout title="Wedstrijden" intro="Kom gerust supporteren. Na de match praten we na in de kantine.">
+  <h2 style="margin-top: 0">Kalender</h2>
+  <FixtureList fixtures={upcoming} showTeam empty="Er staan nog geen wedstrijden gepland." />
   <h2>Uitslagen</h2>
-  <FixtureList fixtures={results} showTeam empty="Nog geen uitslagen." />
+  <FixtureList fixtures={results} showTeam empty="Nog geen uitslagen dit seizoen." />
 </Layout>

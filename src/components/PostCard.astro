@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url, fmtDate } from '../lib/util';
+
+interface Props {
+  post: CollectionEntry<'news'>;
+}
+const { post } = Astro.props;
+---
+
+<li class="post">
+  {post.data.image ? <img class="thumb" src={url(post.data.image)} alt="" loading="lazy" /> : <div class="thumb" />}
+  <div class="text">
+    <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmtDate(post.data.date)}</time>
+    <h3>
+      <a href={url(`/nieuws/${post.id}/`)}>{post.data.title}</a>
+    </h3>
+    {post.data.summary && <p>{post.data.summary}</p>}
+  </div>
+</li>
