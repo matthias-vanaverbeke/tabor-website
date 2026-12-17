@@ -35,9 +35,10 @@ export async function getHome() {
   const results = all.filter(isPlayed).sort(latestFirst).slice(0, 5).map(fmt);
   const players = await getCollection('players');
   const count = (team: string) => players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
+  const label = (n: number) => (n === 1 ? '1 speler' : `${n} spelers`);
   const squads = [
-    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg') },
-    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen') },
+    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg'), label: label(count('Eerste ploeg')) },
+    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen'), label: label(count('Veteranen')) },
   ];
   const sponsors = (await getCollection('sponsors'))
     .sort((a, b) => a.data.name.localeCompare(b.data.name))

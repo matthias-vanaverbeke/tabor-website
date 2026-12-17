@@ -89,7 +89,7 @@ const { site } = h;
             <a href={s.href}>
               <span class="num">{String(s.count).padStart(2, '0')}</span>
               <b>{s.name}</b>
-              <span class="dim">spelers</span>
+              <span class="dim">{s.count === 1 ? 'speler' : 'spelers'}</span>
             </a>
           ))
         }
