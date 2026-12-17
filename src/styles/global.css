@@ -11,7 +11,6 @@
   --yellow: #ffd23f;
   --display: 'Bricolage Grotesque Variable', 'Arial Black', system-ui, sans-serif;
   --body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --hand: 'Caveat Variable', 'Bradley Hand', cursive;
   --wrap: 68rem;
 }
 * {
@@ -141,10 +140,14 @@ ul.plain {
 }
 .brand img,
 .brand svg {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.9rem;
+  height: 2.9rem;
   object-fit: contain;
   flex: none;
+}
+.brand img {
+  background: var(--chalk);
+  border-radius: 50%;
 }
 .site-header nav {
   display: flex;
@@ -241,16 +244,6 @@ ul.plain {
   font-size: 1.2rem;
   margin: 1rem 0 0;
   max-width: 28rem;
-}
-.shout {
-  display: inline-block;
-  font-family: var(--hand);
-  font-weight: 700;
-  font-size: clamp(2rem, 6vw, 3rem);
-  line-height: 1;
-  color: var(--yellow);
-  transform: rotate(-4deg);
-  margin: 0 0 0.6rem 0.2rem;
 }
 .actions {
   display: flex;
@@ -609,14 +602,6 @@ ul.plain {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1.5rem 3rem;
-}
-.site-footer .hand {
-  font-family: var(--hand);
-  font-weight: 700;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--yellow);
-  margin: 0 0 0.5rem;
 }
 .site-footer p {
   margin: 0;
