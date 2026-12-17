@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import FixtureList from '../components/FixtureList.astro';
+import teams from '../data/teams.json';
 import { isPlayed, byDateAsc, byDateDesc } from '../lib/util';
 
 const fixtures = await getCollection('fixtures');
@@ -10,6 +11,11 @@ const results = fixtures.filter(isPlayed).sort(byDateDesc);
 ---
 
 <Layout title="Wedstrijden" intro="Kom gerust supporteren. Na de match praten we na in de kantine.">
+  <p class="prose">De officiële kalender en uitslagen worden bijgehouden door de voetbalbond en zijn daar altijd actueel.</p>
+  <div class="actions" style="margin: 0 0 2.5rem">
+    {teams.eerstePloeg.rbfa && <a class="btn dark" href={teams.eerstePloeg.rbfa}>Eerste ploeg op RBFA</a>}
+    {teams.veteranen.rbfa && <a class="btn dark" href={teams.veteranen.rbfa}>Veteranen op RBFA</a>}
+  </div>
   <h2 style="margin-top: 0">Kalender</h2>
   <FixtureList fixtures={upcoming} showTeam empty="Er staan nog geen wedstrijden gepland." />
   <h2>Uitslagen</h2>

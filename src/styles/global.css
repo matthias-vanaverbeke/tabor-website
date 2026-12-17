@@ -264,6 +264,16 @@ ul.plain {
   border-color: var(--yellow);
   color: var(--black);
 }
+.btn.dark {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--chalk);
+}
+.btn.dark:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+}
 .btn:hover {
   background: var(--chalk);
   border-color: var(--chalk);

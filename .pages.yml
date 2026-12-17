@@ -119,6 +119,7 @@ content:
           - { name: photo, label: Ploegfoto, type: image }
           - { name: trainer, label: Trainer, type: string }
           - { name: competition, label: Reeks / competitie, type: string }
+          - { name: rbfa, label: Link naar de ploegpagina op RBFA, type: string }
       - name: veteranen
         label: Veteranen
         type: object
@@ -127,3 +128,4 @@ content:
           - { name: photo, label: Ploegfoto, type: image }
           - { name: trainer, label: Trainer, type: string }
           - { name: competition, label: Reeks / competitie, type: string }
+          - { name: rbfa, label: Link naar de ploegpagina op RBFA, type: string }

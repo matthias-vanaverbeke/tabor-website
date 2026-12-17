@@ -1,4 +1,16 @@
 {
-  "eerstePloeg": { "intro": "", "photo": "", "trainer": "", "competition": "" },
-  "veteranen": { "intro": "", "photo": "", "trainer": "", "competition": "" }
+  "eerstePloeg": {
+    "intro": "",
+    "photo": "",
+    "trainer": "",
+    "competition": "",
+    "rbfa": "https://www.rbfa.be/nl/club/7413/ploeg/371277"
+  },
+  "veteranen": {
+    "intro": "",
+    "photo": "",
+    "trainer": "",
+    "competition": "",
+    "rbfa": "https://www.rbfa.be/nl/club/7413/ploeg/371278"
+  }
 }

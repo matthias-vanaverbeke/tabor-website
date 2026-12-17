@@ -6,7 +6,7 @@ import { url, isPlayed, byDateAsc, byDateDesc, initials } from '../lib/util';
 
 interface Props {
   team: string;
-  info: { intro?: string | null; photo?: string | null; trainer?: string | null; competition?: string | null };
+  info: { intro?: string | null; photo?: string | null; trainer?: string | null; competition?: string | null; rbfa?: string | null };
 }
 const { team, info } = Astro.props;
 
@@ -64,9 +64,14 @@ const facts = [info.competition, info.trainer && `Trainer: ${info.trainer}`].fil
     ))
   }
 
-  <h2>Kalender</h2>
-  <FixtureList fixtures={upcoming} empty="Er staan nog geen wedstrijden gepland." />
-
-  <h2>Uitslagen</h2>
-  <FixtureList fixtures={results} empty="Nog geen uitslagen dit seizoen." />
+  <h2>Kalender en uitslagen</h2>
+  {
+    info.rbfa && (
+      <p>
+        <a class="btn dark" href={info.rbfa}>Officiële kalender en uitslagen op RBFA</a>
+      </p>
+    )
+  }
+  {upcoming.length > 0 && <FixtureList fixtures={upcoming} empty="" />}
+  {results.length > 0 && <FixtureList fixtures={results} empty="" />}
 </Layout>
