@@ -27,8 +27,14 @@ const instagramEmbed = site.instagram && site.instagram.replace(/\/?(\?.*)?$/, '
 ---
 
 <Layout bleed>
-  <section class="pitch hero">
-    <Pitch />
+  <section class:list={['pitch', 'hero', { photo: site.heroImage }]}>
+    {
+      site.heroImage ? (
+        <img class="bg" src={url(site.heroImage)} alt="Het terrein van FC Tabor wordt gemaaid" />
+      ) : (
+        <Pitch />
+      )
+    }
     <div class="wrap">
       <div>
         <h1>{site.name}</h1>
@@ -38,16 +44,19 @@ const instagramEmbed = site.instagram && site.instagram.replace(/\/?(\?.*)?$/, '
           <a class="btn" href={url('/contact/')}>Kom meespelen</a>
         </div>
       </div>
-      {
-        next.length > 0 && (
-          <div class="board">
-            <h2>{next.length > 1 ? 'Volgende wedstrijden' : 'Volgende wedstrijd'}</h2>
-            <FixtureList fixtures={next} showTeam empty="" />
-          </div>
-        )
-      }
+      {!site.heroImage && next.length > 0 && <div class="board"><h2>{next.length > 1 ? 'Volgende wedstrijden' : 'Volgende wedstrijd'}</h2><FixtureList fixtures={next} showTeam empty="" /></div>}
     </div>
   </section>
+  {
+    site.heroImage && next.length > 0 && (
+      <div class="wrap board-under">
+        <div class="board">
+          <h2>{next.length > 1 ? 'Volgende wedstrijden' : 'Volgende wedstrijd'}</h2>
+          <FixtureList fixtures={next} showTeam empty="" />
+        </div>
+      </div>
+    )
+  }
 
   <section class="wrap block">
     <div class="head-row">

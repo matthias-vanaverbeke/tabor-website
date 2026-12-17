@@ -99,6 +99,7 @@ content:
       - { name: name, label: Clubnaam, type: string, required: true }
       - { name: tagline, label: Slogan, type: string }
       - { name: logo, label: Clublogo, type: image }
+      - { name: heroImage, label: Grote foto op de startpagina, type: image }
       - { name: description, label: Korte beschrijving, type: text }
       - { name: email, label: E-mailadres, type: string }
       - { name: address, label: Adres terrein, type: text }

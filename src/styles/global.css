@@ -675,3 +675,47 @@ ul.plain {
     display: none;
   }
 }
+
+/* Hero with a photo: the name sits over the dark tree line, the pitch stays visible below. */
+.hero.photo {
+  background: var(--black);
+}
+.hero.photo > img.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 52% 100%;
+}
+.hero.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.35) 45%, transparent 70%);
+}
+.hero.photo > .wrap {
+  z-index: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-height: clamp(30rem, 46vw, 38rem);
+  padding-top: clamp(1.75rem, 5vw, 3.5rem);
+}
+.hero.photo h1 {
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+}
+.hero.photo .tagline {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+.board-under {
+  position: relative;
+  z-index: 2;
+  margin-top: -3.5rem;
+}
+.board-under .board {
+  max-width: 38rem;
+  border: 2px solid var(--line);
+  box-shadow: none;
+}
