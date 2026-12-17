@@ -1,0 +1,65 @@
+---
+import { getRanking, lastSynced } from '../lib/matches';
+import { fmtDate } from '../lib/util';
+
+interface Props {
+  team: string;
+}
+const { team } = Astro.props;
+const rows = getRanking(team);
+const synced = lastSynced(team);
+const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+---
+
+{
+  rows.length > 0 && (
+    <>
+      <h2>Klassement</h2>
+      <div class="ranking">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="num">
+                <abbr title="Plaats">#</abbr>
+              </th>
+              <th scope="col">Ploeg</th>
+              <th scope="col" class="num">
+                <abbr title="Gespeeld">M</abbr>
+              </th>
+              <th scope="col" class="num wide">
+                <abbr title="Gewonnen">W</abbr>
+              </th>
+              <th scope="col" class="num wide">
+                <abbr title="Gelijk">G</abbr>
+              </th>
+              <th scope="col" class="num wide">
+                <abbr title="Verloren">V</abbr>
+              </th>
+              <th scope="col" class="num">
+                <abbr title="Doelsaldo">+/-</abbr>
+              </th>
+              <th scope="col" class="num">
+                <abbr title="Punten">Ptn</abbr>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr class:list={{ us: /tabor/i.test(r.team) }}>
+                <td class="num">{i + 1}</td>
+                <th scope="row">{r.team}</th>
+                <td class="num">{r.played}</td>
+                <td class="num wide">{r.won}</td>
+                <td class="num wide">{r.drawn}</td>
+                <td class="num wide">{r.lost}</td>
+                <td class="num">{diff(r.goalsFor - r.goalsAgainst)}</td>
+                <td class="num pts">{r.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {synced && <p class="muted" style="margin-top: 0.5rem">Bijgewerkt op {fmtDate(synced)}</p>}
+    </>
+  )
+}

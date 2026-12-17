@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import FixtureList from './FixtureList.astro';
-import { url, isPlayed, byDateAsc, byDateDesc, initials } from '../lib/util';
+import Ranking from './Ranking.astro';
+import { url, initials } from '../lib/util';
+import { getMatches, isPlayed, soonestFirst, latestFirst } from '../lib/matches';
 
 interface Props {
   team: string;
@@ -11,9 +13,9 @@ interface Props {
 const { team, info } = Astro.props;
 
 const players = (await getCollection('players')).filter((p) => p.data.team === team);
-const fixtures = (await getCollection('fixtures')).filter((f) => f.data.team === team);
-const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(byDateAsc);
-const results = fixtures.filter(isPlayed).sort(byDateDesc);
+const fixtures = (await getMatches()).filter((m) => m.team === team);
+const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(soonestFirst);
+const results = fixtures.filter(isPlayed).sort(latestFirst);
 
 const order = ['Doelman', 'Verdediger', 'Middenvelder', 'Aanvaller', 'Staf'];
 const plural: Record<string, string> = {
@@ -73,5 +75,8 @@ const facts = [info.competition, info.trainer && `Trainer: ${info.trainer}`].fil
     )
   }
   {upcoming.length > 0 && <FixtureList fixtures={upcoming} empty="" />}
+  {results.length > 0 && <h3 class="group-title">Uitslagen</h3>}
   {results.length > 0 && <FixtureList fixtures={results} empty="" />}
+
+  <Ranking team={team} />
 </Layout>

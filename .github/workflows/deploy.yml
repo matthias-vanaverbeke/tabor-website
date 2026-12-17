@@ -4,9 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -22,6 +24,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Sync calendar
+        run: node scripts/sync-calendar.mjs
+        env:
+          CALENDAR_URL_EERSTE_PLOEG: ${{ vars.CALENDAR_URL_EERSTE_PLOEG }}
+          CALENDAR_URL_VETERANEN: ${{ vars.CALENDAR_URL_VETERANEN }}
+      - name: Save updated calendar
+        run: |
+          if [ -n "$(git status --porcelain src/data/sync)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/sync
+            git commit -m "Update calendar data"
+            git push
+          fi
       - run: npm install
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

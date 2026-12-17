@@ -1,5 +1,3 @@
-import type { CollectionEntry } from 'astro:content';
-import site from '../data/site.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -17,20 +15,6 @@ export function fmtDate(date: Date, withWeekday = false): string {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(date);
-}
-
-type Fixture = CollectionEntry<'fixtures'>;
-
-export const isPlayed = (f: Fixture) =>
-  typeof f.data.goalsFor === 'number' && typeof f.data.goalsAgainst === 'number';
-
-export function teams(f: Fixture): [string, string] {
-  return f.data.home === false ? [f.data.opponent, site.name] : [site.name, f.data.opponent];
-}
-
-export function score(f: Fixture): string {
-  const { goalsFor: gf, goalsAgainst: ga } = f.data;
-  return f.data.home === false ? `${ga} – ${gf}` : `${gf} – ${ga}`;
 }
 
 export const byDateAsc = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>

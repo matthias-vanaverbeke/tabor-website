@@ -1,13 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import FixtureList from '../components/FixtureList.astro';
 import teams from '../data/teams.json';
-import { isPlayed, byDateAsc, byDateDesc } from '../lib/util';
+import { getMatches, isPlayed, soonestFirst, latestFirst } from '../lib/matches';
 
-const fixtures = await getCollection('fixtures');
-const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(byDateAsc);
-const results = fixtures.filter(isPlayed).sort(byDateDesc);
+const fixtures = await getMatches();
+const upcoming = fixtures.filter((f) => !isPlayed(f)).sort(soonestFirst);
+const results = fixtures.filter(isPlayed).sort(latestFirst);
 ---
 
 <Layout title="Wedstrijden" intro="Kom gerust supporteren. Na de match praten we na in de kantine.">

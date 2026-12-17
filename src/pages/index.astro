@@ -5,12 +5,13 @@ import Pitch from '../components/Pitch.astro';
 import FixtureList from '../components/FixtureList.astro';
 import PostCard from '../components/PostCard.astro';
 import site from '../data/site.json';
-import { url, isPlayed, byDateAsc, byDateDesc } from '../lib/util';
+import { url, byDateDesc } from '../lib/util';
+import { getMatches, isPlayed, soonestFirst } from '../lib/matches';
 
 const news = (await getCollection('news')).sort(byDateDesc).slice(0, 4);
-const upcoming = (await getCollection('fixtures')).filter((f) => !isPlayed(f)).sort(byDateAsc);
+const upcoming = (await getMatches()).filter((m) => !isPlayed(m)).sort(soonestFirst);
 // The next match of each team.
-const next = upcoming.filter((f, i) => upcoming.findIndex((g) => g.data.team === f.data.team) === i);
+const next = upcoming.filter((f, i) => upcoming.findIndex((g) => g.team === f.team) === i);
 const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const players = await getCollection('players');
 const count = (team: string) => {

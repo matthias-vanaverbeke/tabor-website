@@ -622,3 +622,56 @@ ul.plain {
   gap: 0.25rem 1.25rem;
   max-width: 24rem;
 }
+
+/* Ranking */
+.ranking {
+  background: var(--chalk);
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.ranking table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ranking th,
+.ranking td {
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+  font-weight: 500;
+}
+.ranking thead th {
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+}
+.ranking abbr {
+  text-decoration: none;
+}
+.ranking tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+.ranking .num {
+  text-align: right;
+  width: 2.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.ranking .num:first-child {
+  text-align: center;
+}
+.ranking .num:last-child {
+  padding-right: 1rem;
+}
+.ranking .pts {
+  font-family: var(--display);
+  font-weight: 800;
+}
+.ranking tr.us > * {
+  background: var(--yellow);
+  font-weight: 700;
+}
+@media (max-width: 34rem) {
+  .ranking .wide {
+    display: none;
+  }
+}

@@ -129,3 +129,35 @@ content:
           - { name: trainer, label: Trainer, type: string }
           - { name: competition, label: Reeks / competitie, type: string }
           - { name: rbfa, label: Link naar de ploegpagina op RBFA, type: string }
+
+  - name: klassement
+    label: Klassement
+    type: file
+    path: src/data/klassement.json
+    fields:
+      - name: eerstePloeg
+        label: Eerste ploeg
+        type: object
+        list: true
+        fields:
+          - { name: team, label: Ploeg, type: string, required: true }
+          - { name: played, label: Gespeeld, type: number }
+          - { name: won, label: Gewonnen, type: number }
+          - { name: drawn, label: Gelijk, type: number }
+          - { name: lost, label: Verloren, type: number }
+          - { name: goalsFor, label: Doelpunten voor, type: number }
+          - { name: goalsAgainst, label: Doelpunten tegen, type: number }
+          - { name: points, label: Punten, type: number }
+      - name: veteranen
+        label: Veteranen
+        type: object
+        list: true
+        fields:
+          - { name: team, label: Ploeg, type: string, required: true }
+          - { name: played, label: Gespeeld, type: number }
+          - { name: won, label: Gewonnen, type: number }
+          - { name: drawn, label: Gelijk, type: number }
+          - { name: lost, label: Verloren, type: number }
+          - { name: goalsFor, label: Doelpunten voor, type: number }
+          - { name: goalsAgainst, label: Doelpunten tegen, type: number }
+          - { name: points, label: Punten, type: number }

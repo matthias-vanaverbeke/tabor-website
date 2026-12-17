@@ -1,22 +1,17 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { dateParts, isPlayed, teams, score } from '../lib/util';
+import { dateParts } from '../lib/util';
+import { isPlayed, score, type Match } from '../lib/matches';
 
 interface Props {
-  fixtures: CollectionEntry<'fixtures'>[];
+  fixtures: Match[];
   showTeam?: boolean;
   empty: string;
 }
 const { fixtures, showTeam = false, empty } = Astro.props;
 
-const meta = (f: CollectionEntry<'fixtures'>) => {
-  const d = dateParts(f.data.date);
-  return [
-    `${d.weekday} ${d.day} ${d.month} ${d.year}`,
-    showTeam && f.data.team,
-    f.data.competition,
-    !isPlayed(f) && f.data.location,
-  ]
+const meta = (m: Match) => {
+  const d = dateParts(m.date);
+  return [`${d.weekday} ${d.day} ${d.month} ${d.year}`, showTeam && m.team, m.competition, !isPlayed(m) && m.location]
     .filter(Boolean)
     .join(', ');
 };
@@ -26,23 +21,19 @@ const meta = (f: CollectionEntry<'fixtures'>) => {
 {
   fixtures.length > 0 && (
     <ul class="plain fixtures">
-      {fixtures.map((f) => (
+      {fixtures.map((m) => (
         <li class="fixture">
           <div class="when" aria-hidden="true">
-            <span class="day">{dateParts(f.data.date).day}</span>
-            <span class="mon">{dateParts(f.data.date).month}</span>
+            <span class="day">{dateParts(m.date).day}</span>
+            <span class="mon">{dateParts(m.date).month}</span>
           </div>
           <div>
             <p class="teams">
-              {teams(f)[0]}{' '}<span class="vs">tegen</span>{' '}{teams(f)[1]}
+              {m.home}{' '}<span class="vs">tegen</span>{' '}{m.away}
             </p>
-            <p class="meta">{meta(f)}</p>
+            <p class="meta">{meta(m)}</p>
           </div>
-          {isPlayed(f) ? (
-            <span class="chip score">{score(f)}</span>
-          ) : (
-            f.data.time && <span class="chip">{f.data.time}</span>
-          )}
+          {isPlayed(m) ? <span class="chip score">{score(m)}</span> : m.time && <span class="chip">{m.time}</span>}
         </li>
       ))}
     </ul>
