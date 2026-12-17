@@ -31,7 +31,7 @@ const groups = positions
     position,
     players: players
       .filter((p) => p.data.position === position)
-      .sort((a, b) => (a.data.number ?? 999) - (b.data.number ?? 999) || a.data.name.localeCompare(b.data.name)),
+      .sort((a, b) => a.data.name.localeCompare(b.data.name)),
   }))
   .filter((g) => g.players.length > 0);
 const facts = [info.competition, info.trainer && `Trainer: ${info.trainer}`].filter(Boolean).join(', ');
@@ -54,11 +54,10 @@ const facts = [info.competition, info.trainer && `Trainer: ${info.trainer}`].fil
                 <img class="face" src={url(p.data.photo)} alt="" loading="lazy" />
               ) : (
                 <div class="face" aria-hidden="true">
-                  {typeof p.data.number === 'number' ? p.data.number : initials(p.data.name)}
+                  {initials(p.data.name)}
                 </div>
               )}
               <p class="name">{p.data.name}</p>
-              {typeof p.data.number === 'number' && p.data.photo && <p class="nr">Nummer {p.data.number}</p>}
             </li>
           ))}
         </ul>

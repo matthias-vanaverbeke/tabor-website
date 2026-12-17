@@ -28,9 +28,9 @@ content:
     path: src/content/players
     filename: '{primary}.yml'
     view:
-      fields: [name, team, number, position]
+      fields: [name, team, position]
       primary: name
-      sort: [name, number]
+      sort: [name]
     fields:
       - { name: name, label: Naam, type: string, required: true }
       - name: team
@@ -40,7 +40,6 @@ content:
         default: Eerste ploeg
         options:
           values: [Eerste ploeg, Veteranen]
-      - { name: number, label: Rugnummer, type: number }
       - name: position
         label: Positie
         type: select

@@ -23,7 +23,6 @@ const players = defineCollection({
   schema: z.object({
     name: z.string(),
     team,
-    number: num,
     position: z.string(),
     photo: text,
   }),
