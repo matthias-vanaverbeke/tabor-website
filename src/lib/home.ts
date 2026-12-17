@@ -31,14 +31,18 @@ export async function getHome() {
     };
   };
   const all = await getMatches();
-  const upcoming = all.filter((m) => !isPlayed(m)).sort(soonestFirst).slice(0, 5).map(fmt);
-  const results = all.filter(isPlayed).sort(latestFirst).slice(0, 5).map(fmt);
+  const allUpcoming = all.filter((m) => !isPlayed(m)).sort(soonestFirst).map(fmt);
+  const allResults = all.filter(isPlayed).sort(latestFirst).map(fmt);
+  const upcoming = allUpcoming.slice(0, 5);
+  const results = allResults.slice(0, 5);
+  const nextOf = (team: string) => allUpcoming.find((m) => m.team === team) ?? null;
+  const lastOf = (team: string) => allResults.find((m) => m.team === team) ?? null;
   const players = await getCollection('players');
   const count = (team: string) => players.filter((p) => p.data.team === team && p.data.position !== 'Staf').length;
   const label = (n: number) => (n === 1 ? '1 speler' : `${n} spelers`);
   const squads = [
-    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg'), label: label(count('Eerste ploeg')) },
-    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen'), label: label(count('Veteranen')) },
+    { name: 'Eerste ploeg', href: url('/eerste-ploeg/'), rbfa: teams.eerstePloeg.rbfa, count: count('Eerste ploeg'), label: label(count('Eerste ploeg')), next: nextOf('Eerste ploeg'), last: lastOf('Eerste ploeg') },
+    { name: 'Veteranen', href: url('/veteranen/'), rbfa: teams.veteranen.rbfa, count: count('Veteranen'), label: label(count('Veteranen')), next: nextOf('Veteranen'), last: lastOf('Veteranen') },
   ];
   const sponsors = (await getCollection('sponsors'))
     .sort((a, b) => a.data.name.localeCompare(b.data.name))
