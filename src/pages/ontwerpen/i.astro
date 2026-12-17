@@ -189,4 +189,20 @@ const { site } = h;
   .vi footer iframe { width: 100%; height: 14rem; border: 0; filter: grayscale(1); }
   .vi .closing { text-align: center; padding: 4rem 1.25rem 6rem; color: #0b1b3d; }
   .vi .closing h2 { font-size: 1.7rem; margin: 0 0 1.5rem; }
+  .vi { overflow-x: clip; }
+  .vi nav { max-width: 100%; }
+  @media (max-width: 46rem) {
+    .vi header { justify-content: center; padding-top: 0.9rem; }
+    .vi nav { flex-wrap: wrap; justify-content: center; gap: 0.35rem 1.1rem; overflow: visible; font-size: 0.72rem; letter-spacing: 0.14em; }
+    .vi nav a { padding: 0.35rem 0; }
+    .vi .hero { min-height: 30rem; }
+    .vi .welcome { padding: 1.5rem 1.25rem 3rem; }
+    .vi .links { gap: 0.9rem 1.5rem; font-size: 0.74rem; letter-spacing: 0.16em; }
+    .vi .links a { padding: 0.5rem 0 0.4rem; }
+    .vi .about { padding-top: 2.75rem; }
+    .vi .card { padding: 1.4rem; }
+    .vi .squads { grid-template-columns: 1fr; }
+    .vi .sponsors div { gap: 1.5rem 2rem; }
+    .vi .sponsors img { height: 2.8rem; max-width: 9.5rem; }
+  }
 </style>
