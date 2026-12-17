@@ -146,8 +146,8 @@ ul.plain {
   flex: none;
 }
 .brand img {
-  background: var(--chalk);
-  border-radius: 50%;
+  width: auto;
+  height: 3rem;
 }
 .site-header nav {
   display: flex;
