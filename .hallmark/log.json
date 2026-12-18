@@ -1,5 +1,65 @@
 [
  {
+  "shape": "Catalogue",
+  "theme": "broadside",
+  "axes": "light/display-condensed/warm",
+  "hero": "Corridor",
+  "nav": "banner over a retracting bar",
+  "footer": "colophon block",
+  "imagery": "photographs, duotone in the ink",
+  "photos": [
+   "hero-grasmaaier"
+  ],
+  "entry": "affiche",
+  "fingerprint": "wood type fitted to the measure on buff stock, one yellow block for the next kick-off, every match a small double-ruled bill",
+  "sections": "spotlight, hero, bills, particulars, tables, plate, news with sponsors, colophon",
+  "signature": "the next kick-off fitted to the full measure in Six Caps on the one yellow block",
+  "waived": "44c, 79, 77",
+  "prompt": "FC Tabor Heverlee, two more designs, Broadside dealt 3/3 editorial, draw 36c72e",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
+  "shape": "Marquee Hero",
+  "theme": "overprint",
+  "axes": "light/grotesk-heavy/cool",
+  "hero": "Corridor",
+  "nav": "slab",
+  "footer": "letter close",
+  "imagery": "photographs, the club's own 1, mono through one pass",
+  "photos": [],
+  "entry": "overdruk",
+  "fingerprint": "Centred display|Two crossing fields|Bar|Solid|Full-bleed|None",
+  "sections": [
+   "Spotlight",
+   "Hero",
+   "Bill",
+   "Steps",
+   "Rows",
+   "Rows",
+   "Rows",
+   "Teams",
+   "Sponsors",
+   "Footer"
+  ],
+  "signature": "the next kick-off on two crossing passes, the pitch green printed where the club's yellow and navy overlap",
+  "waived": [
+   "23",
+   "44c",
+   "77"
+  ],
+  "dismissed": [
+   "58",
+   "59",
+   "F4",
+   "F15"
+  ],
+  "swaps": "passes in club yellow and navy instead of teal and orange; letter close instead of the draw's slab footer",
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
   "shape": "Workbench",
   "theme": "astryx-butter",
   "axes": "light/geometric-sans/warm",

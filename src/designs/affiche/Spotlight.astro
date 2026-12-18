@@ -1,0 +1,41 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+/** The event in the spotlight as the first bill on the wall: the days in wood type, the poster in the double-rule frame. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const c = copy[ctx.lang];
+const s = data.spotlight;
+---
+
+{
+  s && (
+    <section class="spot rule-bar" aria-labelledby="spot-title">
+      <div class:list={['container spot__grid', { 'spot__grid--image': s.image }]}>
+        <div class="spot__text">
+          <div class="spot__days" aria-hidden="true">
+            {s.days.slice(0, 2).map((d) => (
+              <span class="spot__day">
+                <b class="display">{d.day}</b>
+                <span>{d.month}</span>
+              </span>
+            ))}
+          </div>
+          <h1 id="spot-title" class="spot__title">{s.title}</h1>
+          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}{s.location && `, ${s.location}`}. {s.summary}</p>
+          <p class="actions">{s.facebook ? <a class="btn" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}</p>
+        </div>
+        {s.image && (
+          <div class="frame frame--photo spot__image">
+            <img src={s.image} alt="" width="1640" height="924" loading="eager" />
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

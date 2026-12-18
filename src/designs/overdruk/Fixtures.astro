@@ -1,0 +1,66 @@
+---
+import Layout from './Layout.astro';
+import Table from './Table.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const panes = [
+  { id: 'all', label: c.allTeams, upcoming: data.upcoming, results: data.results, showTeam: true, next: data.next },
+  ...data.teams.map((team) => ({ id: team.key, label: team.name, upcoming: team.upcoming, results: team.results, showTeam: false, next: team.next })),
+];
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.fixtures} description={t.fixturesIntro}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{t.nav.fixtures}</h1>
+      <p class="lead">{t.fixturesIntro}</p>
+    </div>
+  </header>
+
+  <section class="page">
+    <div class="container switch">
+      <fieldset class="seg">
+        <legend class="visually-hidden">{c.allTeams}</legend>
+        {
+          panes.map((pane, i) => (
+            <>
+              <input type="radio" name="team" id={`team-${pane.id}`} value={pane.id} checked={i === 0} />
+              <label for={`team-${pane.id}`}>{pane.label}</label>
+            </>
+          ))
+        }
+      </fieldset>
+      {
+        panes.map((pane) => (
+          <div class="pane" data-pane={pane.id}>
+            <div class="split split--page">
+              <div>
+                <h2>{t.calendar}</h2>
+                <Table ctx={ctx} matches={pane.upcoming} showTeam={pane.showTeam} empty={t.noFixtures} mark={pane.next} caption={t.calendar} />
+              </div>
+              <div>
+                <h2>{t.results}</h2>
+                <Table ctx={ctx} matches={pane.results} showTeam={pane.showTeam} empty={t.noResults} caption={t.results} />
+              </div>
+            </div>
+          </div>
+        ))
+      }
+      <div class="official">
+        <p>{t.official}</p>
+        <ul class="official__links">
+          {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>

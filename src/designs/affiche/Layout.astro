@@ -1,0 +1,133 @@
+---
+import '@fontsource/six-caps';
+import '@fontsource/bevan';
+import '@fontsource/archivo-narrow/400.css';
+import '@fontsource/archivo-narrow/500.css';
+import '@fontsource/archivo-narrow/600.css';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy, season } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagline}`;
+const k = data.contact;
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <div class="banner">
+      <div class="container banner__row">
+        <p>{data.tagline}</p>
+        <p>{k.addressFlat}</p>
+      </div>
+    </div>
+    <header class="bar">
+      <div class="container bar__row">
+        <a class="brand" href={ctx.home} aria-label={data.name}>
+          <img src={data.logo} alt="" width="30" height="37" />
+          <span>{data.name}</span>
+        </a>
+        <nav class="bar__nav" aria-label={t.menu}>
+          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          <a class="bar__lang" href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+        </nav>
+        <details class="bar__menu">
+          <summary>{c.menu}</summary>
+          <nav aria-label={t.menu}>
+            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="colophon grained">
+      <div class="container">
+        <p class="colophon__line">
+          <span>{c.printedFor} {data.name}, {c.season} {season()}</span>
+          {k.addressFlat && <span>{k.addressFlat}</span>}
+          {k.email && <a href={`mailto:${k.email}`}>{k.email}</a>}
+        </p>
+        <ul class="colophon__links">
+          {ctx.menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}
+          {k.facebook && <li><a href={k.facebook}>Facebook</a></li>}
+          {k.instagram && <li><a href={k.instagram}>Instagram</a></li>}
+          <li><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></li>
+          <li><a href={ctx.chooser}>{c.designs}</a></li>
+        </ul>
+        <p class="colophon__legal">© {ctx.year} {data.name}</p>
+      </div>
+    </footer>
+    <script is:inline>
+      (function () {
+        var ctx = document.createElement('canvas').getContext('2d');
+        var fitOne = function (el) {
+          var box = el.parentElement;
+          if (!box || !ctx) return;
+          var w = box.clientWidth;
+          if (!w) return;
+          var cs = getComputedStyle(el);
+          var text = el.textContent;
+          if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+          ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' 100px ' + cs.fontFamily;
+          var em = parseFloat(cs.fontSize) || 16;
+          var ls = parseFloat(cs.letterSpacing) || 0;
+          var tw = ctx.measureText(text).width + (ls / em) * 100 * text.length;
+          if (!tw) return;
+          var size = (100 * w) / tw;
+          var max = parseFloat(el.dataset.max || '0');
+          if (max && size > max) size = max;
+          el.style.fontSize = size.toFixed(2) + 'px';
+        };
+        var fit = function () { document.querySelectorAll('.fit').forEach(fitOne); };
+        var raf = 0;
+        var run = function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+        run();
+        if (document.fonts) {
+          document.fonts.load('100px "Six Caps"').then(run, run);
+          if (document.fonts.ready) document.fonts.ready.then(run);
+          document.fonts.addEventListener('loadingdone', run);
+        }
+        addEventListener('resize', run);
+        /* a cross-origin frame takes the focus without matching :focus, so its ring is set by hand */
+        var frames = document.querySelectorAll('iframe.map');
+        if (frames.length) {
+          var mark = function () {
+            var active = document.activeElement;
+            frames.forEach(function (f) { f.classList.toggle('is-focused', f === active); });
+          };
+          var later = function () { setTimeout(mark, 0); };
+          document.addEventListener('focusin', later);
+          document.addEventListener('focusout', later);
+          addEventListener('blur', later);
+          addEventListener('focus', later);
+        }
+      })();
+    </script>
+  </body>
+</html>

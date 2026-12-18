@@ -1,0 +1,87 @@
+---
+import Layout from './Layout.astro';
+import Table from './Table.astro';
+import Ranking from './Ranking.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData, TeamView } from '../../lib/data';
+import { copy, ordinal } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  team: TeamView;
+}
+const { ctx, data, team } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`, team.rank && `${ordinal(ctx.lang, team.rank)} ${c.inTable}`].filter(Boolean).join(', ');
+const line = facts || (team.count > 0 ? `${team.count} ${c.squadCount}` : data.tagline);
+---
+
+<Layout ctx={ctx} data={data} title={team.name} description={team.intro || undefined}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{team.name}</h1>
+      <p class="lead">{line}</p>
+    </div>
+  </header>
+
+  <section class="page">
+    <div class="container">
+      {
+        team.photo && (
+          <figure class="team-photo pass-1 grain">
+            <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="100vw" />
+          </figure>
+        )
+      }
+      {team.intro && <p class="prose-intro">{team.intro}</p>}
+
+      {
+        team.next && (
+          <div class="next-strip pass-1 grain">
+            <p class="bill__label">{t.nextMatch}</p>
+            <p class="next-strip__when figure"><time datetime={team.next.kickoff}>{team.next.weekday.slice(0, 2)} {team.next.day} {team.next.month}{team.next.time && ` ${team.next.time}`}</time></p>
+            <p class="next-strip__teams">{team.next.home} {t.vs} {team.next.away}</p>
+          </div>
+        )
+      }
+
+      <h2>{t.squad}</h2>
+      {team.groups.length === 0 && <p class="empty">{c.noSquad}</p>}
+      {
+        team.groups.length > 0 && (
+          <div class="squad">
+            {team.groups.map((group) => (
+              <div class="squad__group">
+                <h3>{group.title}</h3>
+                <ul class="squad__names">
+                  {group.players.map((p) => (
+                    <li>
+                      {p.photo && <img src={p.photo} alt="" width="48" height="48" loading="lazy" />}
+                      <span>{p.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="split split--page">
+        <div>
+          <h2>{t.calendar}</h2>
+          <Table ctx={ctx} matches={team.upcoming} empty={t.noFixtures} mark={team.next} caption={t.calendar} />
+          <h2>{t.results}</h2>
+          <Table ctx={ctx} matches={team.results} empty={t.noResults} caption={t.results} />
+        </div>
+        <div>
+          <h2>{t.ranking}</h2>
+          <Ranking ctx={ctx} team={team} heading={false} />
+          <p class="page__rbfa"><a class="btn btn--secondary" href={team.rbfa}>{t.rbfaButton}</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

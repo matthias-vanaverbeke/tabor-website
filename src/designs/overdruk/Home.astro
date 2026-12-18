@@ -1,0 +1,232 @@
+---
+import Layout from './Layout.astro';
+import Spotlight from './Spotlight.astro';
+import Table from './Table.astro';
+import Ranking from './Ranking.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy, ordinal } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const next = data.next;
+const nextHome = data.upcoming.find((m) => m.atHome) ?? null;
+const posts = data.news.slice(0, 3);
+const Title = data.spotlight ? 'h2' : 'h1';
+const k = data.contact;
+const passes = ['pass-1', 'pass-2', 'pass-1'];
+---
+
+<Layout ctx={ctx} data={data}>
+  <Spotlight ctx={ctx} data={data} />
+
+  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
+    {
+      data.photo && (
+        <div class="hero__photo pass-1 grain" data-slot="pitch" data-alt={t.heroAlt}>
+          <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" fetchpriority="high" />
+        </div>
+      )
+    }
+    <div class="container hero__col">
+      <div class="hero__scrim">
+        <Title class="hero__title">{data.name}</Title>
+        <p class="lead">{data.tagline}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+          <a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bill" aria-labelledby="bill-head">
+    <div class="container">
+      <h2 id="bill-head" class="visually-hidden">{t.nextMatch}</h2>
+      {
+        next ? (
+          <div class="bill__grid">
+            <div class="bill__when pass-1 grain">
+              <p class="bill__label">{t.nextMatch}</p>
+              <p class="figure figure--day">
+                <time datetime={next.kickoff}>{next.weekday.slice(0, 2)} {next.day} {next.month}</time>
+              </p>
+              {next.time && <p class="figure figure--time">{next.time}</p>}
+            </div>
+            <div class="bill__who pass-2 grain">
+              <p class="bill__label">{c.opponent}</p>
+              <p class="bill__teams">{next.opponent}</p>
+              <p class="bill__facts">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
+            </div>
+          </div>
+        ) : (
+          <div class="bill__grid bill__grid--one">
+            <div class="bill__when pass-1 grain">
+              <p class="bill__label">{t.nextMatch}</p>
+              <p class="bill__teams">{c.noMatch}</p>
+              <p><a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a></p>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="container">
+      <h2>{c.firstVisit}</h2>
+      <ol class="steps__row">
+        <li class:list={['step', passes[0]]}>
+          <span class="figure step__num" aria-hidden="true">1</span>
+          <h3>{c.step1}</h3>
+          {
+            nextHome ? (
+              <p>
+                {c.step1Line} <time datetime={nextHome.kickoff}>{nextHome.weekday} {nextHome.day} {nextHome.month}{nextHome.time && `, ${nextHome.time}`}</time>, {nextHome.home} {t.vs} {nextHome.away}.
+              </p>
+            ) : (
+              <p>{c.step1None}</p>
+            )
+          }
+        </li>
+        <li class:list={['step', passes[1]]}>
+          <span class="figure step__num" aria-hidden="true">2</span>
+          <h3>{c.step2}</h3>
+          <p>{c.step2Line}{k.email && <>{' '}<a href={`mailto:${k.email}`}>{k.email}</a></>}</p>
+        </li>
+        <li class:list={['step', passes[2]]}>
+          <span class="figure step__num" aria-hidden="true">3</span>
+          <h3>{c.step3}</h3>
+          <p>
+            {k.addressLines.length > 0 ? k.addressLines.join(', ') : t.addressSoon}
+            {k.mapLink && <>{' '}<a href={k.mapLink}>{t.openMaps}</a></>}
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="listing-section">
+    <div class="container">
+      <div class="head-row">
+        <h2>{t.calAndResults}</h2>
+        <a href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+      </div>
+      <div class="split">
+        <div>
+          <h3>{t.calendar}</h3>
+          <Table ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} mark={next} caption={t.calendar} />
+        </div>
+        <div>
+          <h3>{t.results}</h3>
+          <Table ctx={ctx} matches={data.results.slice(0, 3)} showTeam empty={t.noResults} caption={t.results} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tables">
+    <div class="container">
+      <h2>{t.ranking}</h2>
+      <div class="split">
+        {
+          data.teams.map((team) => (
+            <div>
+              <h3>{team.name}</h3>
+              <Ranking ctx={ctx} team={team} heading={false} compact />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="news">
+    <div class="container">
+      <div class="head-row">
+        <h2>{t.newsHeading}</h2>
+        <a href={ctx.href('news')}>{t.allPosts}</a>
+      </div>
+      {posts.length === 0 && <p class="empty">{t.noNews}</p>}
+      {
+        posts.length > 0 && (
+          <ul class="index">
+            {posts.map((post) => (
+              <li class="index__row">
+                <time datetime={post.dateIso}>{post.date}</time>
+                <div>
+                  <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+                  {post.summary && <p>{post.summary}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="teams">
+    <div class="container">
+      <h2>{c.teamsHead}</h2>
+      <div class="teams__row">
+        {
+          data.teams.map((team, i) => (
+            <div class:list={['team-cell grain', i === 0 ? 'pass-1' : 'pass-2']}>
+              <h3 class="team-cell__name">{team.name}</h3>
+              <dl class="team-cell__facts">
+                {team.next && (
+                  <>
+                    <dt>{t.nextMatch}</dt>
+                    <dd><time datetime={team.next.kickoff}>{team.next.weekday.slice(0, 2)} {team.next.day} {team.next.month}{team.next.time && `, ${team.next.time}`}</time>, {team.next.home} {t.vs} {team.next.away}</dd>
+                  </>
+                )}
+                {team.rank && (
+                  <>
+                    <dt>{t.ranking}</dt>
+                    <dd>{ordinal(ctx.lang, team.rank)} {c.ofTeams} {team.ranking.length}</dd>
+                  </>
+                )}
+                {team.count > 0 && (
+                  <>
+                    <dt>{t.squad}</dt>
+                    <dd>{team.count} {c.squadCount}</dd>
+                  </>
+                )}
+              </dl>
+              <a class:list={['btn', i === 0 ? 'btn--secondary' : 'btn--secondary btn--on-ink']} href={ctx.href(team.key)}>{c.teamLink}</a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sponsors">
+    <div class="container sponsors__row">
+      <h2 class="sponsors__head">{t.thanksSponsors}</h2>
+      <p class="sponsors__line">{c.sponsorsLine} <a href={ctx.href('sponsors')}>{t.allSponsors}</a></p>
+      <ul class="logos">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="180" height="64" loading="lazy" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="180" height="64" loading="lazy" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+        {data.sponsors.length === 0 && <li class="empty">{t.becomeSponsorShort}</li>}
+      </ul>
+    </div>
+  </section>
+</Layout>

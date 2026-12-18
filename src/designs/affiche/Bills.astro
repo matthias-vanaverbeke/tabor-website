@@ -1,0 +1,45 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import Fit from './Fit.astro';
+import { copy } from './copy';
+
+/** The season as bills: each match one small bill, the day in wood type, the sides in the slab, the hour in the small print; the next match on the yellow block, a played one printing its score. */
+interface Props {
+  ctx: Ctx;
+  matches: MatchView[];
+  /** The soonest match, which takes the yellow block. */
+  next?: MatchView | null;
+}
+const { ctx, matches, next = null } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const isNext = (m: MatchView) => next !== null && m.dateIso === next.dateIso && m.home === next.home && m.away === next.away;
+const facts = (m: MatchView) => [m.team, m.atHome ? c.home : c.away, !m.played && m.location].filter(Boolean).join(', ');
+---
+
+<ul class="bills">
+  {
+    matches.map((m) => (
+      <li class:list={['bill', { 'bill--next': isNext(m), 'bill--played': m.played }]}>
+        <time class="bill__date" datetime={m.played ? m.dateIso : m.kickoff}>
+          <Fit as="span" text={m.weekday} max={64} />
+          <Fit as="span" text={`${m.day} ${m.month}`} max={140} />
+        </time>
+        <p class="bill__sides">
+          <span>{m.home}</span>
+          <span class="bill__vs">{t.vs}</span>
+          <span>{m.away}</span>
+        </p>
+        {m.played ? (
+          <p class="bill__score display score" aria-label={`${m.homeGoals} ${t.vs} ${m.awayGoals}`}>
+            <span>{m.homeGoals}</span><span class="score__sep" aria-hidden="true" /><span>{m.awayGoals}</span>
+          </p>
+        ) : (
+          m.time && <p class="bill__hour display">{m.time}</p>
+        )}
+        <p class="bill__facts">{facts(m)}</p>
+      </li>
+    ))
+  }
+</ul>

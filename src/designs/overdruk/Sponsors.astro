@@ -1,0 +1,47 @@
+---
+import Layout from './Layout.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.sponsors} description={t.sponsorsIntro}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{t.nav.sponsors}</h1>
+      <p class="lead">{t.sponsorsIntro}</p>
+    </div>
+  </header>
+  <section class="page">
+    <div class="container">
+      {data.sponsors.length === 0 && <p class="empty">{t.noSponsors}</p>}
+      <ul class="logos logos--big">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="280" height="100" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="280" height="100" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="become pass-1 grain">
+        <h2>{t.becomeTitle}</h2>
+        <p>
+          {t.become[0]}<a href={ctx.href('contact')}>{t.become[1]}</a>{t.become[2]}
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,47 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import { copy } from './copy';
+
+/** Matches as the small print of a bill: date and hour, the two sides, the facts, the score in wood type. */
+interface Props {
+  ctx: Ctx;
+  matches: MatchView[];
+  showTeam?: boolean;
+  empty?: string;
+}
+const { ctx, matches, showTeam = false, empty } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const wd = (m: MatchView) => (ctx.lang === 'nl' ? m.weekday.slice(0, 2) : m.weekday.slice(0, 3));
+const facts = (m: MatchView) => [showTeam && m.team, m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
+---
+
+{matches.length === 0 && empty && <p class="empty">{empty}</p>}
+{
+  matches.length > 0 && (
+    <ul class="rows">
+      {matches.map((m) => (
+        <li class="row">
+          <time class="row__when num" datetime={m.played ? m.dateIso : m.kickoff}>
+            <span>{wd(m)}{' '}{m.day}{' '}{m.month}</span>
+            {!m.played && m.time && <span class="row__time">{m.time}</span>}
+          </time>
+          <div class="row__body">
+            <p class="row__teams">
+              {m.home}{' '}<span class="row__vs">{t.vs}</span>{' '}{m.away}
+            </p>
+            {facts(m) && <p class="row__facts">{facts(m)}</p>}
+          </div>
+          {m.played ? (
+            <span class="row__score display score" aria-label={`${m.homeGoals} ${t.vs} ${m.awayGoals}`}>
+              <span>{m.homeGoals}</span><span class="score__sep" aria-hidden="true" /><span>{m.awayGoals}</span>
+            </span>
+          ) : (
+            <span class="row__score row__score--open" aria-hidden="true" />
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

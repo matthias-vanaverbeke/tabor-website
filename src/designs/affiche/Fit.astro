@@ -1,0 +1,13 @@
+---
+/** One fitted line of wood type: its own block, never wrapping, sized to fill its measure (scripted; a cqi guess without script). */
+interface Props {
+  text: string;
+  max?: number;
+  class?: string;
+  as?: 'span' | 'div';
+}
+const { text, max, class: cls, as = 'span' } = Astro.props;
+const Tag = as;
+---
+
+<Tag class:list={['fit', cls]} style={`--chars: ${Math.max(4, text.length)}`} data-max={max}>{text}</Tag>

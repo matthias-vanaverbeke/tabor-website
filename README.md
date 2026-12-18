@@ -10,7 +10,7 @@ Astro site for the club, deployed to GitHub Pages and edited through [Pages CMS]
 
 ## Designs
 
-The site currently ships five complete designs so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
+The site currently ships seven complete designs so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
 
 | Prefix | Name | Built with |
 | --- | --- | --- |
@@ -19,11 +19,13 @@ The site currently ships five complete designs so the club can pick one. The roo
 | `/kantine/` | Kantine | Hallmark theme Hum |
 | `/avondmatch/` | Avondmatch | Hallmark theme Midnight |
 | `/clubapp/` | Clubapp | Astryx (Meta's design system), theme Butter |
+| `/affiche/` | Affiche | Hallmark theme Broadside |
+| `/overdruk/` | Overdruk | Hallmark theme Overprint |
 
 How it fits together:
 
 - `src/lib/data.ts` turns the content into one pre-formatted model per language; `src/lib/ctx.ts` builds the links for a design and a language; `src/lib/routes.ts` lists every route.
-- `src/designs/<slug>/` holds one design: its `meta.ts` (name, blurb), its views (`Home`, `News`, `Post`, `Team`, `Fixtures`, `Sponsors`, `Contact`), its stylesheet with a Hallmark stamp and the scaffolded `tokens.css` and `base.css`. Club colours are the accent tokens there.
+- `src/designs/<slug>/` holds one design: its `meta.ts` (name, blurb), its views (`Home`, `Club`, `News`, `Post`, `Team`, `Sponsors`, `Contact`), its stylesheet with a Hallmark stamp and the scaffolded `tokens.css` and `base.css`. Club colours are the accent tokens there.
 - `src/pages/<slug>/[...path].astro` routes one design; each page carries only that design's CSS.
 - `src/chooser/` is the root page; its screenshots live in `public/media/ontwerpen/` (captured from the built site).
 - `hairline/` holds a Hairline line figure of the pitch (`maaier.js` and its built page) that is not used on the site yet; a game can start from it later.

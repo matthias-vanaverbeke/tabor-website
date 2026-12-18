@@ -1,0 +1,65 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+/** The league table under the 4px bar, the club's row printed on pass 1. */
+interface Props {
+  ctx: Ctx;
+  team: TeamView;
+  heading?: boolean;
+  /** Five rows around the club instead of the whole table. */
+  compact?: boolean;
+}
+const { ctx, team, heading = true, compact = false } = Astro.props;
+const all = team.ranking;
+const at = Math.max(0, all.findIndex((r) => /tabor/i.test(r.team)));
+const from = compact && all.length > 6 ? Math.min(Math.max(0, at - 2), all.length - 5) : 0;
+const rows = compact && all.length > 6 ? all.slice(from, from + 5) : all;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const col = t.rankCols;
+const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+---
+
+{heading && <h3>{t.ranking}</h3>}
+{
+  team.ranking.length === 0 ? (
+    <p class="empty">
+      {c.tableSoon}{' '}<a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a>
+    </p>
+  ) : (
+    <div class="listing listing--table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="num"><abbr title={col.pos}>#</abbr></th>
+            <th scope="col">{col.team}</th>
+            <th scope="col" class="num"><abbr title={col.played[1]}>{col.played[0]}</abbr></th>
+            <th scope="col" class="num wide"><abbr title={col.won[1]}>{col.won[0]}</abbr></th>
+            <th scope="col" class="num wide"><abbr title={col.drawn[1]}>{col.drawn[0]}</abbr></th>
+            <th scope="col" class="num wide"><abbr title={col.lost[1]}>{col.lost[0]}</abbr></th>
+            <th scope="col" class="num"><abbr title={col.diff[1]}>{col.diff[0]}</abbr></th>
+            <th scope="col" class="num"><abbr title={col.points[1]}>{col.points[0]}</abbr></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr class:list={{ us: /tabor/i.test(r.team) }}>
+              <td class="num">{from + i + 1}</td>
+              <th scope="row">{r.team}</th>
+              <td class="num">{r.played}</td>
+              <td class="num wide">{r.won}</td>
+              <td class="num wide">{r.drawn}</td>
+              <td class="num wide">{r.lost}</td>
+              <td class="num">{diff(r.goalsFor - r.goalsAgainst)}</td>
+              <td class="num pts">{r.points}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length < all.length && <p class="listing__note"><a href={ctx.href(team.key)}>{t.ranking}: {all.length} {ctx.lang === 'nl' ? 'ploegen' : 'teams'}</a></p>}
+      {team.rankingUpdated && <p class="listing__note">{t.updated}{' '}{team.rankingUpdated}</p>}
+    </div>
+  )
+}
