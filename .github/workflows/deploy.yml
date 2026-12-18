@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Sync calendar
+      - name: Sync calendar, results and rankings from RBFA
+        # RBFA being unreachable must not block a deploy: the site then keeps the last good data.
+        continue-on-error: true
         run: node scripts/sync-calendar.mjs
         env:
           CALENDAR_URL_EERSTE_PLOEG: ${{ vars.CALENDAR_URL_EERSTE_PLOEG }}

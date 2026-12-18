@@ -1,0 +1,424 @@
+import type { ReactNode } from 'react';
+import { Theme } from '@astryxdesign/core/theme';
+import { AppShell } from '@astryxdesign/core/AppShell';
+import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
+import { Section } from '@astryxdesign/core/Section';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Card } from '@astryxdesign/core/Card';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Button } from '@astryxdesign/core/Button';
+import { Text, Heading } from '@astryxdesign/core/Text';
+import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Table } from '@astryxdesign/core/Table';
+import { Divider } from '@astryxdesign/core/Divider';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { Center } from '@astryxdesign/core/Center';
+import { themes, defaultThemeSlug } from '../../astryx-themes';
+import type { Model, MatchRow, TeamModel } from './model';
+
+type View = 'home' | 'news' | 'post' | 'team' | 'fixtures' | 'sponsors' | 'contact';
+
+interface Props {
+  view: View;
+  model: Model;
+  teamKey?: string;
+  postId?: string;
+  children?: ReactNode;
+}
+
+/** The club as an app: one Astryx shell, every page a stack of sections built from the system's own parts. */
+export function App({ view, model, teamKey, postId, children }: Props) {
+  const m = model;
+  const page =
+    view === 'home' ? <Home m={m} /> :
+    view === 'news' ? <News m={m} /> :
+    view === 'post' ? <Post m={m} postId={postId!}>{children}</Post> :
+    view === 'team' ? <TeamPage m={m} team={m.teams.find((t) => t.key === teamKey)!} /> :
+    view === 'fixtures' ? <Fixtures m={m} /> :
+    view === 'sponsors' ? <Sponsors m={m} /> :
+    <Contact m={m} />;
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
+      <AppShell height="auto" variant="surface" topNav={<Nav m={m} />}>
+        <Center axis="horizontal">
+          <VStack gap={10} padding={4} width="100%" maxWidth={1200}>
+            {page}
+          </VStack>
+        </Center>
+        <Footer m={m} />
+      </AppShell>
+    </Theme>
+  );
+}
+
+function Nav({ m }: { m: Model }) {
+  return (
+    <TopNav
+      label={m.t.menu}
+      heading={<TopNavHeading logo={<img className="club-crest" src={m.logo} alt="" width={28} height={34} />} heading={m.name} headingHref={m.home} />}
+      startContent={m.nav.map((n) => <TopNavItem key={n.href} label={n.label} href={n.href} isSelected={n.current} />)}
+      endContent={
+        <HStack gap={3} vAlign="center">
+          <Link href={m.other.href} color="secondary">{m.other.label}</Link>
+          <Button variant="primary" label={m.t.joinUs} href={m.hrefs.contact} />
+        </HStack>
+      }
+    />
+  );
+}
+
+function Footer({ m }: { m: Model }) {
+  return (
+    <Section variant="muted" dividers={['top']} padding={6}>
+      <Center axis="horizontal">
+        <Grid columns={{ minWidth: 280 }} gap={6} width="100%" maxWidth={1200}>
+          <VStack gap={1}>
+            <Text weight="semibold" as="p">{m.name}</Text>
+            {m.contact.addressLines.map((l) => <Text as="p" key={l}>{l}</Text>)}
+            <Link href={`mailto:${m.contact.email}`}>{m.contact.email}</Link>
+          </VStack>
+          <HStack gap={4} wrap="wrap">
+            {m.nav.map((n) => <Link key={n.href} href={n.href} color="primary">{n.label}</Link>)}
+            {m.contact.facebook && <Link href={m.contact.facebook} color="primary">Facebook</Link>}
+            {m.contact.instagram && <Link href={m.contact.instagram} color="primary">Instagram</Link>}
+            <Link href={m.other.href} color="primary">{m.other.label}</Link>
+            <Link href={m.chooser} color="primary">{m.c.designs}</Link>
+          </HStack>
+          <Text type="supporting" as="p">© {m.year} {m.name}. {m.c.built}</Text>
+        </Grid>
+      </Center>
+    </Section>
+  );
+}
+
+function Photo({ m }: { m: Model }) {
+  if (!m.photo) return null;
+  return (
+    <Card padding={0}>
+      <img className="club-photo" src={m.photo} alt={m.heroAlt} width={1561} height={469} />
+    </Card>
+  );
+}
+
+function NextMatch({ m, match }: { m: Model; match: MatchRow | null }) {
+  return (
+    <Card elevation="low" padding={5} variant="yellow">
+      <VStack gap={2}>
+        <Heading level={2}>{m.c.nextMatch}</Heading>
+        {match ? (
+          <>
+            <Text size="2xl" weight="semibold" as="p" hasTabularNumbers>{match.when}{match.time && `, ${match.time}`}</Text>
+            <Text type="large" as="p">{match.home} {m.t.vs} {match.away}</Text>
+            <Text type="supporting" as="p">{[match.team, match.facts].filter(Boolean).join(', ')}</Text>
+          </>
+        ) : (
+          <Text as="p" color="secondary">{m.c.noMatch}</Text>
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
+function matchColumns(m: Model, withTeam: boolean, withScore: boolean) {
+  const cols: any[] = [
+    { key: 'when', header: m.c.colDate, renderCell: (r: MatchRow) => <Text hasTabularNumbers>{r.when}</Text> },
+    { key: 'match', header: m.c.colMatch, renderCell: (r: MatchRow) => <Text weight="medium">{r.home} {m.t.vs} {r.away}</Text> },
+  ];
+  if (withTeam) cols.push({ key: 'team', header: m.c.colTeam });
+  cols.push({ key: 'facts', header: m.c.colFacts, renderCell: (r: MatchRow) => <Text type="supporting">{r.facts}</Text> });
+  cols.push(
+    withScore
+      ? { key: 'score', header: m.c.colScore, align: 'end', renderCell: (r: MatchRow) => <Text weight="semibold" hasTabularNumbers>{r.score}</Text> }
+      : { key: 'time', header: m.c.colTime, align: 'end', renderCell: (r: MatchRow) => <Text hasTabularNumbers>{r.time}</Text> },
+  );
+  return cols;
+}
+
+function MatchTable({ m, rows, withTeam, results }: { m: Model; rows: MatchRow[]; withTeam?: boolean; results?: boolean }) {
+  return (
+    <Table
+      data={rows}
+      columns={matchColumns(m, !!withTeam, !!results)}
+      idKey="id"
+      emptyState={<EmptyState title={results ? m.c.noResults : m.c.noFixtures} description={results ? m.c.noResultsLine : m.c.noFixturesLine} isCompact />}
+    />
+  );
+}
+
+function Ranking({ m, team }: { m: Model; team: TeamModel }) {
+  const col = m.t.rankCols;
+  if (team.ranking.length === 0) {
+    return (
+      <Text as="p" color="secondary">{m.c.tableSoon}</Text>
+    );
+  }
+  const columns: any[] = [
+    { key: 'pos', header: '#', align: 'end' },
+    { key: 'team', header: col.team, renderCell: (r: any) => <Text weight={r.us ? 'semibold' : 'normal'}>{r.team}</Text> },
+    { key: 'played', header: col.played[0], align: 'end' },
+    { key: 'won', header: col.won[0], align: 'end' },
+    { key: 'drawn', header: col.drawn[0], align: 'end' },
+    { key: 'lost', header: col.lost[0], align: 'end' },
+    { key: 'diff', header: col.diff[0], align: 'end' },
+    { key: 'points', header: col.points[0], align: 'end', renderCell: (r: any) => <Text weight="semibold" hasTabularNumbers>{r.points}</Text> },
+  ];
+  return (
+    <VStack gap={2}>
+      <Table data={team.ranking} columns={columns} idKey="team" density="compact" />
+      {team.rankingUpdated && <Text type="supporting" as="p">{m.t.updated} {team.rankingUpdated}</Text>}
+    </VStack>
+  );
+}
+
+function PostList({ m, posts }: { m: Model; posts: Model['news'] }) {
+  if (posts.length === 0) return <EmptyState title={m.c.noNews} description={m.c.noNewsLine} isCompact />;
+  return (
+    <List hasDividers edge="flush">
+      {posts.map((p) => (
+        <ListItem key={p.id} href={p.href} label={p.title} description={p.summary ? <Text type="supporting">{p.summary}</Text> : undefined} endContent={<Text type="supporting" hasTabularNumbers>{p.date}</Text>} />
+      ))}
+    </List>
+  );
+}
+
+function Logos({ m, large }: { m: Model; large?: boolean }) {
+  const cls = large ? 'club-logo__img club-logo__img--large' : 'club-logo__img';
+  return (
+    <HStack gap={8} wrap="wrap" vAlign="center">
+      {m.sponsors.map((s) =>
+        s.href ? (
+          <a key={s.name} className="club-logo" href={s.href}>{s.logo ? <img className={cls} src={s.logo} alt={s.name} width={200} height={72} /> : s.name}</a>
+        ) : s.logo ? (
+          <img key={s.name} className={cls} src={s.logo} alt={s.name} width={200} height={72} />
+        ) : (
+          <Text key={s.name}>{s.name}</Text>
+        ),
+      )}
+      {m.sponsors.length === 0 && <Text color="secondary">{m.t.noSponsors}</Text>}
+    </HStack>
+  );
+}
+
+function Home({ m }: { m: Model }) {
+  return (
+    <>
+      <Grid columns={{ minWidth: 360, max: 2 }} gap={8} align="center">
+        <VStack gap={4} hAlign="start">
+          <Heading level={1} type="display-2">{m.name}</Heading>
+          <Text type="large" as="p">{m.c.heroLine}</Text>
+          <HStack gap={2} wrap="wrap">
+            <Button variant="primary" size="lg" label={m.t.joinUs} href={m.hrefs.contact} />
+            <Button size="lg" label={m.t.viewCalendar} href={m.hrefs.fixtures} />
+          </HStack>
+        </VStack>
+        <NextMatch m={m} match={m.next} />
+      </Grid>
+      <Photo m={m} />
+      <VStack gap={4}>
+        <Heading level={2}>{m.c.teamsHead}</Heading>
+        <Grid columns={{ minWidth: 300, max: 2 }} gap={4}>
+          {m.teams.map((t) => (
+            <ClickableCard key={t.key} href={t.href} label={t.name} padding={5}>
+              <VStack gap={1}>
+                <Heading level={3} type="display-3">{t.name}</Heading>
+                <Text as="p">{t.countLabel}</Text>
+                <Text type="supporting" as="p">{t.next ? `${m.c.nextMatch}: ${t.next.when}, ${t.next.home} ${m.t.vs} ${t.next.away}` : m.c.noMatch}</Text>
+              </VStack>
+            </ClickableCard>
+          ))}
+        </Grid>
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.t.calendar}</Heading>
+        <MatchTable m={m} rows={m.upcoming.slice(0, 6)} withTeam />
+        <Link href={m.hrefs.fixtures} isStandalone>{m.t.nav.fixtures}</Link>
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.t.results}</Heading>
+        <MatchTable m={m} rows={m.results.slice(0, 6)} withTeam results />
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.c.newsHead}</Heading>
+        <PostList m={m} posts={m.news.slice(0, 4)} />
+        <Link href={m.hrefs.news} isStandalone>{m.t.allPosts}</Link>
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.c.sponsorsHead}</Heading>
+        <Logos m={m} />
+        <Link href={m.hrefs.sponsors} isStandalone>{m.c.becomeSponsor}</Link>
+      </VStack>
+    </>
+  );
+}
+
+function News({ m }: { m: Model }) {
+  return (
+    <VStack gap={6}>
+      <VStack gap={2}>
+        <Heading level={1} type="display-2">{m.t.nav.news}</Heading>
+        <Text type="large" as="p">{m.t.newsIntro}</Text>
+      </VStack>
+      <PostList m={m} posts={m.news} />
+    </VStack>
+  );
+}
+
+function Post({ m, postId, children }: { m: Model; postId: string; children?: ReactNode }) {
+  const p = m.news.find((x) => x.id === postId)!;
+  return (
+    <VStack gap={6} maxWidth={760}>
+      <VStack gap={2}>
+        <Heading level={1} type="display-2">{p.title}</Heading>
+        <Text type="supporting" as="p" hasTabularNumbers>{p.date}</Text>
+      </VStack>
+      {p.image && (
+        <Card padding={0}>
+          <img className="club-photo" src={p.image} alt="" width={1200} height={800} />
+        </Card>
+      )}
+      {m.lang === 'en' && !p.english && <Text as="p" color="secondary">{m.t.onlyDutch}</Text>}
+      <Section variant="transparent" padding={0}>
+        <article className="club-prose" lang={p.english ? undefined : 'nl'}>{children}</article>
+      </Section>
+      <Link href={m.hrefs.news} isStandalone>{m.t.backToNews}</Link>
+    </VStack>
+  );
+}
+
+function TeamPage({ m, team }: { m: Model; team: TeamModel }) {
+  return (
+    <VStack gap={8}>
+      <VStack gap={2}>
+        <Heading level={1} type="display-2">{team.name}</Heading>
+        <Text type="large" as="p">{team.countLabel}</Text>
+        {team.intro && <Text as="p">{team.intro}</Text>}
+      </VStack>
+      {team.photo && (
+        <Card padding={0}>
+          <img className="club-photo" src={team.photo} alt={`${m.t.teamPhoto} ${team.name}`} width={1600} height={900} />
+        </Card>
+      )}
+      <Grid columns={{ minWidth: 360, max: 2 }} gap={8} align="start">
+        <VStack gap={4}>
+          <Heading level={2}>{m.c.squadHead}</Heading>
+          {team.groups.length === 0 && <Text as="p" color="secondary">{m.c.squadSoon}</Text>}
+          {team.groups.map((g) => (
+            <VStack key={g.title} gap={2}>
+              <Heading level={3}>{g.title}</Heading>
+              <Grid columns={{ minWidth: 200 }} gap={2}>
+                {g.players.map((p) => (
+                  <HStack key={p.name} gap={2} vAlign="center">
+                    <Avatar name={p.name} src={p.photo ?? undefined} size="sm" tooltip={false} />
+                    <Text>{p.name}</Text>
+                  </HStack>
+                ))}
+              </Grid>
+            </VStack>
+          ))}
+        </VStack>
+        <NextMatch m={m} match={team.next} />
+      </Grid>
+      <VStack gap={4}>
+        <Heading level={2}>{m.t.calendar}</Heading>
+        <MatchTable m={m} rows={team.upcoming} />
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.t.results}</Heading>
+        <MatchTable m={m} rows={team.results} results />
+      </VStack>
+      <VStack gap={4}>
+        <Heading level={2}>{m.t.ranking}</Heading>
+        <Ranking m={m} team={team} />
+        <Link href={team.rbfa} isStandalone>{m.c.rbfa}</Link>
+      </VStack>
+    </VStack>
+  );
+}
+
+function Fixtures({ m }: { m: Model }) {
+  return (
+    <VStack gap={8}>
+      <Grid columns={{ minWidth: 360, max: 2 }} gap={8} align="center">
+        <VStack gap={2}>
+          <Heading level={1} type="display-2">{m.t.nav.fixtures}</Heading>
+          <Text type="large" as="p">{m.t.fixturesIntro}</Text>
+        </VStack>
+        <NextMatch m={m} match={m.next} />
+      </Grid>
+      {m.teams.map((t) => (
+        <VStack key={t.key} gap={4}>
+          <Heading level={2}>{t.name}</Heading>
+          <Heading level={3}>{m.t.calendar}</Heading>
+          <MatchTable m={m} rows={t.upcoming} />
+          <Heading level={3}>{m.t.results}</Heading>
+          <MatchTable m={m} rows={t.results} results />
+          <Link href={t.rbfa} isStandalone>{t.name} {m.t.onRbfa}</Link>
+        </VStack>
+      ))}
+      <Divider />
+      <Text as="p" color="secondary">{m.t.official}</Text>
+    </VStack>
+  );
+}
+
+function Sponsors({ m }: { m: Model }) {
+  return (
+    <VStack gap={8}>
+      <VStack gap={2}>
+        <Heading level={1} type="display-2">{m.t.nav.sponsors}</Heading>
+        <Text type="large" as="p">{m.t.sponsorsIntro}</Text>
+      </VStack>
+      <Logos m={m} large />
+      <Card variant="muted" padding={5} maxWidth={640}>
+        <VStack gap={2}>
+          <Heading level={2}>{m.t.becomeTitle}</Heading>
+          <Text as="p">
+            {m.t.become[0]}<Link href={m.hrefs.contact}>{m.t.become[1]}</Link>{m.t.become[2]}
+          </Text>
+        </VStack>
+      </Card>
+    </VStack>
+  );
+}
+
+function Contact({ m }: { m: Model }) {
+  const k = m.contact;
+  return (
+    <VStack gap={8}>
+      <VStack gap={2}>
+        <Heading level={1} type="display-2">{m.t.nav.contact}</Heading>
+        <Text type="large" as="p">{m.t.contactIntro}</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 360, max: 2 }} gap={8} align="start">
+        <VStack gap={4}>
+          <Heading level={2}>{m.t.talk}</Heading>
+          <List hasDividers edge="flush">
+            {k.email && <ListItem label={m.t.email} description={<Link href={`mailto:${k.email}`}>{k.email}</Link>} />}
+            {k.phone && <ListItem label={m.t.phone} description={<Link href={`tel:${k.phone.replace(/\s+/g, '')}`}>{k.phone}</Link>} />}
+            <ListItem label={m.c.address} description={<Text type="supporting">{k.addressFlat}</Text>} />
+            {k.facebook && <ListItem label="Facebook" description={<Link href={k.facebook}>{m.t.fbMessage}</Link>} />}
+            {k.instagram && <ListItem label="Instagram" description={<Link href={k.instagram}>{m.t.igFollow}</Link>} />}
+          </List>
+          <HStack gap={2}>
+            <Button variant="primary" label={m.c.mail} href={`mailto:${k.email}`} />
+          </HStack>
+        </VStack>
+        <VStack gap={2}>
+          <Heading level={2}>{m.t.ground}</Heading>
+          {k.mapEmbed ? (
+            <Card padding={0}>
+              <iframe className="club-map" src={k.mapEmbed} title={m.t.mapTitle} width={800} height={440} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            </Card>
+          ) : (
+            <Text as="p" color="secondary">{m.t.addressSoon}</Text>
+          )}
+          {k.mapLink && <Link href={k.mapLink} isStandalone>{m.c.openMaps}</Link>}
+        </VStack>
+      </Grid>
+    </VStack>
+  );
+}

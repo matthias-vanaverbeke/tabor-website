@@ -1,0 +1,21 @@
+---
+import Layout from './Layout.astro';
+import { App } from './App';
+import { toModel } from './model';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData, TeamView } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  team?: TeamView;
+}
+const { ctx, data, team } = Astro.props;
+const model = toModel(ctx, data);
+const teamKey = team?.key;
+const title = 'Team' === 'Home' ? undefined : team ? team.name : ctx.t.nav[ctx.page];
+---
+
+<Layout model={model} title={title}>
+  <App view="team" model={model} teamKey={teamKey} />
+</Layout>

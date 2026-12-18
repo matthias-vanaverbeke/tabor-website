@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/quicksand';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagline}`;
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class="grained">
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="pill-bar">
+      <div class="pill">
+        <a class="brand" href={ctx.home} aria-label={data.name}>
+          <img src={data.logo} alt="" width="34" height="42" />
+          <span>{data.name}</span>
+        </a>
+        <nav class="pill__nav" aria-label={t.menu}>
+          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+        </nav>
+        <a class="pill__lang" href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+        <details class="pill__menu">
+          <summary>{c.menu}</summary>
+          <nav aria-label={t.menu}>
+            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="closing">
+      <div class="closing__sheet">
+        <div class="container">
+          <p class="closing__line">{c.closing}</p>
+          <div class="closing__grid">
+            <div>
+              <p class="closing__name">{data.name}</p>
+              {data.contact.addressLines.map((line) => <p>{line}</p>)}
+              <p><a href={`mailto:${data.contact.email}`}>{data.contact.email}</a></p>
+            </div>
+            <ul class="closing__links">
+              {ctx.menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            </ul>
+            <ul class="closing__links">
+              {data.contact.facebook && <li><a href={data.contact.facebook}>Facebook</a></li>}
+              {data.contact.instagram && <li><a href={data.contact.instagram}>Instagram</a></li>}
+              <li><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></li>
+              <li><a href={ctx.chooser}>{c.designs}</a></li>
+            </ul>
+          </div>
+          <p class="closing__small">© {ctx.year} {data.name}. {c.fontNote}</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

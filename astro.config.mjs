@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 
 // The site is served from https://matthias-vanaverbeke.github.io/tabor-website/
 // When moving to a custom domain: set `site` to that domain and `base` to ''.
@@ -33,5 +34,6 @@ function rehypeBase() {
 export default defineConfig({
   site,
   base,
+  integrations: [react()],
   markdown: { rehypePlugins: [rehypeBase] },
 });

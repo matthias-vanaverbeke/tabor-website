@@ -1,0 +1,112 @@
+---
+import Layout from './Layout.astro';
+import Chapter from './Chapter.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const next = data.next;
+const posts = data.news.slice(0, 3);
+---
+
+<Layout ctx={ctx} data={data}>
+  <section class="hero">
+    <div class="container hero__col">
+      <h1>{data.name}</h1>
+      <p class="lead">{data.tagline}.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+        <a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+      </div>
+      {
+        next && (
+          <div class="kickoff">
+            <p class="kickoff__label">{t.nextMatch}</p>
+            <p class="kickoff__time mono">
+              <time datetime={next.kickoff}>
+                {next.weekday} {next.day} {next.month}
+                {next.time && <span class="kickoff__clock">{next.time}</span>}
+              </time>
+            </p>
+            <p class="kickoff__teams">
+              {next.home} <span class="row__vs">{t.vs}</span> {next.away}
+            </p>
+            <p class="kickoff__facts">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    data.photo && (
+      <section class="pitch">
+        <figure class="container">
+          <div class="pitch__frame" data-slot="pitch" data-alt={t.heroAlt}>
+            <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" fetchpriority="high" />
+          </div>
+          <figcaption>{c.pitchCaption}</figcaption>
+        </figure>
+      </section>
+    )
+  }
+
+  {data.teams.map((team) => <Chapter ctx={ctx} team={team} />)}
+
+  <section class="news">
+    <div class="container">
+      <div class="head-row">
+        <h2>{t.newsHeading}</h2>
+        <a href={ctx.href('news')}>{t.allPosts}</a>
+      </div>
+      {posts.length === 0 && <p class="empty">{t.noNews}</p>}
+      {
+        posts.length > 0 && (
+          <ul class="index">
+            {posts.map((post) => (
+              <li class="index__row">
+                <time class="mono" datetime={post.dateIso}>{post.date}</time>
+                <div>
+                  <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+                  {post.summary && <p>{post.summary}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="sponsors well">
+    <div class="container sponsors__grid">
+      <div>
+        <h2>{t.thanksSponsors}</h2>
+        <p>{c.sponsorsLine} <a href={ctx.href('sponsors')}>{t.allSponsors}</a></p>
+      </div>
+      <ul class="logos">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="180" height="64" loading="lazy" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="180" height="64" loading="lazy" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+        {data.sponsors.length === 0 && <li class="empty">{t.becomeSponsorShort}</li>}
+      </ul>
+    </div>
+  </section>
+</Layout>

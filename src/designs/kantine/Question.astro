@@ -1,0 +1,22 @@
+---
+/** One question and its answer: the question is the section's head, the answer one line, the body holds the content. */
+interface Props {
+  q: string;
+  a?: string;
+  id?: string;
+  tone?: 'paper' | 'well' | 'sugar';
+}
+const { q, a, id, tone = 'paper' } = Astro.props;
+---
+
+<section class:list={['question', `question--${tone}`]} id={id}>
+  <div class="container question__grid">
+    <div class="question__head">
+      <h2>{q}</h2>
+      {a && <p class="lead">{a}</p>}
+    </div>
+    <div class="question__body">
+      <slot />
+    </div>
+  </div>
+</section>

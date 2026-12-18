@@ -1,0 +1,49 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { TeamView } from '../../lib/data';
+import Rows from './Rows.astro';
+import Ranking from './Ranking.astro';
+import { copy } from './copy';
+
+/** One team as a pinned chapter: the pane holds the name and the next match, the column plays through the fixtures, results and table. */
+interface Props {
+  ctx: Ctx;
+  team: TeamView;
+}
+const { ctx, team } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const next = team.next;
+---
+
+<section class="chapter" id={team.key}>
+  <div class="container chapter__grid">
+    <div class="chapter__pane">
+      <h2>{team.name}</h2>
+      {team.count > 0 && <p class="chapter__count">{team.count} {c.squadCount}</p>}
+      {
+        next ? (
+          <div class="next">
+            <p class="next__label">{t.nextMatch}</p>
+            <p class="next__when mono">
+              <time datetime={next.kickoff}>{next.weekday} {next.day} {next.month}{next.time && `, ${next.time}`}</time>
+            </p>
+            <p class="next__teams">
+              {next.home} <span class="row__vs">{t.vs}</span> {next.away}
+            </p>
+          </div>
+        ) : (
+          <p class="empty">{c.noMatch}</p>
+        )
+      }
+      <a class="btn btn--secondary" href={ctx.href(team.key)}>{c.teamLink}</a>
+    </div>
+    <div class="chapter__flow">
+      <h3>{t.calendar}</h3>
+      <Rows ctx={ctx} matches={team.upcoming.slice(0, 5)} empty={t.noFixtures} />
+      <h3>{t.results}</h3>
+      <Rows ctx={ctx} matches={team.results.slice(0, 5)} empty={t.noResults} />
+      <Ranking ctx={ctx} team={team} />
+    </div>
+  </div>
+</section>

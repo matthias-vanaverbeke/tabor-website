@@ -1,0 +1,159 @@
+---
+import Layout from './Layout.astro';
+import Rows from './Rows.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const next = data.next;
+const posts = data.news.slice(0, 4);
+---
+
+<Layout ctx={ctx} data={data}>
+  <section class="hero">
+    {
+      data.photo && (
+        <div class="hero__photo" data-slot="pitch" data-alt={t.heroAlt}>
+          <img src={data.photo} alt="" width="1561" height="469" sizes="100vw" fetchpriority="high" />
+        </div>
+      )
+    }
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="container hero__text settle">
+      <h1>{data.name}</h1>
+      <p class="lead">{c.heroLine}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+        <a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+      </div>
+      <p class="hero__caption">{c.pitchCaption}</p>
+    </div>
+  </section>
+
+  <ol class="stages">
+    <li class="stage">
+      <div class="container stage__grid">
+        <div class="stage__head">
+          <h2>{c.s1}</h2>
+          <p class="lead">{c.s1line}</p>
+          {
+            next ? (
+              <div class="kickoff">
+                <p class="kickoff__fig fig num"><time datetime={next.kickoff}>{next.time || next.day}</time></p>
+                <p class="kickoff__line">{next.long}{next.time && `, ${c.kickoff.toLowerCase()} ${next.time}`}</p>
+                <p class="kickoff__teams">{next.home}{' '}<span class="vs">{t.vs}</span>{' '}{next.away}</p>
+                <p class="muted">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
+              </div>
+            ) : (
+              <p class="muted">{c.noMatch}</p>
+            )
+          }
+          <p><a href={ctx.href('fixtures')}>{t.nav.fixtures}</a></p>
+        </div>
+        <div class="stage__body">
+          <h3>{t.calendar}</h3>
+          <Rows ctx={ctx} matches={data.upcoming.slice(0, 4)} showTeam empty={t.noFixtures} />
+          <h3>{t.results}</h3>
+          <Rows ctx={ctx} matches={data.results.slice(0, 4)} showTeam empty={t.noResults} />
+        </div>
+      </div>
+    </li>
+    <li class="stage">
+      <div class="container stage__grid">
+        <div class="stage__head">
+          <h2>{c.s2}</h2>
+          <p class="lead">{c.s2line}</p>
+          <dl class="facts">
+            <dt>{t.ground}</dt>
+            <dd>{data.contact.addressLines.map((l) => <span>{l}</span>)}</dd>
+            <dt>{t.email}</dt>
+            <dd><a href={`mailto:${data.contact.email}`}>{data.contact.email}</a></dd>
+          </dl>
+          <p><a class="btn btn--secondary" href={`mailto:${data.contact.email}`}>{c.mail}</a></p>
+        </div>
+        <div class="stage__body">
+          {data.contact.mapEmbed && <iframe class="map" src={data.contact.mapEmbed} title={t.mapTitle} width="800" height="440" loading="lazy" referrerpolicy="no-referrer-when-downgrade" />}
+        </div>
+      </div>
+    </li>
+    <li class="stage">
+      <div class="container stage__grid">
+        <div class="stage__head">
+          <h2>{c.s3}</h2>
+          <p class="lead">{c.s3line}</p>
+        </div>
+        <div class="stage__body">
+          <ul class="teams">
+            {
+              data.teams.map((team) => (
+                <li class="team">
+                  <a class="team__name" href={ctx.href(team.key)}>{team.name}</a>
+                  <span class="team__count num">{team.count > 0 ? `${team.count} ${c.players}` : c.noPlayers}</span>
+                  <span class="team__next muted">{team.next ? `${team.next.weekday} ${team.next.day} ${team.next.month}, ${team.next.opponent}` : c.noMatch}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  <section class="log well">
+    <div class="container log__grid">
+      <div class="log__head">
+        <h2>{c.log}</h2>
+        <p class="lead">{c.logLine}</p>
+        <p><a href={ctx.href('news')}>{t.allPosts}</a></p>
+      </div>
+      <div>
+        {posts.length === 0 && <p class="muted">{c.noNews}</p>}
+        {
+          posts.length > 0 && (
+            <ul class="rows rows--log">
+              {posts.map((post) => (
+                <li class="row">
+                  <p class="row__when num"><time datetime={post.dateIso}>{post.date}</time></p>
+                  <div class="row__body">
+                    <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+                    {post.summary && <p class="row__facts">{post.summary}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="backers">
+    <div class="container backers__grid">
+      <h2>{c.backers}</h2>
+      <ul class="logos">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+        {data.sponsors.length === 0 && <li class="muted">{t.becomeSponsorShort}</li>}
+      </ul>
+      <p class="backers__line"><a href={ctx.href('sponsors')}>{t.allSponsors}</a></p>
+    </div>
+  </section>
+</Layout>

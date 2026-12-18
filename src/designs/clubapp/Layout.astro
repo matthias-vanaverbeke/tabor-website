@@ -1,0 +1,30 @@
+---
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import './style.css';
+import type { Model } from './model';
+
+interface Props {
+  model: Model;
+  title?: string;
+  description?: string;
+}
+const { model, title, description } = Astro.props;
+const pageTitle = title ? `${title} | ${model.name}` : `${model.name}, ${model.tagline}`;
+---
+
+<!doctype html>
+<html lang={model.lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? model.description} />
+    <link rel="icon" type="image/png" href={model.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={model.other.lang} href={model.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,43 @@
+---
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.sponsors} description={t.sponsorsIntro}>
+  <Head title={c.backers} line={t.sponsorsIntro} />
+  <section class="page">
+    <div class="container">
+      {data.sponsors.length === 0 && <p class="muted">{t.noSponsors}</p>}
+      <ul class="logos logos--big">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="300" height="108" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="300" height="108" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="well become">
+        <h2>{t.becomeTitle}</h2>
+        <p>{t.become[0]}<a href={ctx.href('contact')}>{t.become[1]}</a>{t.become[2]}</p>
+      </div>
+    </div>
+  </section>
+</Layout>

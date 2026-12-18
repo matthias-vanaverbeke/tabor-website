@@ -1,0 +1,15 @@
+---
+/** An interior page's title card: the expanded light cut over a hairline. */
+interface Props {
+  title: string;
+  line?: string;
+}
+const { title, line } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="container">
+    <h1>{title}</h1>
+    {line && <p class="lead">{line}</p>}
+  </div>
+</header>

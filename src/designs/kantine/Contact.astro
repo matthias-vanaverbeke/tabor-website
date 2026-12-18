@@ -1,0 +1,40 @@
+---
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const k = data.contact;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.contact} description={t.contactIntro}>
+  <Head title={c.qWhere} line={t.contactIntro} />
+  <section class="page">
+    <div class="container where where--page">
+      <div class="sheet sheet--stock where__card">
+        <h2>{t.talk}</h2>
+        <dl class="facts">
+          {k.email && <><dt>{t.email}</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></>}
+          {k.phone && <><dt>{t.phone}</dt><dd><a href={`tel:${k.phone.replace(/\s+/g, '')}`}>{k.phone}</a></dd></>}
+          <dt>{t.ground}</dt>
+          <dd>{k.addressLines.map((l) => <span>{l}</span>)}</dd>
+          {k.facebook && <><dt>Facebook</dt><dd><a href={k.facebook}>{t.fbMessage}</a></dd></>}
+          {k.instagram && <><dt>Instagram</dt><dd><a href={k.instagram}>{t.igFollow}</a></dd></>}
+        </dl>
+        <p><a class="btn btn--primary" href={`mailto:${k.email}`}>{t.joinUs}</a></p>
+      </div>
+      <div>
+        {k.mapEmbed ? <iframe class="map" src={k.mapEmbed} title={t.mapTitle} width="800" height="460" loading="lazy" referrerpolicy="no-referrer-when-downgrade" /> : <p class="muted">{t.addressSoon}</p>}
+        {k.mapLink && <p><a href={k.mapLink}>{t.openMaps}</a></p>}
+      </div>
+    </div>
+  </section>
+</Layout>

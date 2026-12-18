@@ -1,0 +1,152 @@
+---
+import Layout from './Layout.astro';
+import Agate from './Agate.astro';
+import Table from './Table.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const lead = data.news[0] ?? null;
+const rest = data.news.slice(1, 4);
+const next = data.next;
+const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}` : `${c.dateline}, ${data.tagline.toLowerCase()}`;
+---
+
+<Layout ctx={ctx} data={data}>
+  <section class="front">
+    <div class="container front__grid">
+      <div class="front__lead">
+        {
+          lead ? (
+            <article>
+              <h1 class="front__head"><a href={ctx.postHref(lead.id)}>{lead.title}</a></h1>
+              <p class="dateline"><time datetime={lead.dateIso}>{lead.date}</time></p>
+              {lead.summary && <p class="deck">{lead.summary}</p>}
+              <p><a href={ctx.postHref(lead.id)}>{c.read}</a></p>
+            </article>
+          ) : (
+            <article>
+              <h1 class="front__head">{data.name}</h1>
+              <p class="deck">{data.description}</p>
+            </article>
+          )
+        }
+        {
+          data.photo && (
+            <figure class="photo">
+              <div class="photo__frame" data-slot="pitch" data-alt={t.heroAlt}>
+                <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="(min-width: 60rem) 60vw, 100vw" fetchpriority="high" />
+              </div>
+              <figcaption>{c.pitchCaption}</figcaption>
+            </figure>
+          )
+        }
+      </div>
+      <aside class="front__margin">
+        <h2 class="margin-head">{t.nextMatch}</h2>
+        {
+          next ? (
+            <div class="next">
+              <p class="next__when"><time datetime={next.kickoff}>{next.weekday} {next.day} {next.month}</time><mark>{next.time}</mark></p>
+              <p class="next__teams">{next.home}{' '}<em>{t.vs}</em>{' '}{next.away}</p>
+              <p class="muted">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
+            </div>
+          ) : (
+            <p class="muted">{c.noMatch}</p>
+          )
+        }
+        <h2 class="margin-head">{c.listings}</h2>
+        <Agate ctx={ctx} matches={data.upcoming.slice(0, 6)} showTeam empty={t.noFixtures} />
+        <p class="margin-link"><a href={ctx.href('fixtures')}>{t.nav.fixtures}</a></p>
+        <p class="join-note"><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="score">
+    <div class="container">
+      <hr class="rule--double" />
+      <div class="score__grid">
+        {
+          data.teams.map((team) => (
+            <div class="score__team">
+              <h2>{team.name}</h2>
+              <h3>{t.results}</h3>
+              <Agate ctx={ctx} matches={team.results.slice(0, 4)} empty={t.noResults} />
+              <h3>{t.ranking}</h3>
+              <Table ctx={ctx} team={team} />
+              <p><a href={ctx.href(team.key)}>{team.name}: {t.squad.toLowerCase()}, {t.calendar.toLowerCase()}</a></p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    rest.length > 0 && (
+      <section class="more">
+        <div class="container">
+          <hr class="rule--double" />
+          <h2>{t.nav.news}</h2>
+          <div class="more__cols">
+            {rest.map((post) => (
+              <article class="more__item">
+                <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+                <p class="dateline"><time datetime={post.dateIso}>{post.date}</time></p>
+                {post.summary && <p>{post.summary}</p>}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="notices well">
+    <div class="container notices__grid">
+      <div>
+        <h2>{c.notices}</h2>
+        <p>{c.noticeLine} <a href={ctx.href('sponsors')}>{t.allSponsors}</a></p>
+      </div>
+      <ul class="logos">
+        {
+          data.sponsors.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" /> : s.name}</a>
+              ) : s.logo ? (
+                <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" />
+              ) : (
+                <span>{s.name}</span>
+              )}
+            </li>
+          ))
+        }
+        {data.sponsors.length === 0 && <li class="muted">{t.becomeSponsorShort}</li>}
+      </ul>
+    </div>
+  </section>
+
+  <section class="notice-ink">
+    <div class="container notice-ink__grid">
+      <div>
+        <h2>{c.joinHead}</h2>
+        <p class="lead">{c.joinLine}</p>
+      </div>
+      <dl class="notice-ink__facts">
+        <dt>{t.ground}</dt>
+        <dd>{data.contact.addressLines.map((l) => <span>{l}</span>)}</dd>
+        <dt>{t.email}</dt>
+        <dd><a href={`mailto:${data.contact.email}`}>{data.contact.email}</a></dd>
+      </dl>
+    </div>
+  </section>
+</Layout>

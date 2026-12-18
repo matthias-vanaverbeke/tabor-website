@@ -1,14 +1,25 @@
-// Updates src/data/sync/<team>.json from a calendar source the club is allowed to use.
+// Updates src/data/sync/<team>.json (calendar, results and ranking).
 // Source per team, first match wins:
 //   1. a URL in CALENDAR_URL_<TEAM> (an iCal subscription link or a JSON feed)
 //   2. a file in import/<team>.ics or import/<team>.json
-// With no source the script does nothing. On any error it exits without touching the data files,
-// so the site keeps showing the last good data.
+//   3. the RBFA downloads (https://www.rbfa.be/nl/competities/downloads), refreshed there every night.
+//      RBFA offers them to affiliated clubs and members only, for non-commercial use.
+// On any error the script exits without touching the data files, so the site keeps showing the last good data.
 import { readFile, writeFile, access } from 'node:fs/promises';
+import { inflateRawSync } from 'node:zlib';
 
+// The club's registration number in the RBFA files. Both teams carry it, so the series tells them apart:
+// a team gets every series (DIV) the club plays in whose code matches its pattern.
+const RBFA = {
+  club: '42048',
+  results: 'https://static.rbfa.be/project/publiek/download/vvlresdownP.zip',
+  rankings: 'https://static.rbfa.be/project/publiek/download/vvlcltdownP.zip',
+  // Matches without a score that carry one of these are off: postponed, stopped, team withdrawn.
+  off: new Set(['PP', 'ST', 'AMC']),
+};
 const TEAMS = [
-  { slug: 'eerste-ploeg', env: 'CALENDAR_URL_EERSTE_PLOEG' },
-  { slug: 'veteranen', env: 'CALENDAR_URL_VETERANEN' },
+  { slug: 'eerste-ploeg', env: 'CALENDAR_URL_EERSTE_PLOEG', div: /^RE(?!V)/ },
+  { slug: 'veteranen', env: 'CALENDAR_URL_VETERANEN', div: /^REV/ },
 ];
 const exists = (p) => access(p).then(() => true, () => false);
 const brussels = new Intl.DateTimeFormat('sv-SE', {
@@ -60,6 +71,88 @@ export function parseIcs(text) {
     }
   }
   return { fixtures, ranking: null };
+}
+
+/** The one file inside a zip archive, as text. */
+export function unzipSingle(buf) {
+  const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (end < 0) throw new Error('not a zip archive');
+  const dir = buf.readUInt32LE(end + 16);
+  if (buf.readUInt32LE(dir) !== 0x02014b50) throw new Error('zip directory not found');
+  const method = buf.readUInt16LE(dir + 10);
+  const size = buf.readUInt32LE(dir + 20);
+  const local = buf.readUInt32LE(dir + 42);
+  const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+  const packed = buf.subarray(start, start + size);
+  const raw = method === 0 ? packed : method === 8 ? inflateRawSync(packed) : null;
+  if (!raw) throw new Error(`zip compression method ${method} not supported`);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  } catch {
+    return new TextDecoder('latin1').decode(raw);
+  }
+}
+
+function csvRows(text, columns) {
+  const [head, ...lines] = text.replace(/\r\n?/g, '\n').split('\n').filter(Boolean);
+  const names = head.split(';').map((n) => n.trim());
+  for (const c of columns) if (!names.includes(c)) throw new Error(`column ${c} missing, RBFA changed the file layout`);
+  return lines.map((line) => {
+    const cells = line.split(';');
+    return Object.fromEntries(names.map((n, i) => [n, (cells[i] ?? '').trim()]));
+  });
+}
+
+/** Fixtures and ranking per team slug out of the two RBFA csv files. `ownName` replaces the club's name in them. */
+export function parseRbfa(resultsCsv, rankingsCsv, ownName) {
+  const mine = csvRows(resultsCsv, ['DIV', 'DATE', 'HOUR', 'HOME', 'AWAY', 'RH', 'RA', 'STATUS', 'REGNUMBERHOME', 'REGNUMBERAWAY']).filter(
+    (r) => r.REGNUMBERHOME === RBFA.club || r.REGNUMBERAWAY === RBFA.club,
+  );
+  const aliases = new Set(mine.map((r) => (r.REGNUMBERHOME === RBFA.club ? r.HOME : r.AWAY)));
+  const name = (n) => (aliases.has(n) ? ownName : n);
+  const table = csvRows(rankingsCsv, ['DIV', 'TEAM', 'M', 'W', 'L', 'D', 'G+', 'G-', 'PTS']);
+  const out = {};
+  for (const team of TEAMS) {
+    const rows = mine.filter((r) => team.div.test(r.DIV));
+    const fixtures = rows
+      .filter((r) => r.RH !== '' || !RBFA.off.has(r.STATUS))
+      .map((r) => {
+        const d = r.DATE.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!d) throw new Error(`bad date in RBFA results: ${r.DATE}`);
+        return {
+          date: `${d[3]}-${d[2]}-${d[1]}`,
+          time: /^\d{2}:\d{2}$/.test(r.HOUR) ? r.HOUR : null,
+          home: name(r.HOME),
+          away: name(r.AWAY),
+          homeGoals: r.RH,
+          awayGoals: r.RA,
+        };
+      });
+    // The ranking of the series with the most matches: the league, not a cup that happens to share the pattern.
+    const count = {};
+    for (const r of rows) count[r.DIV] = (count[r.DIV] ?? 0) + 1;
+    const league = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    const ranking = table
+      .filter((r) => r.DIV === league)
+      .map((r) => ({ team: name(r.TEAM), played: r.M, won: r.W, drawn: r.D, lost: r.L, goalsFor: r['G+'], goalsAgainst: r['G-'], points: r.PTS }));
+    out[team.slug] = { fixtures, ranking: ranking.length ? ranking : null };
+  }
+  return out;
+}
+
+let rbfaData;
+async function fromRbfa(team) {
+  rbfaData ??= (async () => {
+    const get = async (url) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+      return unzipSingle(Buffer.from(await res.arrayBuffer()));
+    };
+    const [results, rankings] = await Promise.all([get(RBFA.results), get(RBFA.rankings)]);
+    const site = JSON.parse(await readFile('src/data/site.json', 'utf8'));
+    return parseRbfa(results, rankings, site.name);
+  })();
+  return (await rbfaData)[team.slug];
 }
 
 function normalise(data) {
@@ -114,7 +207,11 @@ async function load(team) {
       }
     }
   }
-  if (text === undefined) return null;
+  if (text === undefined) {
+    // Between seasons the RBFA files hold no matches for the club: keep what we have.
+    const data = await fromRbfa(team);
+    return data.fixtures.length ? { from: 'RBFA', ...normalise(data) } : null;
+  }
   const data = text.trimStart().startsWith('BEGIN:VCALENDAR') ? parseIcs(text) : JSON.parse(text);
   return { from, ...normalise(data) };
 }
@@ -124,7 +221,7 @@ async function main() {
   for (const team of TEAMS) {
     const fresh = await load(team);
     if (!fresh) {
-      console.log(`${team.slug}: no source configured, left as is`);
+      console.log(`${team.slug}: no matches at the source, left as is`);
       continue;
     }
     const file = `src/data/sync/${team.slug}.json`;

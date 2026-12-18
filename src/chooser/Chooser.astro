@@ -1,0 +1,83 @@
+---
+import '@fontsource-variable/albert-sans';
+import './style.css';
+import site from '../data/site.json';
+import { designList } from '../designs';
+import { url } from '../lib/util';
+import { pick, type Lang } from '../i18n';
+import { copy } from './copy';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copy[lang];
+const other: Lang = lang === 'nl' ? 'en' : 'nl';
+const otherHref = url(other === 'nl' ? '/' : '/en/');
+const skillNames: Record<string, string> = { hallmark: 'Hallmark', unslop: 'Unslop', '21st': '21st', hairline: 'Hairline', astryx: 'Astryx' };
+const designs = designList.map((d) => ({
+  ...d,
+  href: url(lang === 'nl' ? `/${d.slug}/` : `/${d.slug}/en/`),
+  shot: url(`/media/ontwerpen/${d.slug}.jpg`),
+  phone: url(`/media/ontwerpen/${d.slug}-phone.jpg`),
+}));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{c.title} | {site.name}</title>
+    <meta name="description" content={c.line} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href={url('/icon-fc-tabor.png')} />
+    <link rel="alternate" hreflang={other} href={otherHref} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="top">
+      <div class="container top__row">
+        <p class="top__club"><img src={url(site.logo)} alt="" width="36" height="44" />{site.name}</p>
+        <nav aria-label={lang === 'nl' ? 'Taal' : 'Language'}><a class="top__lang" href={otherHref} lang={other} hreflang={other}>{lang === 'nl' ? 'English' : 'Nederlands'}</a></nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="head">
+        <div class="container">
+          <h1>{c.title}</h1>
+          <p class="lead">{c.line}</p>
+        </div>
+      </section>
+      <section class="list">
+        <div class="container">
+          <ol class="designs">
+            {
+              designs.map((d, i) => (
+                <li class="design">
+                  <a class="design__shot" data-kind="product" href={d.href} aria-label={`${c.view} ${d.name[lang]}`}>
+                    <img src={d.shot} alt="" width="1440" height="900" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+                    <img class="design__phone" src={d.phone} alt="" width="375" height="812" loading="lazy" />
+                  </a>
+                  <div class="design__text">
+                    <h2><a href={d.href}>{d.name[lang]}</a></h2>
+                    <p>{d.blurb[lang]}</p>
+                    <p class="design__skills">{c.built} {d.skills.map((s) => skillNames[s] ?? s).join(', ')}. {d.theme}.</p>
+                    <a class="btn" href={d.href}>{c.view} {d.name[lang]}</a>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <div class="container">
+        <p>{c.pages} {c.foot}</p>
+        <p>© {new Date().getFullYear()} {site.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

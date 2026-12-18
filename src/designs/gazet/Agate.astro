@@ -1,0 +1,38 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import { copy } from './copy';
+
+/** Fixtures as a paper's listings: the day in the slab, the line in the book serif, the figure in agate at the right edge. */
+interface Props {
+  ctx: Ctx;
+  matches: MatchView[];
+  showTeam?: boolean;
+  empty?: string;
+}
+const { ctx, matches, showTeam = false, empty } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const line = (m: MatchView) => [showTeam && m.team, m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
+const day = (m: MatchView) => `${m.weekday} ${m.day} ${m.month}`;
+---
+
+{matches.length === 0 && empty && <p class="muted">{empty}</p>}
+{
+  matches.length > 0 && (
+    <ul class="agate-list">
+      {matches.map((m) => (
+        <li>
+          <p class="agate-list__day">
+            <time datetime={m.played ? m.dateIso : m.kickoff}>{day(m)}</time>
+          </p>
+          <p class="agate-list__line">
+            <span class="agate-list__teams">{m.home}{' '}<em>{t.vs}</em>{' '}{m.away}</span>
+            {line(m) && <span class="muted">{line(m)}</span>}
+          </p>
+          <p class="agate-list__fig agate">{m.played ? `${m.homeGoals}-${m.awayGoals}` : m.time}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}

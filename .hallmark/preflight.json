@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-18",
+  "findings": {
+    "fonts": "Fontsource self-hosted: Bricolage Grotesque + Figtree on the live design (src/layouts/Layout.astro L2-3); per-theme faces added the same way",
+    "palette": "club kit colours as plain hex in src/styles/global.css :root (navy #0b1b3d, yellow #e6d21a), supplied by the club, not from memory",
+    "motion": "none (no motion library; one chalk-line keyframe in global.css)",
+    "spacing": "rem values, no scale",
+    "framework": "Astro 5, static, GitHub Pages under /tabor-website, Pages CMS content; React 19 added for the Astryx design only"
+  },
+  "preserve": ["club colours navy and yellow as the anchor of every design", "the crest, the mower photograph, the two sponsor logos", "the Dutch and English routes and copy in src/i18n.ts", "the content model and the fixtures sync"],
+  "introduce": ["five designs, each with its own Hallmark shape, theme, chrome and stamp", "tokens.css and base.css per design", "a design chooser at the root"]
+}

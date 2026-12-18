@@ -1,0 +1,51 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { postView } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  post: CollectionEntry<'news'>;
+}
+const { ctx, data, post } = Astro.props;
+const t = ctx.t;
+const view = postView(post, ctx.lang);
+const { Content } = await render(post);
+---
+
+<Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
+  <Head title={view.title} line={view.date} />
+  <section class="page">
+    <div class="container">
+      {
+        view.image && (
+          <figure class="photo photo--wide">
+            <div class="photo__frame" data-slot="post" data-alt={view.title}>
+              <img src={view.image} alt="" width="1200" height="800" sizes="100vw" />
+            </div>
+            <figcaption>{view.title}</figcaption>
+          </figure>
+        )
+      }
+      <article class="story">
+        {
+          view.english ? (
+            <div class="cols dropcap">{view.english.map((p) => <p>{p}</p>)}</div>
+          ) : (
+            <>
+              {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
+              <div class="cols dropcap" lang="nl">
+                <Content />
+              </div>
+            </>
+          )
+        }
+        <p class="story__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
+      </article>
+    </div>
+  </section>
+</Layout>

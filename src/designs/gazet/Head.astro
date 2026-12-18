@@ -1,0 +1,16 @@
+---
+/** An interior page's title under the masthead: a slab head over a double rule, one line beside it. */
+interface Props {
+  title: string;
+  line?: string;
+}
+const { title, line } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="container page-head__grid">
+    <h1>{title}</h1>
+    {line && <p class="lead">{line}</p>}
+  </div>
+  <div class="container"><hr class="rule--double" /></div>
+</header>

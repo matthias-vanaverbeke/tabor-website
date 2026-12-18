@@ -1,0 +1,71 @@
+---
+import '@fontsource/zilla-slab/700.css';
+import '@fontsource/spectral/400.css';
+import '@fontsource/spectral/400-italic.css';
+import '@fontsource/spectral/500.css';
+import '@fontsource/libre-franklin/500.css';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { fmtDate } from '../../lib/util';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const pageTitle = title ? `${title} | ${c.gazette}` : `${c.gazette}, ${data.name}`;
+const today = fmtDate(new Date(), true, ctx.lang);
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="mast">
+      <div class="container">
+        <div class="mast__line">
+          <p>{c.edition} <time datetime={new Date().toISOString().slice(0, 10)}>{today}</time></p>
+          <p>{data.tagline}</p>
+          <p><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></p>
+        </div>
+        <a class="mast__name" href={ctx.home} aria-label={data.name}>
+          <img src={data.logo} alt="" width="52" height="64" />
+          <span>{c.gazette}</span>
+        </a>
+        <nav class="mast__nav" aria-label={t.menu}>
+          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="colophon">
+      <div class="container">
+        <hr class="rule--double" />
+        <p class="colophon__text">
+          <strong>{c.gazette}</strong> {c.colophon} {data.contact.addressFlat}. <a href={`mailto:${data.contact.email}`}>{data.contact.email}</a>.
+          {data.contact.facebook && <a href={data.contact.facebook}>Facebook</a>}{data.contact.facebook && data.contact.instagram && ', '}{data.contact.instagram && <a href={data.contact.instagram}>Instagram</a>}.
+          <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>. <a href={ctx.chooser}>{c.designs}</a>. © {ctx.year} {data.name}.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

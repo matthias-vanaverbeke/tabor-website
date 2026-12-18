@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "project": {
+    "name": "tabor-website",
+    "productType": null,
+    "stack": [
+      "astro"
+    ]
+  },
+  "sources": {
+    "tokens": [],
+    "components": [],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "unknown",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "club colours navy and yellow as the anchor",
+      "Dutch and English on every page",
+      "no invented fixtures, players or figures"
+    ],
+    "avoid": [
+      "a card per sponsor logo",
+      "empty portrait slots for players",
+      "a contact form with no endpoint"
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-12-18",
+      "decision": "Sponsor logos sit in one plain monochrome row, never one card per logo",
+      "references": [
+        "https://21st.dev/@shaban/components/integrations-5",
+        "https://21st.dev/@designali-in/components/logos-01",
+        "https://21st.dev/@shadcnstore/components/logo-cloud-1"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "decision": "Fixture rows lead with the date and keep the time or score at the right edge",
+      "references": [
+        "https://21st.dev/@shadcndashboard/components/shadcndashboard-upcoming-events-card",
+        "https://21st.dev/@aadixc0de/components/event-card",
+        "https://21st.dev/@shadcnspace/components/calendar-08"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "decision": "Standings are a table with a rank column, right-aligned tabular figures and the club's row highlighted",
+      "references": [
+        "https://21st.dev/@arihantcodes_1f7b8c4d/components/leaderboard-table",
+        "https://21st.dev/@eugeneshilow/components/leaderboard-table",
+        "https://21st.dev/@trophyso/components/leaderboard-rankings"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "decision": "The squad is names with a position, grouped, with a photo only where one exists; no empty portrait frames",
+      "references": [
+        "https://21st.dev/@shaban/components/team-2",
+        "https://21st.dev/@cnippet-dev/components/v-table-6",
+        "https://21st.dev/@olewandowski1/components/team-1"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "decision": "News is a dated list, the date in its own column, title then summary",
+      "references": [
+        "https://21st.dev/@mohammadshehadeh/components/changelog-01",
+        "https://21st.dev/@shadcnstore/components/changelog-4",
+        "https://21st.dev/@ssychui/components/news-card"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "project.stack:astro",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-18T07:56:58.541Z"
+}

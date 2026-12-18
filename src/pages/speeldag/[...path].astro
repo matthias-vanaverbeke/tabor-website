@@ -1,0 +1,8 @@
+---
+import { design } from '../../designs/speeldag';
+import { staticPaths, resolve } from '../../lib/routes';
+export const getStaticPaths = staticPaths;
+const { Component, props } = await resolve(design, Astro.props as any);
+---
+
+<Component {...props} />

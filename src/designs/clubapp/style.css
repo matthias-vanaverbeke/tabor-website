@@ -1,0 +1,21 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: Astryx Butter (by request) · job: join · draw: manual
+ * hero: Settled · nav: Astryx TopNav, edge-aligned · footer: Astryx muted Section, index row · imagery: photographs, the club's own 1, natural · signature: the next match on a yellow Astryx card beside the head
+ * axes: light/geometric-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V5 · weakest: S, a design system's parts fit any club; the yellow card, the crest and the mown pitch are what make it this one */
+/* Hallmark · waive 26b · no form control on the page, the sponsor logos are links · Astryx carries the disabled state of its own Buttons in the system's stylesheet */
+/* Hallmark · dismissed 77 · Astryx stacks render as VStack and Grid, no section element: the page holds the hero, the teams, the calendar, the results, the news and the sponsors */
+/* Hallmark · dismissed 58 · the 88-word window at y 800 is the calendar table and the results table, rows counted as copy */
+/* Hallmark · note: the system is Astryx's, its tokens live on the theme root; this file only sizes the images the system has no component for */
+html, body { overflow-x: clip; }
+.club-logo:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-accent)); outline-offset: 2px; }
+.club-logo:active { transform: translateY(1px); }
+.club-crest { width: 28px; height: 34px; object-fit: contain; display: block; }
+.club-photo { width: 100%; height: auto; display: block; border-radius: var(--radius-lg, var(--radius-md)); }
+.club-logo { display: block; }
+.club-logo__img { height: var(--spacing-8, 48px); width: auto; max-width: 200px; object-fit: contain; display: block; filter: grayscale(1); transition: filter var(--motion-duration-fast, 150ms) var(--motion-easing-standard, ease-out); }
+.club-logo:hover .club-logo__img { filter: none; }
+.club-logo__img--large { height: var(--spacing-10, 80px); max-width: 300px; }
+.club-map { width: 100%; height: 440px; border: 0; display: block; border-radius: var(--radius-lg, var(--radius-md)); }
+.club-prose { line-height: 1.65; max-width: 65ch; }
+.club-prose p { margin: 0 0 var(--spacing-4, 1rem); }
+.club-prose img { max-width: 100%; height: auto; border-radius: var(--radius-lg, var(--radius-md)); }

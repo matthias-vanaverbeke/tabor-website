@@ -1,0 +1,33 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import { copy } from './copy';
+
+/** The next match as a card-stock ticket: the day, the kick-off in a highlighter band, the two names. */
+interface Props {
+  ctx: Ctx;
+  match: MatchView | null;
+  label?: string;
+}
+const { ctx, match, label } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+---
+
+<div class="ticket">
+  <p class="ticket__label">{label ?? c.ticket}</p>
+  {
+    match ? (
+      <>
+        <p class="ticket__when">
+          <time datetime={match.kickoff}>{match.weekday} {match.day} {match.month}</time>
+          {match.time && <mark>{match.time}</mark>}
+        </p>
+        <p class="ticket__teams">{match.home}{' '}<span class="vs">{t.vs}</span>{' '}{match.away}</p>
+        <p class="ticket__facts">{[match.team, match.atHome ? c.home : c.away, match.competition].filter(Boolean).join(', ')}</p>
+      </>
+    ) : (
+      <p class="ticket__teams muted">{c.noMatch}</p>
+    )
+  }
+</div>

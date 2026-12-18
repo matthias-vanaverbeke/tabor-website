@@ -1,0 +1,145 @@
+[
+ {
+  "shape": "Workbench",
+  "theme": "astryx-butter",
+  "axes": "light/geometric-sans/warm",
+  "hero": "Settled",
+  "nav": "edge-aligned",
+  "footer": "index row",
+  "imagery": "photographs, the club's own 1, natural",
+  "photos": [],
+  "entry": "clubapp",
+  "fingerprint": "Hanging|Asymmetric spans|Negative space|Solid|Tightly cropped to the grid|None",
+  "sections": [
+   "Hero",
+   "Teams",
+   "Calendar",
+   "Results",
+   "News",
+   "Sponsors",
+   "Footer"
+  ],
+  "signature": "the next match on a yellow Astryx card beside the head",
+  "waived": [
+   "26b"
+  ],
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
+  "shape": "Narrative Workflow",
+  "theme": "midnight",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Settled",
+  "nav": "edge-aligned",
+  "footer": "colophon block",
+  "imagery": "photographs, the club's own 1, duotone",
+  "photos": [],
+  "entry": "avondmatch",
+  "fingerprint": "Numbered by structure|Two-column asymmetric|Hairline rule|Solid|Tightly cropped to the grid|Fade-up stagger",
+  "sections": [
+   "Hero",
+   "Stage 1",
+   "Stage 2",
+   "Stage 3",
+   "Log",
+   "Backers",
+   "Colophon"
+  ],
+  "signature": "the pitch as a Hairline figure beside the head, the mower driving to the pointer",
+  "waived": [
+   "80",
+   "77"
+  ],
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
+  "shape": "Conversational FAQ",
+  "theme": "hum",
+  "axes": "light/rounded-sans/chromatic-yellow",
+  "hero": "Poster",
+  "nav": "floating pill",
+  "footer": "statement",
+  "imagery": "photographs, the club's own 1, natural, torn",
+  "photos": [],
+  "entry": "kantine",
+  "fingerprint": "Overlapping|Asymmetric spans|Bleed-colour block|Oversized solid|Full-bleed|None",
+  "sections": [
+   "Hero",
+   "Wanneer",
+   "Meespelen",
+   "Nieuws",
+   "Waar",
+   "Sponsors",
+   "Statement"
+  ],
+  "signature": "the next match as a card-stock ticket pressed onto the hero photograph",
+  "waived": [
+   "37",
+   "77"
+  ],
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
+  "shape": "Index-First",
+  "theme": "newsprint",
+  "axes": "light/slab-serif/warm",
+  "hero": "Index",
+  "nav": "masthead",
+  "footer": "colophon block",
+  "imagery": "photographs, the club's own 1, mono",
+  "photos": [],
+  "entry": "gazet",
+  "fingerprint": "Hanging|Two-column asymmetric|Double rule|Solid|Inline with the text|None",
+  "sections": [
+   "Front",
+   "Box score",
+   "More news",
+   "Notices",
+   "Ink band",
+   "Colophon"
+  ],
+  "signature": "the masthead with the crest over a double rule, the kick-off marked in the margin",
+  "waived": [
+   "77",
+   "44c",
+   "49b"
+  ],
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ },
+ {
+  "shape": "Feature Stack",
+  "theme": "sport",
+  "axes": "light/display-condensed/chromatic-volt",
+  "hero": "Corridor",
+  "nav": "slab",
+  "footer": "index columns",
+  "imagery": "photographs, the club's own 1, duotone",
+  "photos": [],
+  "entry": "speeldag",
+  "fingerprint": "Centred display|Two-column asymmetric|Hairline|Solid|Tightly cropped to the grid|None",
+  "sections": [
+   "Hero",
+   "Showcase",
+   "Pinned",
+   "Pinned",
+   "Rows",
+   "Band",
+   "Footer"
+  ],
+  "signature": "the next kick-off as a stopwatch figure under the head",
+  "waived": [
+   "77"
+  ],
+  "prompt": "website for FC Tabor Heverlee, an amateur football club in Heverlee with a first team and a veterans team",
+  "date": "2026-12-18",
+  "mode": "build"
+ }
+]

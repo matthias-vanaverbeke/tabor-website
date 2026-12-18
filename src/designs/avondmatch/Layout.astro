@@ -1,0 +1,74 @@
+---
+import '@fontsource-variable/mona-sans/wdth.css';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagline}`;
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="edge">
+      <div class="container edge__row">
+        <a class="brand" href={ctx.home} aria-label={data.name}>
+          <img src={data.logo} alt="" width="32" height="39" />
+          <span>{data.name}</span>
+        </a>
+        <nav class="edge__nav" aria-label={t.menu}>
+          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          <a class="edge__lang" href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+        </nav>
+        <details class="edge__menu">
+          <summary>{c.menu}</summary>
+          <nav aria-label={t.menu}>
+            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+          </nav>
+        </details>
+        <a class="btn btn--primary edge__cta" href={ctx.href('contact')}>{t.joinUs}</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="colophon">
+      <div class="container colophon__grid">
+        <p class="colophon__text">
+          {c.colophon} {data.contact.addressFlat}. <a href={`mailto:${data.contact.email}`}>{data.contact.email}</a>.
+        </p>
+        <ul class="colophon__links">
+          {ctx.menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {data.contact.facebook && <li><a href={data.contact.facebook}>Facebook</a></li>}
+          {data.contact.instagram && <li><a href={data.contact.instagram}>Instagram</a></li>}
+          <li><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></li>
+          <li><a href={ctx.chooser}>{c.designs}</a></li>
+        </ul>
+        <p class="colophon__small">© {ctx.year} {data.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

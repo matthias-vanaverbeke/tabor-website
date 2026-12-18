@@ -1,0 +1,25 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import { App } from './App';
+import { toModel } from './model';
+import { postView } from '../../lib/data';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  post: CollectionEntry<'news'>;
+}
+const { ctx, data, post } = Astro.props;
+const model = toModel(ctx, data);
+const view = postView(post, ctx.lang);
+const { Content } = await render(post);
+---
+
+<Layout model={model} title={view.title} description={view.summary || undefined}>
+  <App view="post" model={model} postId={view.id}>
+    {view.english ? view.english.map((p) => <p>{p}</p>) : <Content />}
+  </App>
+</Layout>

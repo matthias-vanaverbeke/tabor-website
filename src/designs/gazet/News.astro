@@ -1,0 +1,40 @@
+---
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.news} description={t.newsIntro}>
+  <Head title={t.nav.news} line={t.newsIntro} />
+  <section class="page">
+    <div class="container">
+      {data.news.length === 0 && <p class="muted">{c.noNews}</p>}
+      {
+        data.news.length > 0 && (
+          <ul class="archive">
+            {data.news.map((post) => (
+              <li class="archive__row">
+                <p class="dateline"><time datetime={post.dateIso}>{post.date}</time></p>
+                <div>
+                  <h2><a href={ctx.postHref(post.id)}>{post.title}</a></h2>
+                  {post.summary && <p>{post.summary}</p>}
+                </div>
+                <p class="archive__more"><a href={ctx.postHref(post.id)}>{c.read}</a></p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</Layout>

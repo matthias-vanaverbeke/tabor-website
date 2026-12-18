@@ -1,0 +1,118 @@
+---
+import Layout from './Layout.astro';
+import Ticket from './Ticket.astro';
+import Rows from './Rows.astro';
+import Question from './Question.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const posts = data.news.slice(0, 3);
+---
+
+<Layout ctx={ctx} data={data}>
+  <section class="hero">
+    {
+      data.photo && (
+        <div class="hero__photo" data-slot="pitch" data-alt={t.heroAlt}>
+          <img src={data.photo} alt="" width="1561" height="469" sizes="100vw" fetchpriority="high" />
+        </div>
+      )
+    }
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1>{c.heroHead}</h1>
+        <p class="lead">{c.heroLine}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+          <a class="btn" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="ticket-band">
+    <div class="container">
+      <div class="hero__ticket sheet">
+        <Ticket ctx={ctx} match={data.next} />
+      </div>
+    </div>
+  </div>
+
+  <Question q={c.qWhen} a={c.aWhen} id="wanneer">
+    <div class="tickets">
+      {data.teams.map((team) => <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.next} label={team.name} /></div>)}
+    </div>
+    <Rows ctx={ctx} matches={data.upcoming.slice(0, 5)} showTeam empty={t.noFixtures} />
+    <p class="question__more"><a href={ctx.href('fixtures')}>{c.allMatches}</a></p>
+  </Question>
+
+  <Question q={c.qJoin} a={c.aJoin} id="meespelen" tone="well">
+    <div class="teams">
+      {
+        data.teams.map((team) => (
+          <a class="team-card sheet sheet--stock" href={ctx.href(team.key)}>
+            <span class="team-card__name">{team.name}</span>
+            <span class="team-card__count">{team.count > 0 ? `${team.count} ${c.players}` : c.noPlayers}</span>
+          </a>
+        ))
+      }
+    </div>
+    <p class="question__more"><a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.mail}</a></p>
+  </Question>
+
+  <Question q={c.qNews} a={c.aNews} id="nieuws">
+    {posts.length === 0 && <p class="muted">{c.noNews}</p>}
+    {
+      posts.length > 0 && (
+        <ul class="posts">
+          {posts.map((post) => (
+            <li class="post">
+              <p class="post__date"><time datetime={post.dateIso}>{post.date}</time></p>
+              <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+              {post.summary && <p>{post.summary}</p>}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="question__more"><a href={ctx.href('news')}>{t.allPosts}</a></p>
+  </Question>
+
+  <Question q={c.qWhere} a={c.aWhere} id="waar" tone="sugar">
+    <div class="where">
+      <div class="sheet sheet--stock where__card">
+        <p class="where__name">{data.name}</p>
+        {data.contact.addressLines.map((l) => <p>{l}</p>)}
+        <p><a href={data.contact.mapLink}>{t.openMaps}</a></p>
+      </div>
+      {data.contact.mapEmbed && <iframe class="map" src={data.contact.mapEmbed} title={t.mapTitle} width="800" height="400" loading="lazy" referrerpolicy="no-referrer-when-downgrade" />}
+    </div>
+  </Question>
+
+  <Question q={c.qSponsors} a={c.aSponsors} id="sponsors">
+    <ul class="stickers">
+      {
+        data.sponsors.map((s) => (
+          <li class="sticker">
+            {s.href ? (
+              <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" /> : s.name}</a>
+            ) : s.logo ? (
+              <img src={s.logo} alt={s.name} width="200" height="72" loading="lazy" />
+            ) : (
+              <span>{s.name}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="question__more"><a href={ctx.href('sponsors')}>{c.becomeSponsor}</a></p>
+  </Question>
+</Layout>

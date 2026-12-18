@@ -1,0 +1,70 @@
+---
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import Ticket from './Ticket.astro';
+import Rows from './Rows.astro';
+import Table from './Table.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData, TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  team: TeamView;
+}
+const { ctx, data, team } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`].filter(Boolean).join(', ');
+const line = facts || (team.count > 0 ? `${team.count} ${c.players}` : data.tagline);
+---
+
+<Layout ctx={ctx} data={data} title={team.name} description={team.intro || undefined}>
+  <Head title={team.name} line={line} />
+  <section class="page">
+    <div class="container page__grid">
+      <div class="page__main">
+        {
+          team.photo && (
+            <figure class="photo-sheet sheet">
+              <div class="photo-sheet__frame" data-slot={`team-${team.key}`} data-alt={`${t.teamPhoto} ${team.name}`}>
+                <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="(min-width: 60rem) 60vw, 100vw" />
+              </div>
+            </figure>
+          )
+        }
+        {team.intro && <p class="lead">{team.intro}</p>}
+        <h2>{c.qWho}</h2>
+        {team.groups.length === 0 && <p class="muted">{c.squadSoon}</p>}
+        <div class="squad">
+          {
+            team.groups.map((group) => (
+              <div class="squad__group">
+                <h3>{group.title}</h3>
+                <ul class="squad__names">
+                  {group.players.map((p) => (
+                    <li class="name-tag">
+                      {p.photo && <img src={p.photo} alt="" width="40" height="40" loading="lazy" />}
+                      <span>{p.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <h2>{t.ranking}</h2>
+        <Table ctx={ctx} team={team} />
+      </div>
+      <aside class="page__side">
+        <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.next} /></div>
+        <h2>{t.calendar}</h2>
+        <Rows ctx={ctx} matches={team.upcoming} empty={t.noFixtures} />
+        <h2>{t.results}</h2>
+        <Rows ctx={ctx} matches={team.results} empty={t.noResults} />
+        <p><a href={team.rbfa}>{c.official}</a></p>
+      </aside>
+    </div>
+  </section>
+</Layout>

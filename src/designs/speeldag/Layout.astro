@@ -1,0 +1,96 @@
+---
+import '@fontsource/saira-condensed/800.css';
+import '@fontsource-variable/albert-sans';
+import '@fontsource-variable/jetbrains-mono';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagline}`;
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="bar">
+      <div class="container bar__row">
+        <a class="brand" href={ctx.home} aria-label={data.name}>
+          <img src={data.logo} alt="" width="36" height="44" />
+          <span>{data.name}</span>
+        </a>
+        <nav class="bar__nav" aria-label={t.menu}>
+          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+        </nav>
+        <details class="bar__menu">
+          <summary>{c.menu}</summary>
+          <nav aria-label={t.menu}>
+            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+          </nav>
+        </details>
+        <a class="bar__lang" href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+        <a class="btn btn--primary bar__cta" href={ctx.href('contact')}>{t.joinUs}</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="container foot__grid">
+        <div class="foot__brand">
+          <p class="foot__name">{data.name}</p>
+          <p>{data.tagline}</p>
+          {data.contact.addressLines.map((line) => <p>{line}</p>)}
+          {data.contact.email && <p><a href={`mailto:${data.contact.email}`}>{data.contact.email}</a></p>}
+        </div>
+        <div>
+          <h2>{c.pages}</h2>
+          <ul>
+            {ctx.menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>{c.teams}</h2>
+          <ul>
+            {data.teams.map((team) => <li><a href={ctx.href(team.key)}>{team.name}</a></li>)}
+            {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>{c.follow}</h2>
+          <ul>
+            {data.contact.facebook && <li><a href={data.contact.facebook}>Facebook</a></li>}
+            {data.contact.instagram && <li><a href={data.contact.instagram}>Instagram</a></li>}
+            <li><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></li>
+            <li><a href={ctx.chooser}>{c.designs}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container foot__line">
+        <p>© {ctx.year} {data.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>
