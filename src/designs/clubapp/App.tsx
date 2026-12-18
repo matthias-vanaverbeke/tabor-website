@@ -213,7 +213,7 @@ function Spotlight({ m }: { m: Model }) {
       <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="center" height="100%">
         <VStack gap={2} hAlign="start">
           <Heading level={1} type="display-1">{s.title}</Heading>
-          <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}, {s.location || m.c.spotWhere}. {s.summary}</Text>
+          <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}{s.location ? `, ${s.location}` : ''}. {s.summary}</Text>
           <Button variant="primary" size="lg" label={s.facebook ? m.c.spotFacebook : m.c.spotMail} href={s.facebook || `mailto:${m.contact.email}`} />
         </VStack>
         <VStack gap={4} hAlign="end">

@@ -27,7 +27,7 @@ const s = data.spotlight;
         </div>
         <div class="spot__text">
           <h1 id="spot-title" class="spot__title">{s.title}</h1>
-          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
+          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}{s.location && `, ${s.location}`}. {s.summary}</p>
           <div class="actions">
             {s.facebook ? <a class="btn btn--primary" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}
           </div>

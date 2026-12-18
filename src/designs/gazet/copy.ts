@@ -3,7 +3,6 @@ import type { Lang } from '../../i18n';
 export const copy: Record<Lang, Record<string, string>> = {
   nl: {
     spotFacebook: 'Het evenement op Facebook',
-    spotWhere: 'in de kantine',
     spotMail: 'Vragen? Mail de secretaris',
     skip: 'Naar de inhoud',
     edition: 'Editie van',
@@ -35,7 +34,6 @@ export const copy: Record<Lang, Record<string, string>> = {
   },
   en: {
     spotFacebook: 'The event on Facebook',
-    spotWhere: 'in the clubhouse',
     spotMail: 'Questions? Email the secretary',
     skip: 'Skip to content',
     edition: 'Edition of',
