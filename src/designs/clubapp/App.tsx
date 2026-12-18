@@ -15,6 +15,7 @@ import { Table } from '@astryxdesign/core/Table';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Center } from '@astryxdesign/core/Center';
+import { Overlay } from '@astryxdesign/core/Overlay';
 import { themes, defaultThemeSlug } from '../../astryx-themes';
 import type { Model, MatchRow, TeamModel } from './model';
 
@@ -93,12 +94,22 @@ function Footer({ m }: { m: Model }) {
   );
 }
 
-function Photo({ m }: { m: Model }) {
-  if (!m.photo) return null;
+function Hero({ m }: { m: Model }) {
+  const head = (
+    <VStack gap={4} hAlign="start">
+      <Heading level={m.spotlight ? 2 : 1} type="display-2">{m.name}</Heading>
+      <Text type="large" as="p">{m.c.heroLine}</Text>
+      <HStack gap={2} wrap="wrap">
+        <Button variant="primary" size="lg" label={m.t.joinUs} href={m.hrefs.contact} />
+        <Button size="lg" label={m.t.aboutClub} href={m.hrefs.club} />
+      </HStack>
+    </VStack>
+  );
+  if (!m.photo) return head;
   return (
-    <Card padding={0}>
-      <img className="club-photo" src={m.photo} alt={m.heroAlt} width={1561} height={469} />
-    </Card>
+    <Overlay className="club-hero" content={head} scrim="dark" position="bottom" align="start">
+      <img className="club-hero__photo" src={m.photo} alt={m.heroAlt} width={1561} height={469} fetchPriority="high" />
+    </Overlay>
   );
 }
 
@@ -256,18 +267,10 @@ function Home({ m }: { m: Model }) {
   return (
     <>
       <Spotlight m={m} />
-      <VStack gap={4} hAlign="start">
-        <Heading level={m.spotlight ? 2 : 1} type="display-2">{m.name}</Heading>
-        <Text type="large" as="p">{m.c.heroLine}</Text>
-        <HStack gap={2} wrap="wrap">
-          <Button variant="primary" size="lg" label={m.t.joinUs} href={m.hrefs.contact} />
-          <Button size="lg" label={m.t.aboutClub} href={m.hrefs.club} />
-        </HStack>
-      </VStack>
+      <Hero m={m} />
       <Grid columns={{ minWidth: 320, max: 2 }} gap={4} align="stretch">
         {m.teams.map((t) => <TeamMatches key={t.key} m={m} team={t} />)}
       </Grid>
-      <Photo m={m} />
       <VStack gap={4}>
         <Heading level={2}>{m.c.newsHead}</Heading>
         <PostList m={m} posts={m.news.slice(0, 4)} />

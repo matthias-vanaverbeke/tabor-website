@@ -64,7 +64,16 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 }
 
 /* the hero: one corridor, the head larger than usual, the next kick-off as the figure */
-.hero { display: grid; align-content: center; padding-block: var(--space-3xl) var(--space-2xl); }
+.hero { position: relative; display: grid; align-content: center; padding-block: var(--space-3xl) var(--space-2xl); }
+/* the club's photograph behind the head, printed in the ink under a scrim so the paper type holds */
+.hero--photo { min-height: min(70dvh, 40rem); margin-bottom: var(--space-2xl); padding-block: var(--space-3xl); background: var(--color-ink); color: var(--color-paper); isolation: isolate; }
+.hero__photo { position: absolute; inset: 0; z-index: -1; outline: 0; }
+.hero__photo::after { content: ""; position: absolute; inset: 0; z-index: 2; background: color-mix(in oklab, var(--color-ink) 62%, transparent); }
+.hero--photo .hero__title, .hero--photo .lead { color: var(--color-paper); }
+.hero--photo .btn--secondary { border-color: var(--color-paper); color: var(--color-paper); }
+.hero--photo .btn--secondary:hover { background: color-mix(in oklab, var(--color-paper) 16%, transparent); }
+.hero--photo .btn--primary:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
+.hero--photo :focus-visible { outline-color: var(--color-accent); }
 .hero__col { display: grid; justify-items: center; text-align: center; gap: var(--space-lg); max-width: 56rem; }
 .hero .hero__title { max-width: 12ch; }
 .hero .lead { max-width: 44ch; }
@@ -90,11 +99,8 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 @media (max-width: 60rem) { .duel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duel__pane { grid-column: 1 / -1; } }
 @media (max-width: 40rem) { .duel { grid-template-columns: minmax(0, 1fr); } .duel__figure { min-height: 0; } }
 
-/* the pitch: the club's own photograph, printed in the ink */
-.pitch { padding-block: 0 var(--section-gap-s); }
-.pitch figure { margin: 0; }
+/* the photograph frame of the team and club pages */
 .pitch__frame { aspect-ratio: 21 / 8; min-height: 320px; border-radius: var(--radius-card); }
-.pitch figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 @media (max-width: 40rem) { .pitch__frame { aspect-ratio: 16 / 9; min-height: 0; } }
 
 
@@ -240,7 +246,7 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 .spot__grid--image { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
 .spot__grid--image .spot__text { grid-column: 1 / 2; }
 .spot__image { grid-column: 2 / 3; grid-row: 1 / 3; width: 100%; height: auto; border-radius: var(--radius-card); }
-.hero--after { min-height: 0; padding-block: var(--section-gap-s); }
+.hero--after:not(.hero--photo) { padding-block: var(--section-gap-s); }
 @media (max-width: 60rem) { .spot { min-height: 0; } }
 @media (max-width: 60rem) { .spot__grid--image { grid-template-columns: minmax(0, 1fr); } .spot__grid--image .spot__text, .spot__image { grid-column: 1 / -1; grid-row: auto; } }
 @media (max-width: 40rem) { .spot__grid { grid-template-columns: minmax(0, 1fr); } .spot__day { min-width: 4.5rem; } }

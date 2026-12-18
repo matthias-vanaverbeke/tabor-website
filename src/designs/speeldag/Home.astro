@@ -19,7 +19,14 @@ const Title = data.spotlight ? 'h2' : 'h1';
 
 <Layout ctx={ctx} data={data}>
   <Spotlight ctx={ctx} data={data} />
-  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
+  <section class:list={['hero', { 'hero--after': data.spotlight, 'hero--photo': data.photo }]}>
+    {
+      data.photo && (
+        <div class="hero__photo" data-slot="pitch" data-alt={t.heroAlt}>
+          <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" fetchpriority="high" />
+        </div>
+      )
+    }
     <div class="container hero__col">
       <Title class="hero__title">{data.name}</Title>
       <p class="lead">{data.tagline}.</p>
@@ -35,19 +42,6 @@ const Title = data.spotlight ? 'h2' : 'h1';
       {data.teams.map((team) => <Duel ctx={ctx} team={team} />)}
     </div>
   </section>
-
-  {
-    data.photo && (
-      <section class="pitch">
-        <figure class="container">
-          <div class="pitch__frame" data-slot="pitch" data-alt={t.heroAlt}>
-            <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" fetchpriority="high" />
-          </div>
-          <figcaption>{c.pitchCaption}</figcaption>
-        </figure>
-      </section>
-    )
-  }
 
   <section class="news">
     <div class="container">

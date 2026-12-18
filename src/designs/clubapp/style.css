@@ -11,6 +11,8 @@ html, body { overflow-x: clip; }
 .club-logo:active { transform: translateY(1px); }
 .club-crest { width: 28px; height: 34px; object-fit: contain; display: block; }
 .club-photo { width: 100%; height: auto; display: block; border-radius: var(--radius-lg, var(--radius-md)); }
+.club-hero { display: block; border-radius: var(--radius-container); overflow: hidden; }
+.club-hero__photo { width: 100%; height: clamp(20rem, 52vh, 30rem); object-fit: cover; display: block; }
 .club-logo { display: block; }
 .club-logo__img { height: var(--spacing-8, 48px); width: auto; max-width: 200px; object-fit: contain; display: block; filter: grayscale(1); transition: filter var(--motion-duration-fast, 150ms) var(--motion-easing-standard, ease-out); }
 .club-logo:hover .club-logo__img { filter: none; }
