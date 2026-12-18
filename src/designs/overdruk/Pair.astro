@@ -1,0 +1,65 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView, TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+/** One team on the front: its name on a pass, beside a two-row listing under the 4px bar, the last result and the next match. */
+interface Props {
+  ctx: Ctx;
+  team: TeamView;
+  /** Which pass prints the team's cell. */
+  pass?: 1 | 2;
+}
+const { ctx, team, pass = 1 } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const wd = (m: MatchView) => (ctx.lang === 'nl' ? m.weekday.slice(0, 2) : m.weekday.slice(0, 3));
+const rows = [
+  { label: t.lastResult, match: team.last, empty: t.noLast, mark: false },
+  { label: t.nextMatch, match: team.next, empty: t.noNext, mark: true },
+];
+---
+
+<article class="pair">
+  <header class:list={['team-cell grain', pass === 1 ? 'pass-1' : 'pass-2']}>
+    <h2 class="team-cell__name">{team.name}</h2>
+    {team.standing && <p class="team-cell__standing">{t.ranking}: {team.standing}</p>}
+    <a class:list={['btn btn--secondary', { 'btn--on-ink': pass === 2 }]} href={ctx.href(team.key)}>{t.teamMore}</a>
+  </header>
+  <div class="listing listing--pair">
+    <table>
+      <caption class="visually-hidden">{team.name}</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">{c.match}</span></th>
+          <th scope="col">{c.date}</th>
+          <th scope="col" class="num">{c.kickoff}</th>
+          <th scope="col">{c.opponent}</th>
+          <th scope="col" class="num">{c.score}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ label, match: m, empty, mark }) => (
+          <tr class:list={{ [`is-${m?.result}`]: m?.result }}>
+            <th scope="row" class="listing__kind">{label}</th>
+            {m ? (
+              <>
+                <td class="listing__date">
+                  <time datetime={m.played ? m.dateIso : m.kickoff}>{wd(m)}{' '}{m.day}{' '}{m.month}</time>
+                </td>
+                <td class:list={['num listing__time', { 'pass-1': mark && m.time }]}>{m.time || '–'}</td>
+                <td class="listing__teams">
+                  <span class="listing__opp">{m.opponent}</span>{' '}
+                  <span class="listing__facts">{m.atHome ? c.home : c.away}</span>
+                </td>
+                <td class="num listing__score">{m.played ? `${m.goalsFor}–${m.goalsAgainst}` : ''}</td>
+              </>
+            ) : (
+              <td class="listing__none" colspan="4">{empty}</td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</article>

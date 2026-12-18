@@ -1,0 +1,18 @@
+---
+import Layout from './Layout.astro';
+import { App } from './App';
+import { toModel } from './model';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const model = toModel(ctx, data);
+---
+
+<Layout model={model} title={ctx.t.nav.club}>
+  <App view="club" model={model} />
+</Layout>

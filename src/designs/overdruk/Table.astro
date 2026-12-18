@@ -7,13 +7,12 @@ import { copy } from './copy';
 interface Props {
   ctx: Ctx;
   matches: MatchView[];
-  showTeam?: boolean;
   empty?: string;
   /** The match to mark on pass 1 (the club's next). */
   mark?: MatchView | null;
   caption?: string;
 }
-const { ctx, matches, showTeam = false, empty, mark = null, caption } = Astro.props;
+const { ctx, matches, empty, mark = null, caption } = Astro.props;
 const c = copy[ctx.lang];
 const wd = (m: MatchView) => (ctx.lang === 'nl' ? m.weekday.slice(0, 2) : m.weekday.slice(0, 3));
 const isMark = (m: MatchView) => !!mark && m.kickoff === mark.kickoff && m.home === mark.home;
@@ -25,7 +24,6 @@ for (const m of matches) {
   if (last && last.label === label) last.rows.push(m);
   else months.push({ label, rows: [m] });
 }
-const cols = 4 + (showTeam ? 1 : 0);
 ---
 
 {matches.length === 0 && empty && <p class="empty">{empty}</p>}
@@ -39,14 +37,13 @@ const cols = 4 + (showTeam ? 1 : 0);
             <th scope="col">{c.date}</th>
             <th scope="col" class="num">{c.kickoff}</th>
             <th scope="col">{c.opponent}</th>
-            {showTeam && <th scope="col">{c.team}</th>}
             <th scope="col" class="num">{c.score}</th>
           </tr>
         </thead>
         {months.map((month) => (
           <tbody>
             <tr class="listing__month">
-              <th scope="colgroup" colspan={cols}>{month.label}</th>
+              <th scope="colgroup" colspan="4">{month.label}</th>
             </tr>
             {month.rows.map((m) => (
               <tr class:list={{ 'is-next': isMark(m), [`is-${m.result}`]: m.result }}>
@@ -56,9 +53,8 @@ const cols = 4 + (showTeam ? 1 : 0);
                 <td class:list={['num listing__time', { 'pass-1': isMark(m) }]}>{m.time || '–'}</td>
                 <td class="listing__teams">
                   <span class="listing__opp">{m.opponent}</span>
-                  <span class="listing__facts">{m.atHome ? c.home : c.away}{showTeam && <span class="listing__facts-team">, {m.team}</span>}</span>
+                  <span class="listing__facts">{m.atHome ? c.home : c.away}</span>
                 </td>
-                {showTeam && <td class="listing__team">{m.team}</td>}
                 <td class="num listing__score">{m.played ? `${m.goalsFor}–${m.goalsAgainst}` : ''}</td>
               </tr>
             ))}

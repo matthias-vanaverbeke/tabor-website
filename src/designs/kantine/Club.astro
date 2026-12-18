@@ -1,0 +1,80 @@
+---
+import Layout from './Layout.astro';
+import Head from './Head.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const club = data.club;
+const k = data.contact;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.club} description={data.description}>
+  <Head title={t.nav.club} line={data.description} />
+  <section class="page">
+    <div class="container">
+      <div class:list={['about', { 'about--solo': !club.photo }]}>
+        <div class="about__text">
+          <h2>{t.aboutClub}</h2>
+          {club.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        {
+          club.photo && (
+            <figure class="photo-sheet sheet about__photo">
+              <div class="photo-sheet__frame" data-slot="club" data-alt={t.heroAlt}>
+                <img src={club.photo} alt={t.heroAlt} width="1200" height="900" sizes="(min-width: 60rem) 40vw, 100vw" />
+              </div>
+            </figure>
+          )
+        }
+      </div>
+
+      {
+        club.facts.length > 0 && (
+          <>
+            <h2>{t.clubFacts}</h2>
+            <dl class="facts">
+              {club.facts.map((f) => (
+                <>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </>
+              ))}
+            </dl>
+          </>
+        )
+      }
+
+      <h2>{t.clubTeams}</h2>
+      <div class="teams">
+        {
+          data.teams.map((team) => (
+            <a class="team-card sheet sheet--stock" href={ctx.href(team.key)}>
+              <span class="team-card__name">{team.name}</span>
+              {team.count > 0 && <span class="team-card__count">{t.players(team.count)}</span>}
+              {team.standing && <span class="team-card__count">{t.ranking}:{' '}{team.standing}</span>}
+              <span class="team-card__more">{t.teamMore}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <h2>{t.ground}</h2>
+      <div class="sheet sheet--stock where__card ground">
+        <p>{t.clubGroundLine}</p>
+        {k.addressLines.length > 0 ? <address>{k.addressLines.map((l) => <span>{l}</span>)}</address> : <p class="muted">{t.addressSoon}</p>}
+        {k.mapLink && <p><a href={k.mapLink}>{t.openMaps}</a></p>}
+      </div>
+
+      <div class="sheet sheet--stock become become--join">
+        <h2>{t.clubJoin}</h2>
+        <p><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+      </div>
+    </div>
+  </section>
+</Layout>

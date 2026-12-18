@@ -1,0 +1,89 @@
+---
+import Layout from './Layout.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const club = data.club;
+const k = data.contact;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.club} description={data.description}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{t.nav.club}</h1>
+      <p class="lead">{data.description}</p>
+    </div>
+  </header>
+
+  <section class="page">
+    <div class="container">
+      <div class="about">
+        <div class="prose">
+          <h2>{t.aboutClub}</h2>
+          {club.paragraphs.map((p) => <p>{p}</p>)}
+          <p><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+        </div>
+        {
+          club.photo && (
+            <figure class="about__photo">
+              <div class="pitch__frame" data-slot="club" data-alt={t.heroAlt}>
+                <img src={club.photo} alt={t.heroAlt} width="1561" height="469" sizes="(min-width: 60rem) 50vw, 100vw" />
+              </div>
+            </figure>
+          )
+        }
+      </div>
+
+      {
+        club.facts.length > 0 && (
+          <>
+            <h2>{t.clubFacts}</h2>
+            <dl class="facts">
+              {club.facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )
+      }
+
+      <h2>{t.clubTeams}</h2>
+      <ul class="index">
+        {
+          data.teams.map((team) => (
+            <li class="index__row">
+              <p class="muted">{[team.count > 0 && t.players(team.count), team.standing && `${t.ranking}: ${team.standing}`].filter(Boolean).join(', ')}</p>
+              <div>
+                <h3 class="index__title"><a href={ctx.href(team.key)}>{team.name}</a></h3>
+                {team.intro && <p>{team.intro}</p>}
+                <p><a href={ctx.href(team.key)}>{t.teamMore}</a></p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>{t.ground}</h2>
+      {
+        k.addressLines.length > 0 ? (
+          <div class="ground">
+            <p>{t.clubGroundLine}</p>
+            <address>{k.addressLines.map((l) => <span>{l}</span>)}</address>
+            <p><a href={k.mapLink}>{t.openMaps}</a></p>
+          </div>
+        ) : (
+          <p class="empty">{t.addressSoon}</p>
+        )
+      }
+    </div>
+  </section>
+</Layout>

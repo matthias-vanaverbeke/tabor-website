@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
 import teams from '../data/teams.json';
+import club from '../data/club.json';
 import { getMatches, getRanking, lastSynced, isPlayed, soonestFirst, latestFirst, type Match, type RankingRow } from './matches';
 import { url, fmtDate, dateParts, byDateDesc, initials } from './util';
 import { label, plural, pick, type Lang } from '../i18n';
@@ -115,6 +116,8 @@ export interface TeamView {
   rankingUpdated: string | null;
   /** Position of the club in the ranking, 1-based, or null. */
   rank: number | null;
+  /** The position in words: "4e van 12", "4th of 12", or null. */
+  standing: string | null;
 }
 
 export interface SponsorView {
@@ -152,6 +155,16 @@ export interface SpotlightView {
   days: { day: string; month: string; weekday: string; iso: string }[];
 }
 
+/** The club introduction, from src/data/club.json. */
+export interface ClubView {
+  /** The introduction, one entry per paragraph. */
+  paragraphs: string[];
+  /** The club photo, or the home page photo when none is set. */
+  photo: string | null;
+  /** Short facts as entered in the CMS: "Opgericht" / "1975". */
+  facts: { label: string; value: string }[];
+}
+
 export interface ContactView {
   email: string;
   phone: string;
@@ -182,6 +195,7 @@ export interface SiteData {
   latest: MatchView | null;
   teams: TeamView[];
   sponsors: SponsorView[];
+  club: ClubView;
   contact: ContactView;
   /** The event in the spotlight, when one is current at build time. */
   spotlight: SpotlightView | null;
@@ -201,6 +215,9 @@ export function postView(p: CollectionEntry<'news'>, lang: Lang): PostView {
     english,
   };
 }
+
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+const standing = (rank: number, of: number, lang: Lang) => (lang === 'nl' ? `${rank}e van ${of}` : `${ordinal(rank)} of ${of}`);
 
 const DAY = 86400000;
 
@@ -303,6 +320,7 @@ async function build(lang: Lang): Promise<SiteData> {
       ranking,
       rankingUpdated: synced ? fmtDate(synced, false, lang) : null,
       rank: rankIndex >= 0 ? rankIndex + 1 : null,
+      standing: rankIndex >= 0 ? standing(rankIndex + 1, ranking.length, lang) : null,
     };
   });
 
@@ -338,6 +356,13 @@ async function build(lang: Lang): Promise<SiteData> {
     latest: results[0] ?? null,
     teams: teamViews,
     sponsors,
+    club: {
+      paragraphs: pick(lang, club.intro, club.introEn).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+      photo: club.photo ? url(club.photo) : site.heroImage ? url(site.heroImage) : null,
+      facts: (club.facts as { label?: string; labelEn?: string; value?: string }[])
+        .map((f) => ({ label: pick(lang, f.label, f.labelEn), value: f.value ?? '' }))
+        .filter((f) => f.label && f.value),
+    },
     contact,
     spotlight: await getSpotlight(lang),
     facebookEmbed: site.facebook

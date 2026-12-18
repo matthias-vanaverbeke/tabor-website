@@ -1,11 +1,10 @@
 ---
 import Layout from './Layout.astro';
 import Spotlight from './Spotlight.astro';
-import Bills from './Bills.astro';
-import Ranking from './Ranking.astro';
+import Duo from './Duo.astro';
 import Fit from './Fit.astro';
 import type { Ctx } from '../../lib/ctx';
-import type { SiteData, TeamView } from '../../lib/data';
+import type { SiteData } from '../../lib/data';
 import { copy } from './copy';
 
 interface Props {
@@ -15,20 +14,9 @@ interface Props {
 const { ctx, data } = Astro.props;
 const t = ctx.t;
 const c = copy[ctx.lang];
-const next = data.next;
 const posts = data.news.slice(0, 3);
 const Title = data.spotlight ? 'h2' : 'h1';
-const upcoming = data.upcoming.slice(0, 4);
-const results = data.results.slice(0, 4);
-const kick = next ? `${next.weekday} ${next.day} ${next.month}${next.time ? ` · ${next.time}` : ''}` : '';
-const record = (team: TeamView) => {
-  const row = team.ranking.find((r) => /tabor/i.test(r.team));
-  const w = row ? row.won : team.results.filter((m) => m.result === 'won').length;
-  const d = row ? row.drawn : team.results.filter((m) => m.result === 'drawn').length;
-  const l = row ? row.lost : team.results.filter((m) => m.result === 'lost').length;
-  if (!row && team.results.length === 0) return '';
-  return [`${w} ${c.won}`, `${d} ${c.drawn}`, `${l} ${c.lost}`].join(', ');
-};
+const soonest = data.teams.map((team) => team.next).filter((m) => m !== null).sort((a, b) => a.kickoff.localeCompare(b.kickoff))[0] ?? null;
 const nameWords = data.name.split(' ');
 const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameWords.slice(2).join(' ')] : [data.name];
 ---
@@ -43,88 +31,14 @@ const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameW
       <p class="lead">{data.tagline}</p>
       <div class="actions">
         <a class="btn" href={ctx.href('contact')}>{t.joinUs}</a>
-        <a class="btn btn--frame" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
-      </div>
-      {
-        next && (
-          <div class="kickoff">
-            <p class="kickoff__label">{t.nextMatch}</p>
-            <p class="kickoff__block grained">
-              <time datetime={next.kickoff}><Fit as="span" text={kick} /></time>
-            </p>
-            <p class="kickoff__teams">
-              {next.home} <span class="row__vs">{t.vs}</span> {next.away}
-            </p>
-            <p class="kickoff__facts">{[next.team, next.atHome ? c.home : c.away, next.location].filter(Boolean).join(', ')}</p>
-          </div>
-        )
-      }
-    </div>
-  </section>
-
-  <section class="season rule-bar">
-    <div class="container">
-      {upcoming.length > 0 && (
-        <>
-          <h2 class="season__head">{c.upcoming}</h2>
-          <Bills ctx={ctx} matches={upcoming} next={next} />
-        </>
-      )}
-      {upcoming.length === 0 && <p class="empty">{t.noFixtures}</p>}
-      {results.length > 0 && (
-        <>
-          <h2 class="season__head season__head--more">{c.results}</h2>
-          <Bills ctx={ctx} matches={results} />
-        </>
-      )}
-    </div>
-  </section>
-
-  <section class="particulars rule-bar">
-    <div class="container particulars__grid">
-      <h2>{c.particulars}</h2>
-      <div class="particulars__rows">
-        {data.teams.map((team) => (
-          <article class="particular">
-            <h3>{team.name}</h3>
-            <dl>
-              <dt>{c.nextLabel}</dt>
-              <dd>
-                {team.next ? (
-                  <>
-                    <time datetime={team.next.kickoff}>{team.next.weekday}{' '}{team.next.day}{' '}{team.next.month}{team.next.time && `, ${team.next.time}`}</time>,{' '}{team.next.home}{' '}{t.vs}{' '}{team.next.away}
-                  </>
-                ) : (
-                  <span class="muted">{c.noMatch}</span>
-                )}
-              </dd>
-              {record(team) && (
-                <>
-                  <dt>{c.recordLabel}</dt>
-                  <dd>{record(team)}</dd>
-                </>
-              )}
-              <dt>{c.rankLabel}</dt>
-              <dd>{team.rank ? `${team.rank} ${c.rankOf} ${team.ranking.length}` : <span class="muted">{c.noRank}</span>}</dd>
-            </dl>
-            <p><a href={ctx.href(team.key)}>{c.teamLink}</a></p>
-          </article>
-        ))}
+        <a class="btn btn--frame" href={ctx.href('club')}>{t.aboutClub}</a>
       </div>
     </div>
   </section>
 
-  <section class="tables rule-bar">
-    <div class="container">
-      <h2 class="tables__head">{c.table}</h2>
-      <div class="tables__grid">
-        {data.teams.map((team) => (
-          <div class="tables__col">
-            <h3><a href={ctx.href(team.key)}>{team.name}</a></h3>
-            <Ranking ctx={ctx} team={team} heading={false} compact />
-          </div>
-        ))}
-      </div>
+  <section class="season rule-bar" aria-label={t.nextMatches}>
+    <div class="container season__teams">
+      {data.teams.map((team) => <Duo ctx={ctx} team={team} soonest={soonest} />)}
     </div>
   </section>
 

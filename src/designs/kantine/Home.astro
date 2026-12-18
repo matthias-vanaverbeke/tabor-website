@@ -1,7 +1,6 @@
 ---
 import Layout from './Layout.astro';
 import Ticket from './Ticket.astro';
-import Rows from './Rows.astro';
 import Question from './Question.astro';
 import Spotlight from './Spotlight.astro';
 import type { Ctx } from '../../lib/ctx';
@@ -36,39 +35,32 @@ const Title = data.spotlight ? 'h2' : 'h1';
         <p class="lead">{c.heroLine}</p>
         <div class="actions">
           <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
-          <a class="btn" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+          <a class="btn" href={ctx.href('club')}>{t.aboutClub}</a>
         </div>
       </div>
     </div>
   </section>
-  <div class="ticket-band">
-    <div class="container">
-      <div class="hero__ticket sheet">
-        <Ticket ctx={ctx} match={data.next} />
-      </div>
-    </div>
-  </div>
 
   <Question q={c.qWhen} a={c.aWhen} id="wanneer">
-    <div class="tickets">
-      {data.teams.map((team) => <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.next} label={team.name} /></div>)}
-    </div>
-    <Rows ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} facts={false} />
-    <p class="question__more"><a href={ctx.href('fixtures')}>{c.allMatches}</a></p>
+    {
+      data.teams.map((team) => (
+        <article class="fixture">
+          <h3 class="fixture__name">{team.name}</h3>
+          <div class="tickets">
+            <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.last} label={t.lastResult} empty={t.noLast} /></div>
+            <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.next} label={t.nextMatch} empty={t.noNext} /></div>
+          </div>
+          <p class="question__more"><a href={ctx.href(team.key)}>{t.teamMore}</a></p>
+        </article>
+      ))
+    }
   </Question>
 
   <Question q={c.qJoin} a={c.aJoin} id="meespelen" tone="well">
-    <div class="teams">
-      {
-        data.teams.map((team) => (
-          <a class="team-card sheet sheet--stock" href={ctx.href(team.key)}>
-            <span class="team-card__name">{team.name}</span>
-            <span class="team-card__count">{team.count > 0 ? `${team.count} ${c.players}` : c.noPlayers}</span>
-          </a>
-        ))
-      }
+    <div class="actions">
+      <a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.mail}</a>
+      <a class="btn" href={ctx.href('club')}>{t.aboutClub}</a>
     </div>
-    <p class="question__more"><a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.mail}</a></p>
   </Question>
 
   <Question q={c.qNews} a={c.aNews} id="nieuws">

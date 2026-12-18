@@ -1,12 +1,13 @@
 export type Lang = 'nl' | 'en';
 export const locale: Record<Lang, string> = { nl: 'nl-BE', en: 'en-GB' };
 
+/** The pages of every design, in menu order. */
 export const routes = {
   home: { nl: '/', en: '/en/' },
-  news: { nl: '/nieuws/', en: '/en/news/' },
+  club: { nl: '/club/', en: '/en/club/' },
   first: { nl: '/eerste-ploeg/', en: '/en/first-team/' },
   vets: { nl: '/veteranen/', en: '/en/veterans/' },
-  fixtures: { nl: '/wedstrijden/', en: '/en/fixtures/' },
+  news: { nl: '/nieuws/', en: '/en/news/' },
   sponsors: { nl: '/sponsors/', en: '/en/sponsors/' },
   contact: { nl: '/contact/', en: '/en/contact/' },
 } as const;
@@ -34,7 +35,7 @@ export const pick = (lang: Lang, nl?: string | null, en?: string | null) => (lan
 
 export const ui = {
   nl: {
-    nav: { home: 'Home', news: 'Nieuws', first: 'Eerste ploeg', vets: 'Veteranen', fixtures: 'Wedstrijden', sponsors: 'Sponsors', contact: 'Contact' },
+    nav: { home: 'Home', club: 'Club', first: 'Eerste ploeg', vets: 'Veteranen', news: 'Nieuws', sponsors: 'Sponsors', contact: 'Contact' },
     menu: 'Hoofdmenu',
     other: 'English',
     vs: 'tegen',
@@ -43,6 +44,16 @@ export const ui = {
     joinUs: 'Kom meespelen',
     nextMatch: 'Volgende wedstrijd',
     nextMatches: 'Volgende wedstrijden',
+    lastResult: 'Laatste uitslag',
+    noNext: 'Nog geen match gepland.',
+    noLast: 'Nog geen uitslag dit seizoen.',
+    teamMore: 'Ploeg, kalender en klassement',
+    teamPhotoSoon: 'De ploegfoto volgt.',
+    aboutClub: 'Over de club',
+    clubFacts: 'De club in het kort',
+    clubTeams: 'Onze ploegen',
+    clubGroundLine: 'Hier spelen we onze thuiswedstrijden.',
+    clubJoin: 'Zin om mee te doen?',
     newsHeading: 'Nieuws uit de kleedkamer',
     allPosts: 'Alle berichten',
     noNews: 'Nog geen nieuws. Het eerste bericht komt eraan.',
@@ -89,7 +100,7 @@ export const ui = {
     openMaps: 'Open in Google Maps',
   },
   en: {
-    nav: { home: 'Home', news: 'News', first: 'First team', vets: 'Veterans', fixtures: 'Fixtures', sponsors: 'Sponsors', contact: 'Contact' },
+    nav: { home: 'Home', club: 'Club', first: 'First team', vets: 'Veterans', news: 'News', sponsors: 'Sponsors', contact: 'Contact' },
     menu: 'Main menu',
     other: 'Nederlands',
     vs: 'v',
@@ -98,6 +109,16 @@ export const ui = {
     joinUs: 'Come and play',
     nextMatch: 'Next match',
     nextMatches: 'Next matches',
+    lastResult: 'Last result',
+    noNext: 'No match scheduled yet.',
+    noLast: 'No result yet this season.',
+    teamMore: 'Squad, fixtures and table',
+    teamPhotoSoon: 'The team photo will follow.',
+    aboutClub: 'About the club',
+    clubFacts: 'The club at a glance',
+    clubTeams: 'Our teams',
+    clubGroundLine: 'This is where we play our home matches.',
+    clubJoin: 'Fancy joining in?',
     newsHeading: 'News from the dressing room',
     allPosts: 'All posts',
     noNews: 'No news yet. The first post is on its way.',

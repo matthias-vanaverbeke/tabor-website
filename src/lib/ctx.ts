@@ -13,8 +13,9 @@ export interface Ctx {
   design: string;
   page: Page;
   t: (typeof ui)['nl'];
+  /** The full menu, in order: Home, Club, Eerste ploeg, Veteranen, Nieuws, Sponsors, Contact. */
   nav: NavItem[];
-  /** The same menu without "Home". */
+  /** The same menu without "Home", for a footer list beside a home link. */
   menu: NavItem[];
   href: (page: Page) => string;
   postHref: (id: string) => string;

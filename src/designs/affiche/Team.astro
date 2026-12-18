@@ -15,7 +15,7 @@ interface Props {
 const { ctx, data, team } = Astro.props;
 const t = ctx.t;
 const c = copy[ctx.lang];
-const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`].filter(Boolean).join(', ');
+const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`, team.standing && `${t.ranking}: ${team.standing}`].filter(Boolean).join(', ');
 const line = facts || (team.count > 0 ? `${team.count} ${c.squadCount}` : data.tagline);
 ---
 
@@ -23,16 +23,20 @@ const line = facts || (team.count > 0 ? `${team.count} ${c.squadCount}` : data.t
   <PageHead title={team.name} line={line} />
   <section class="page">
     <div class="container">
-      {team.photo && (
-        <figure class="team-photo">
-          <div class="frame frame--photo grained">
-            <div class="pitch__slot pitch__slot--wide" data-slot={`team-${team.key}`} data-alt={`${t.teamPhoto} ${team.name}`}>
-              <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="100vw" />
+      <div class:list={['present', { 'present--solo': !team.intro }]}>
+        {team.photo ? (
+          <figure class="team-photo">
+            <div class="frame frame--photo grained">
+              <div class="pitch__slot pitch__slot--wide" data-slot={`team-${team.key}`} data-alt={`${t.teamPhoto} ${team.name}`}>
+                <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="100vw" />
+              </div>
             </div>
-          </div>
-        </figure>
-      )}
-      {team.intro && <p class="prose-intro">{team.intro}</p>}
+          </figure>
+        ) : (
+          <p class="team-photo team-photo--soon">{t.teamPhotoSoon}</p>
+        )}
+        {team.intro && <p class="prose-intro">{team.intro}</p>}
+      </div>
 
       <h2>{t.squad}</h2>
       {team.groups.length === 0 && <p class="empty">{c.noSquad}</p>}

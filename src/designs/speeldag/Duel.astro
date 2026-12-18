@@ -1,0 +1,65 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+/** One team on the home page: its name, its last result as a score and its next match as a stopwatch figure. */
+interface Props {
+  ctx: Ctx;
+  team: TeamView;
+}
+const { ctx, team } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const { last, next } = team;
+---
+
+<article class="duel">
+  <header class="duel__pane">
+    <h2>{team.name}</h2>
+    {team.standing && <p class="duel__standing">{t.ranking}: {team.standing}</p>}
+    <a href={ctx.href(team.key)}>{t.teamMore}</a>
+  </header>
+  <div class="duel__cell">
+    <h3 class="duel__label">{t.lastResult}</h3>
+    {
+      last ? (
+        <>
+          <p class="duel__figure mono" aria-label={`${last.homeGoals} ${t.vs} ${last.awayGoals}`}>
+            <b>{last.homeGoals}</b>
+            <b>{last.awayGoals}</b>
+          </p>
+          <p class="duel__teams">
+            {last.home} <span class="row__vs">{t.vs}</span> {last.away}
+          </p>
+          <p class="duel__facts">
+            <time datetime={last.dateIso}>{last.weekday} {last.day} {last.month}</time>, {last.atHome ? c.home : c.away}
+          </p>
+        </>
+      ) : (
+        <p class="empty">{t.noLast}</p>
+      )
+    }
+  </div>
+  <div class="duel__cell">
+    <h3 class="duel__label">{t.nextMatch}</h3>
+    {
+      next ? (
+        <>
+          <p class="duel__figure mono">
+            <time datetime={next.kickoff}>
+              {next.weekday} {next.day} {next.month}
+              {next.time && <span class="duel__clock">{next.time}</span>}
+            </time>
+          </p>
+          <p class="duel__teams">
+            {next.home} <span class="row__vs">{t.vs}</span> {next.away}
+          </p>
+          <p class="duel__facts">{[next.atHome ? c.home : c.away, next.competition, next.location].filter(Boolean).join(', ')}</p>
+        </>
+      ) : (
+        <p class="empty">{t.noNext}</p>
+      )
+    }
+  </div>
+</article>

@@ -1,0 +1,91 @@
+---
+import Layout from './Layout.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const club = data.club;
+const k = data.contact;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.club} description={data.description}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{t.nav.club}</h1>
+      <p class="lead">{data.description}</p>
+    </div>
+  </header>
+
+  <section class="page">
+    <div class="container">
+      <div class:list={['about', { 'about--solo': !club.photo }]}>
+        <div class="prose about__text">
+          <h2>{t.aboutClub}</h2>
+          {club.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        {
+          club.photo && (
+            <figure class="about__photo pass-1 grain">
+              <img src={club.photo} alt={t.heroAlt} width="1600" height="1200" sizes="(min-width: 60rem) 50vw, 100vw" />
+            </figure>
+          )
+        }
+      </div>
+
+      {
+        club.facts.length > 0 && (
+          <>
+            <h2>{t.clubFacts}</h2>
+            <dl class="particulars particulars--facts">
+              {club.facts.map((f) => (
+                <>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </>
+              ))}
+            </dl>
+          </>
+        )
+      }
+
+      <h2>{t.clubTeams}</h2>
+      <div class="teams__row">
+        {
+          data.teams.map((team, i) => (
+            <div class:list={['team-cell grain', i === 0 ? 'pass-1' : 'pass-2']}>
+              <h3 class="team-cell__name">{team.name}</h3>
+              {(team.count > 0 || team.standing) && (
+                <p class="team-cell__standing">{[team.count > 0 && t.players(team.count), team.standing && `${t.ranking}: ${team.standing}`].filter(Boolean).join(', ')}</p>
+              )}
+              {team.intro && <p>{team.intro}</p>}
+              <a class:list={['btn btn--secondary', { 'btn--on-ink': i !== 0 }]} href={ctx.href(team.key)}>{t.teamMore}</a>
+            </div>
+          ))
+        }
+      </div>
+
+      <h2>{t.ground}</h2>
+      {
+        k.addressLines.length > 0 ? (
+          <div class="ground">
+            <p>{t.clubGroundLine}</p>
+            <address>{k.addressLines.map((l) => <span>{l}</span>)}</address>
+            {k.mapLink && <p><a href={k.mapLink}>{t.openMaps}</a></p>}
+          </div>
+        ) : (
+          <p class="empty">{t.addressSoon}</p>
+        )
+      }
+
+      <div class="become pass-1 grain">
+        <h2>{t.clubJoin}</h2>
+        <p><a class="btn btn--secondary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+      </div>
+    </div>
+  </section>
+</Layout>

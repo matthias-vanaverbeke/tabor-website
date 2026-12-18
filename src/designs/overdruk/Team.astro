@@ -29,23 +29,15 @@ const line = facts || (team.count > 0 ? `${team.count} ${c.squadCount}` : data.t
   <section class="page">
     <div class="container">
       {
-        team.photo && (
+        team.photo ? (
           <figure class="team-photo pass-1 grain">
             <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="100vw" />
           </figure>
+        ) : (
+          <p class="team-photo team-photo--soon">{t.teamPhotoSoon}</p>
         )
       }
       {team.intro && <p class="prose-intro">{team.intro}</p>}
-
-      {
-        team.next && (
-          <div class="next-strip pass-1 grain">
-            <p class="bill__label">{t.nextMatch}</p>
-            <p class="next-strip__when figure"><time datetime={team.next.kickoff}>{team.next.weekday.slice(0, 2)} {team.next.day} {team.next.month}{team.next.time && ` ${team.next.time}`}</time></p>
-            <p class="next-strip__teams">{team.next.home} {t.vs} {team.next.away}</p>
-          </div>
-        )
-      }
 
       <h2>{t.squad}</h2>
       {team.groups.length === 0 && <p class="empty">{c.noSquad}</p>}
@@ -65,6 +57,16 @@ const line = facts || (team.count > 0 ? `${team.count} ${c.squadCount}` : data.t
                 </ul>
               </div>
             ))}
+          </div>
+        )
+      }
+
+      {
+        team.next && (
+          <div class="next-strip pass-1 grain">
+            <p class="bill__label">{t.nextMatch}</p>
+            <p class="next-strip__when figure"><time datetime={team.next.kickoff}>{team.next.weekday.slice(0, 2)} {team.next.day} {team.next.month}{team.next.time && ` ${team.next.time}`}</time></p>
+            <p class="next-strip__teams">{team.next.home} {t.vs} {team.next.away}</p>
           </div>
         )
       }

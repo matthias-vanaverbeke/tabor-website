@@ -1,11 +1,10 @@
 ---
 import Layout from './Layout.astro';
 import Spotlight from './Spotlight.astro';
-import Table from './Table.astro';
-import Ranking from './Ranking.astro';
+import Pair from './Pair.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
-import { copy, ordinal } from './copy';
+import { copy } from './copy';
 
 interface Props {
   ctx: Ctx;
@@ -14,8 +13,6 @@ interface Props {
 const { ctx, data } = Astro.props;
 const t = ctx.t;
 const c = copy[ctx.lang];
-const next = data.next;
-const nextHome = data.upcoming.find((m) => m.atHome) ?? null;
 const posts = data.news.slice(0, 3);
 const Title = data.spotlight ? 'h2' : 'h1';
 const k = data.contact;
@@ -39,41 +36,15 @@ const passes = ['pass-1', 'pass-2', 'pass-1'];
         <p class="lead">{data.tagline}</p>
         <div class="actions">
           <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
-          <a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a>
+          <a class="btn btn--secondary" href={ctx.href('club')}>{t.aboutClub}</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="bill" aria-labelledby="bill-head">
-    <div class="container">
-      <h2 id="bill-head" class="visually-hidden">{t.nextMatch}</h2>
-      {
-        next ? (
-          <div class="bill__grid">
-            <div class="bill__when pass-1 grain">
-              <p class="bill__label">{t.nextMatch}</p>
-              <p class="figure figure--day">
-                <time datetime={next.kickoff}>{next.weekday.slice(0, 2)} {next.day} {next.month}</time>
-              </p>
-              {next.time && <p class="figure figure--time">{next.time}</p>}
-            </div>
-            <div class="bill__who pass-2 grain">
-              <p class="bill__label">{c.opponent}</p>
-              <p class="bill__teams">{next.opponent}</p>
-              <p class="bill__facts">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
-            </div>
-          </div>
-        ) : (
-          <div class="bill__grid bill__grid--one">
-            <div class="bill__when pass-1 grain">
-              <p class="bill__label">{t.nextMatch}</p>
-              <p class="bill__teams">{c.noMatch}</p>
-              <p><a class="btn btn--secondary" href={ctx.href('fixtures')}>{t.viewCalendar}</a></p>
-            </div>
-          </div>
-        )
-      }
+  <section class="matches" aria-label={t.calAndResults}>
+    <div class="container matches__stack">
+      {data.teams.map((team, i) => <Pair ctx={ctx} team={team} pass={i === 0 ? 1 : 2} />)}
     </div>
   </section>
 
@@ -84,15 +55,10 @@ const passes = ['pass-1', 'pass-2', 'pass-1'];
         <li class:list={['step', passes[0]]}>
           <span class="figure step__num" aria-hidden="true">1</span>
           <h3>{c.step1}</h3>
-          {
-            nextHome ? (
-              <p>
-                {c.step1Line} <time datetime={nextHome.kickoff}>{nextHome.weekday} {nextHome.day} {nextHome.month}{nextHome.time && `, ${nextHome.time}`}</time>, {nextHome.home} {t.vs} {nextHome.away}.
-              </p>
-            ) : (
-              <p>{c.step1None}</p>
-            )
-          }
+          <p>
+            {c.step1Line}{' '}
+            {data.teams.map((team, i) => <>{i > 0 && ', '}<a href={ctx.href(team.key)}>{team.name}</a></>)}.
+          </p>
         </li>
         <li class:list={['step', passes[1]]}>
           <span class="figure step__num" aria-hidden="true">2</span>
@@ -108,41 +74,6 @@ const passes = ['pass-1', 'pass-2', 'pass-1'];
           </p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <section class="listing-section">
-    <div class="container">
-      <div class="head-row">
-        <h2>{t.calAndResults}</h2>
-        <a href={ctx.href('fixtures')}>{t.viewCalendar}</a>
-      </div>
-      <div class="split">
-        <div>
-          <h3>{t.calendar}</h3>
-          <Table ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} mark={next} caption={t.calendar} />
-        </div>
-        <div>
-          <h3>{t.results}</h3>
-          <Table ctx={ctx} matches={data.results.slice(0, 3)} showTeam empty={t.noResults} caption={t.results} />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tables">
-    <div class="container">
-      <h2>{t.ranking}</h2>
-      <div class="split">
-        {
-          data.teams.map((team) => (
-            <div>
-              <h3>{team.name}</h3>
-              <Ranking ctx={ctx} team={team} heading={false} compact />
-            </div>
-          ))
-        }
-      </div>
     </div>
   </section>
 
@@ -168,42 +99,6 @@ const passes = ['pass-1', 'pass-2', 'pass-1'];
           </ul>
         )
       }
-    </div>
-  </section>
-
-  <section class="teams">
-    <div class="container">
-      <h2>{c.teamsHead}</h2>
-      <div class="teams__row">
-        {
-          data.teams.map((team, i) => (
-            <div class:list={['team-cell grain', i === 0 ? 'pass-1' : 'pass-2']}>
-              <h3 class="team-cell__name">{team.name}</h3>
-              <dl class="team-cell__facts">
-                {team.next && (
-                  <>
-                    <dt>{t.nextMatch}</dt>
-                    <dd><time datetime={team.next.kickoff}>{team.next.weekday.slice(0, 2)} {team.next.day} {team.next.month}{team.next.time && `, ${team.next.time}`}</time>, {team.next.home} {t.vs} {team.next.away}</dd>
-                  </>
-                )}
-                {team.rank && (
-                  <>
-                    <dt>{t.ranking}</dt>
-                    <dd>{ordinal(ctx.lang, team.rank)} {c.ofTeams} {team.ranking.length}</dd>
-                  </>
-                )}
-                {team.count > 0 && (
-                  <>
-                    <dt>{t.squad}</dt>
-                    <dd>{team.count} {c.squadCount}</dd>
-                  </>
-                )}
-              </dl>
-              <a class:list={['btn', i === 0 ? 'btn--secondary' : 'btn--secondary btn--on-ink']} href={ctx.href(team.key)}>{c.teamLink}</a>
-            </div>
-          ))
-        }
-      </div>
     </div>
   </section>
 

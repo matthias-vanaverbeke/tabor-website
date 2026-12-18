@@ -19,3 +19,5 @@ html, body { overflow-x: clip; }
 .club-prose { line-height: 1.65; max-width: 65ch; }
 .club-prose p { margin: 0 0 var(--spacing-4, 1rem); }
 .club-prose img { max-width: 100%; height: auto; border-radius: var(--radius-lg, var(--radius-md)); }
+/* The seven menu items wrap onto extra rows on a phone (no script, so no drawer); a bar that tall scrolls away with the page instead of sticking. */
+@media (max-width: 48rem) { .astryx-app-shell-header { position: static !important; } }

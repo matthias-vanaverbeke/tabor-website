@@ -10,8 +10,10 @@ interface Props {
   showTeam?: boolean;
   empty?: string;
   facts?: boolean;
+  /** Mark the kick-off time of a match still to play with the highlighter. */
+  mark?: boolean;
 }
-const { ctx, matches, showTeam = false, empty, facts: showFacts = true } = Astro.props;
+const { ctx, matches, showTeam = false, empty, facts: showFacts = true, mark = false } = Astro.props;
 const c = copy[ctx.lang];
 const t = ctx.t;
 const line = (m: MatchView) => [showTeam && m.team, m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
@@ -31,7 +33,7 @@ const day = (m: MatchView) => `${m.weekday} ${m.day} ${m.month}`;
             <span class="agate-list__teams">{m.home}{' '}<em>{t.vs}</em>{' '}{m.away}</span>
             {showFacts && line(m) && <span class="muted">{line(m)}</span>}
           </p>
-          <p class="agate-list__fig agate">{m.played ? `${m.homeGoals}-${m.awayGoals}` : m.time}</p>
+          <p class="agate-list__fig agate">{m.played ? `${m.homeGoals}-${m.awayGoals}` : mark && m.time ? <mark>{m.time}</mark> : m.time}</p>
         </li>
       ))}
     </ul>

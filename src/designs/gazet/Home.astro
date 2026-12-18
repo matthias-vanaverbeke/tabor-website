@@ -1,7 +1,6 @@
 ---
 import Layout from './Layout.astro';
 import Agate from './Agate.astro';
-import Table from './Table.astro';
 import Spotlight from './Spotlight.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
@@ -16,9 +15,7 @@ const t = ctx.t;
 const c = copy[ctx.lang];
 const lead = data.news[0] ?? null;
 const rest = data.news.slice(1, 4);
-const next = data.next;
 const Title = data.spotlight ? 'h2' : 'h1';
-const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}` : `${c.dateline}, ${data.tagline.toLowerCase()}`;
 ---
 
 <Layout ctx={ctx} data={data}>
@@ -53,43 +50,25 @@ const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}`
         }
       </div>
       <aside class="front__margin">
-        <h2 class="margin-head">{t.nextMatch}</h2>
-        {
-          next ? (
-            <div class="next">
-              <p class="next__when"><time datetime={next.kickoff}>{next.weekday} {next.day} {next.month}</time><mark>{next.time}</mark></p>
-              <p class="next__teams">{next.home}{' '}<em>{t.vs}</em>{' '}{next.away}</p>
-              <p class="muted">{[next.team, next.atHome ? c.home : c.away, next.competition].filter(Boolean).join(', ')}</p>
-            </div>
-          ) : (
-            <p class="muted">{c.noMatch}</p>
-          )
-        }
-        <h2 class="margin-head">{c.listings}</h2>
-        <Agate ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} facts={false} />
-        <p class="margin-link"><a href={ctx.href('fixtures')}>{t.nav.fixtures}</a></p>
-        <p class="join-note"><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+        <div class="front__teams">
+          {
+            data.teams.map((team) => (
+              <section class="margin-team">
+                <h2 class="margin-head">{team.name}</h2>
+                <h3>{t.lastResult}</h3>
+                <Agate ctx={ctx} matches={team.last ? [team.last] : []} empty={t.noLast} />
+                <h3>{t.nextMatch}</h3>
+                <Agate ctx={ctx} matches={team.next ? [team.next] : []} empty={t.noNext} mark />
+                <p class="margin-link"><a href={ctx.href(team.key)}>{t.teamMore}</a></p>
+              </section>
+            ))
+          }
+        </div>
+        <p class="join-note">
+          <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+          <a class="btn btn--secondary" href={ctx.href('club')}>{t.aboutClub}</a>
+        </p>
       </aside>
-    </div>
-  </section>
-
-  <section class="score">
-    <div class="container">
-      <hr class="rule--double" />
-      <div class="score__grid">
-        {
-          data.teams.map((team) => (
-            <div class="score__team">
-              <h2>{team.name}</h2>
-              <h3>{t.results}</h3>
-              <Agate ctx={ctx} matches={team.results.slice(0, 2)} empty={t.noResults} facts={false} />
-              <h3>{t.ranking}</h3>
-              <Table ctx={ctx} team={team} compact />
-              <p><a href={ctx.href(team.key)}>{team.name}: {t.squad.toLowerCase()}, {t.calendar.toLowerCase()}</a></p>
-            </div>
-          ))
-        }
-      </div>
     </div>
   </section>
 

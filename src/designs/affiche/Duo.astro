@@ -1,0 +1,65 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView, TeamView } from '../../lib/data';
+import Fit from './Fit.astro';
+import { copy } from './copy';
+
+/** One team on the home page as a pair of bills: its last result printing the score, its next match printing the hour; the club's soonest kick-off takes the yellow block. */
+interface Props {
+  ctx: Ctx;
+  team: TeamView;
+  /** The soonest match of the whole club, which takes the yellow block. */
+  soonest?: MatchView | null;
+}
+const { ctx, team, soonest = null } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const cells = [
+  { label: t.lastResult, match: team.last, empty: t.noLast },
+  { label: t.nextMatch, match: team.next, empty: t.noNext },
+];
+const isSoonest = (m: MatchView) => !m.played && soonest !== null && m.kickoff === soonest.kickoff && m.teamKey === soonest.teamKey;
+const facts = (m: MatchView) => [m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
+---
+
+<article class="duo">
+  <header class="duo__head">
+    <h2>{team.name}</h2>
+    {team.standing && <p class="duo__standing">{t.ranking}: {team.standing}</p>}
+  </header>
+  <div class="duo__bills">
+    {
+      cells.map(({ label, match: m, empty }) => (
+        <section class="duo__cell">
+          <h3 class="duo__label">{label}</h3>
+          {m ? (
+            <div class:list={['bill', { 'bill--next': isSoonest(m), 'bill--played': m.played }]}>
+              <time class="bill__date" datetime={m.played ? m.dateIso : m.kickoff}>
+                <Fit as="span" text={m.weekday} max={64} />
+                <Fit as="span" text={`${m.day} ${m.month}`} max={140} />
+              </time>
+              <p class="bill__sides">
+                <span>{m.home}</span>
+                <span class="bill__vs">{t.vs}</span>
+                <span>{m.away}</span>
+              </p>
+              {m.played ? (
+                <p class="bill__score display score" aria-label={`${m.homeGoals} ${t.vs} ${m.awayGoals}`}>
+                  <span>{m.homeGoals}</span><span class="score__sep" aria-hidden="true" /><span>{m.awayGoals}</span>
+                </p>
+              ) : (
+                m.time && <p class="bill__hour display">{m.time}</p>
+              )}
+              <p class="bill__facts">{facts(m)}</p>
+            </div>
+          ) : (
+            <div class="bill bill--empty">
+              <p class="empty">{empty}</p>
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+  <p class="duo__more"><a href={ctx.href(team.key)}>{t.teamMore}</a></p>
+</article>

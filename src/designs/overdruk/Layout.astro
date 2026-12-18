@@ -43,12 +43,12 @@ const season = `${startYear}–${String(startYear + 1).slice(2)}`;
           <span>{data.name}</span>
         </a>
         <nav class="slab__nav" aria-label={t.menu}>
-          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
         </nav>
         <details class="slab__menu">
           <summary>{c.menu}</summary>
           <nav aria-label={t.menu}>
-            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
             <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
           </nav>
         </details>
@@ -69,7 +69,7 @@ const season = `${startYear}–${String(startYear + 1).slice(2)}`;
           {data.contact.email && <a href={`mailto:${data.contact.email}`}>{data.contact.email}</a>}
         </p>
         <ul class="close__links">
-          {ctx.menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {ctx.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}
           {data.contact.facebook && <li><a href={data.contact.facebook}>Facebook</a></li>}
           {data.contact.instagram && <li><a href={data.contact.instagram}>Instagram</a></li>}

@@ -15,26 +15,31 @@ interface Props {
 const { ctx, data, team } = Astro.props;
 const t = ctx.t;
 const c = copy[ctx.lang];
-const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`].filter(Boolean).join(', ');
-const line = facts || (team.count > 0 ? `${team.count} ${c.players}` : data.tagline);
+const facts = [team.competition, team.trainer && `${t.trainer}: ${team.trainer}`, team.standing && `${t.ranking}: ${team.standing}`].filter(Boolean).join(', ');
+const line = facts || (team.count > 0 ? t.players(team.count) : data.tagline);
 ---
 
 <Layout ctx={ctx} data={data} title={team.name} description={team.intro || undefined}>
   <Head title={team.name} line={line} />
   <section class="page">
-    <div class="container page__grid">
-      <div class="page__main">
+    <div class="container">
+      <div class:list={['present', { 'present--solo': !team.intro }]}>
         {
-          team.photo && (
+          team.photo ? (
             <figure class="photo">
               <div class="photo__frame" data-slot={`team-${team.key}`} data-alt={`${t.teamPhoto} ${team.name}`}>
                 <img src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="900" sizes="(min-width: 60rem) 60vw, 100vw" />
               </div>
               <figcaption>{t.teamPhoto} {team.name}</figcaption>
             </figure>
+          ) : (
+            <p class="photo__frame photo__frame--soon">{t.teamPhotoSoon}</p>
           )
         }
         {team.intro && <p class="lead">{team.intro}</p>}
+      </div>
+
+      <div class="squad">
         <h2>{t.squad}</h2>
         {team.groups.length === 0 && <p class="muted">{c.squadSoon}</p>}
         {
@@ -42,7 +47,7 @@ const line = facts || (team.count > 0 ? `${team.count} ${c.players}` : data.tagl
             <ul class="rows">
               {team.groups.map((group) => (
                 <li class="row row--squad">
-                  <p class="row__when">{group.title}</p>
+                  <h3 class="row__when">{group.title}</h3>
                   <ul class="names">
                     {group.players.map((p) => (
                       <li>
@@ -56,16 +61,21 @@ const line = facts || (team.count > 0 ? `${team.count} ${c.players}` : data.tagl
             </ul>
           )
         }
-        <h2>{t.ranking}</h2>
-        <Table ctx={ctx} team={team} />
       </div>
-      <aside class="page__side well">
-        <h2>{t.calendar}</h2>
-        <Rows ctx={ctx} matches={team.upcoming} empty={t.noFixtures} />
-        <h2>{t.results}</h2>
-        <Rows ctx={ctx} matches={team.results} empty={t.noResults} />
-        <p><a href={team.rbfa}>{c.official}</a></p>
-      </aside>
+
+      <div class="page__grid">
+        <div class="page__main">
+          <h2>{t.calendar}</h2>
+          <Rows ctx={ctx} matches={team.upcoming} empty={t.noFixtures} />
+          <h2>{t.results}</h2>
+          <Rows ctx={ctx} matches={team.results} empty={t.noResults} />
+        </div>
+        <aside class="page__side well">
+          <h2>{t.ranking}</h2>
+          <Table ctx={ctx} team={team} />
+          <p><a href={team.rbfa}>{c.official}</a></p>
+        </aside>
+      </div>
     </div>
   </section>
 </Layout>

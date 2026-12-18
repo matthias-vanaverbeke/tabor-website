@@ -3,7 +3,7 @@ import { makeCtx } from './ctx';
 import { getData } from './data';
 import { routes, type Lang, type Page } from '../i18n';
 
-type View = 'Home' | 'News' | 'Post' | 'Team' | 'Fixtures' | 'Sponsors' | 'Contact';
+type View = 'Home' | 'Club' | 'News' | 'Post' | 'Team' | 'Sponsors' | 'Contact';
 export interface RouteProps {
   lang: Lang;
   page: Page;
@@ -17,7 +17,7 @@ interface DesignModule {
 
 /** Every page of one design in both languages: /<page> and /en/<page>, plus every news post. */
 export async function staticPaths() {
-  const viewOf: Record<Page, View> = { home: 'Home', news: 'News', first: 'Team', vets: 'Team', fixtures: 'Fixtures', sponsors: 'Sponsors', contact: 'Contact' };
+  const viewOf: Record<Page, View> = { home: 'Home', club: 'Club', first: 'Team', vets: 'Team', news: 'News', sponsors: 'Sponsors', contact: 'Contact' };
   const strip = (p: string) => p.replace(/^\/|\/$/g, '') || undefined;
   const news = await getCollection('news');
   const out: { params: { path: string | undefined }; props: RouteProps }[] = [];

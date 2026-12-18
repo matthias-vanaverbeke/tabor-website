@@ -48,7 +48,7 @@ const today = fmtDate(new Date(), true, ctx.lang);
           <span>{c.gazette}</span>
         </a>
         <nav class="mast__nav" aria-label={t.menu}>
-          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
         </nav>
       </div>
     </header>

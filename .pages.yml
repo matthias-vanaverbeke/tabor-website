@@ -119,6 +119,23 @@ content:
       - { name: facebook, label: Facebook-link, type: string }
       - { name: instagram, label: Instagram-link, type: string }
 
+  - name: club
+    label: Clubpagina
+    type: file
+    path: src/data/club.json
+    fields:
+      - { name: intro, label: Voorstelling van de club (lege regel tussen alinea's), type: text }
+      - { name: introEn, label: Voorstelling in het Engels (optioneel), type: text }
+      - { name: photo, label: Foto (leeg laten voor de foto van de startpagina), type: image }
+      - name: facts
+        label: Weetjes (bv. Opgericht / 1975)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Wat, type: string }
+          - { name: labelEn, label: Wat in het Engels (optioneel), type: string }
+          - { name: value, label: Waarde, type: string }
+
   - name: teams
     label: Ploeginfo
     type: file

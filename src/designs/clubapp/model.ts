@@ -8,7 +8,7 @@ export interface NavLink {
   href: string;
   current: boolean;
 }
-export interface MatchRow {
+export type MatchRow = {
   id: string;
   when: string;
   time: string;
@@ -16,14 +16,11 @@ export interface MatchRow {
   kickoff: string;
   home: string;
   away: string;
-  team: string;
   facts: string;
   played: boolean;
   score: string;
   result: string | null;
-  opponent: string;
-  atHome: boolean;
-}
+};
 export interface TeamModel {
   key: string;
   name: string;
@@ -31,11 +28,13 @@ export interface TeamModel {
   rbfa: string;
   intro: string;
   photo: string | null;
-  count: number;
   countLabel: string;
+  /** Player count and league position, the parts that exist. */
+  facts: string;
   groups: { title: string; players: { name: string; photo: string | null }[] }[];
   upcoming: MatchRow[];
   results: MatchRow[];
+  last: MatchRow | null;
   next: MatchRow | null;
   ranking: { pos: number; team: string; played: number; won: number; drawn: number; lost: number; diff: string; points: number; us: boolean }[];
   rankingUpdated: string | null;
@@ -66,9 +65,7 @@ export interface Model {
   t: Record<string, any>;
   c: Record<string, string>;
   hrefs: Record<string, string>;
-  next: MatchRow | null;
-  upcoming: MatchRow[];
-  results: MatchRow[];
+  club: SiteData['club'];
   teams: TeamModel[];
   news: PostModel[];
   sponsors: { name: string; href: string | null; logo: string | null }[];
@@ -84,13 +81,10 @@ const row = (m: MatchView, c: Record<string, string>): MatchRow => ({
   kickoff: m.kickoff,
   home: m.home,
   away: m.away,
-  team: m.team,
   facts: [m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', '),
   played: m.played,
   score: m.played ? `${m.homeGoals}-${m.awayGoals}` : '',
   result: m.result,
-  opponent: m.opponent,
-  atHome: m.atHome,
 });
 
 const team = (tm: TeamView, ctx: Ctx, c: Record<string, string>): TeamModel => ({
@@ -100,11 +94,12 @@ const team = (tm: TeamView, ctx: Ctx, c: Record<string, string>): TeamModel => (
   rbfa: tm.rbfa,
   intro: tm.intro,
   photo: tm.photo,
-  count: tm.count,
-  countLabel: tm.count > 0 ? `${tm.count} ${c.players}` : c.noPlayers,
+  countLabel: tm.count > 0 ? ctx.t.players(tm.count) : c.noPlayers,
+  facts: [tm.count > 0 && ctx.t.players(tm.count), tm.standing && `${ctx.t.ranking}: ${tm.standing}`].filter(Boolean).join(', '),
   groups: tm.groups.map((g) => ({ title: g.title, players: g.players.map((p) => ({ name: p.name, photo: p.photo })) })),
   upcoming: tm.upcoming.map((m) => row(m, c)),
   results: tm.results.map((m) => row(m, c)),
+  last: tm.last ? row(tm.last, c) : null,
   next: tm.next ? row(tm.next, c) : null,
   ranking: tm.ranking.map((r, i) => ({ pos: i + 1, team: r.team, played: r.played, won: r.won, drawn: r.drawn, lost: r.lost, diff: (r.goalsFor - r.goalsAgainst > 0 ? '+' : '') + (r.goalsFor - r.goalsAgainst), points: r.points, us: /tabor/i.test(r.team) })),
   rankingUpdated: tm.rankingUpdated,
@@ -122,16 +117,14 @@ export function toModel(ctx: Ctx, data: SiteData): Model {
     photo: data.photo,
     heroAlt: ctx.t.heroAlt,
     home: ctx.home,
-    nav: ctx.menu.map((n) => ({ label: n.label, href: n.href, current: n.current })),
+    nav: ctx.nav.map((n) => ({ label: n.label, href: n.href, current: n.current })),
     other: { label: ctx.other.label, href: ctx.other.href, lang: ctx.other.lang },
     chooser: ctx.chooser,
     year: ctx.year,
     t: ctx.t,
     c,
-    hrefs: { news: ctx.href('news'), fixtures: ctx.href('fixtures'), sponsors: ctx.href('sponsors'), contact: ctx.href('contact'), first: ctx.href('first'), vets: ctx.href('vets') },
-    next: data.next ? row(data.next, c) : null,
-    upcoming: data.upcoming.map((m) => row(m, c)),
-    results: data.results.map((m) => row(m, c)),
+    hrefs: { news: ctx.href('news'), club: ctx.href('club'), sponsors: ctx.href('sponsors'), contact: ctx.href('contact') },
+    club: data.club,
     teams: data.teams.map((tm) => team(tm, ctx, c)),
     news: data.news.map(post),
     sponsors: data.sponsors,

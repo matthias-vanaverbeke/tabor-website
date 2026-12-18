@@ -48,13 +48,13 @@ const k = data.contact;
           <span>{data.name}</span>
         </a>
         <nav class="bar__nav" aria-label={t.menu}>
-          {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
           <a class="bar__lang" href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
         </nav>
         <details class="bar__menu">
           <summary>{c.menu}</summary>
           <nav aria-label={t.menu}>
-            {ctx.menu.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
             <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
           </nav>
         </details>
