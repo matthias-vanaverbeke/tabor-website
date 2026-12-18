@@ -26,7 +26,7 @@ const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameW
   <section class:list={['hero', { 'hero--after': data.spotlight }]}>
     <div class="container hero__col">
       <Title class="hero__title">
-        {headLines.map((line) => <Fit as="span" text={line} />)}
+        {headLines.map((line) => <Fit as="span" text={line} max={176} />)}
       </Title>
       <p class="lead">{data.tagline}</p>
       <div class="actions">

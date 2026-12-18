@@ -11,7 +11,7 @@ const { title, line } = Astro.props;
 
 <header class="page-head rule-bar">
   <div class="container page-head__col">
-    <h1><Fit as="span" text={title} max={220} /></h1>
+    <h1><Fit as="span" text={title} max={128} /></h1>
     {line && <p class="lead">{line}</p>}
   </div>
 </header>

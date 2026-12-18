@@ -35,8 +35,8 @@ const facts = (m: MatchView) => [m.atHome ? c.home : c.away, m.competition, !m.p
           {m ? (
             <div class:list={['bill', { 'bill--next': isSoonest(m), 'bill--played': m.played }]}>
               <time class="bill__date" datetime={m.played ? m.dateIso : m.kickoff}>
-                <Fit as="span" text={m.weekday} max={64} />
-                <Fit as="span" text={`${m.day} ${m.month}`} max={140} />
+                <Fit as="span" text={m.weekday} max={56} />
+                <Fit as="span" text={`${m.day} ${m.month}`} max={104} />
               </time>
               <p class="bill__sides">
                 <span>{m.home}</span>
