@@ -4,21 +4,18 @@ import type { MatchView, TeamView } from '../../lib/data';
 import Fit from './Fit.astro';
 import { copy } from './copy';
 
-/** One team on the home page as a pair of bills: its last result printing the score, its next match printing the hour; the club's soonest kick-off takes the yellow block. */
+/** One team on the home page as a pair of bills: its last result printing the score, its next match printing the hour on the yellow block. */
 interface Props {
   ctx: Ctx;
   team: TeamView;
-  /** The soonest match of the whole club, which takes the yellow block. */
-  soonest?: MatchView | null;
 }
-const { ctx, team, soonest = null } = Astro.props;
+const { ctx, team } = Astro.props;
 const c = copy[ctx.lang];
 const t = ctx.t;
 const cells = [
   { label: t.lastResult, match: team.last, empty: t.noLast },
   { label: t.nextMatch, match: team.next, empty: t.noNext },
 ];
-const isSoonest = (m: MatchView) => !m.played && soonest !== null && m.kickoff === soonest.kickoff && m.teamKey === soonest.teamKey;
 const facts = (m: MatchView) => [m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
 ---
 
@@ -33,7 +30,7 @@ const facts = (m: MatchView) => [m.atHome ? c.home : c.away, m.competition, !m.p
         <section class="duo__cell">
           <h3 class="duo__label">{label}</h3>
           {m ? (
-            <div class:list={['bill', { 'bill--next': isSoonest(m), 'bill--played': m.played }]}>
+            <div class:list={['bill', { 'bill--next': !m.played, 'bill--played': m.played }]}>
               <time class="bill__date" datetime={m.played ? m.dateIso : m.kickoff}>
                 <Fit as="span" text={m.weekday} max={56} />
                 <Fit as="span" text={`${m.day} ${m.month}`} max={104} />

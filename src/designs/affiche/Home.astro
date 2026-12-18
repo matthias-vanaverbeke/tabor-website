@@ -16,7 +16,6 @@ const t = ctx.t;
 const c = copy[ctx.lang];
 const posts = data.news.slice(0, 3);
 const Title = data.spotlight ? 'h2' : 'h1';
-const soonest = data.teams.map((team) => team.next).filter((m) => m !== null).sort((a, b) => a.kickoff.localeCompare(b.kickoff))[0] ?? null;
 const nameWords = data.name.split(' ');
 const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameWords.slice(2).join(' ')] : [data.name];
 ---
@@ -45,7 +44,7 @@ const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameW
 
   <section class="season rule-bar" aria-label={t.nextMatches}>
     <div class="container season__teams">
-      {data.teams.map((team) => <Duo ctx={ctx} team={team} soonest={soonest} />)}
+      {data.teams.map((team) => <Duo ctx={ctx} team={team} />)}
     </div>
   </section>
 
