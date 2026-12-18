@@ -23,7 +23,14 @@ const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameW
 
 <Layout ctx={ctx} data={data}>
   <Spotlight ctx={ctx} data={data} />
-  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
+  <section class:list={['hero', { 'hero--after': data.spotlight, 'hero--photo': data.photo }]}>
+    {
+      data.photo && (
+        <div class="hero__photo" data-slot="pitch" data-alt={t.heroAlt}>
+          <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" fetchpriority="high" />
+        </div>
+      )
+    }
     <div class="container hero__col">
       <Title class="hero__title">
         {headLines.map((line) => <Fit as="span" text={line} max={176} />)}
@@ -41,21 +48,6 @@ const headLines = nameWords.length > 2 ? [nameWords.slice(0, 2).join(' '), nameW
       {data.teams.map((team) => <Duo ctx={ctx} team={team} soonest={soonest} />)}
     </div>
   </section>
-
-  {
-    data.photo && (
-      <section class="pitch">
-        <figure class="container pitch__fig">
-          <div class="frame frame--photo pitch__frame grained">
-            <div class="pitch__slot" data-slot="pitch" data-alt={t.heroAlt}>
-              <img src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="100vw" decoding="async" />
-            </div>
-          </div>
-          <figcaption>{c.pitchCaption}</figcaption>
-        </figure>
-      </section>
-    )
-  }
 
   <section class="news rule-bar">
     <div class="container news__grid">
