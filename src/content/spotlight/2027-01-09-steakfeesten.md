@@ -8,6 +8,7 @@ summary: Twee avonden steak met frietjes in de kantine, ten voordele van de club
 facebook:
 image:
 showFrom:
+showUntil:
 titleEn: Steak nights
 summaryEn: Two evenings of steak and chips in the clubhouse, in aid of the club. Everyone welcome, even those who never touch a ball.
 ---

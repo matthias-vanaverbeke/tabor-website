@@ -5,7 +5,7 @@ Astro site for the club, deployed to GitHub Pages and edited through [Pages CMS]
 - `npm install` then `npm run dev` to work locally.
 - Every push to `main` builds and deploys via `.github/workflows/deploy.yml`.
 - Content lives in `src/content/` (news, players, fixtures, sponsors) and `src/data/site.json`; the editing forms are defined in `.pages.yml`.
-- Uitgelicht (`src/content/spotlight/`): an event such as the Steakfeesten gets its own entry with its days, a short text and the Facebook event link. While it is current (from 30 days before, or the `showFrom` date, until the end of its last day) every design shows it as the first screen of the home page. The nightly build takes it down by itself.
+- Uitgelicht (`src/content/spotlight/`): an event such as the Steakfeesten gets its own entry with its days, a short text and the Facebook event link. While it is current every design shows it as the first screen of the home page. "Tonen vanaf" and "Tonen tot en met" set that window per event; left empty, it runs from 30 days before the first day until the end of the last day. The nightly build takes it down by itself.
 - The fixtures sync (`scripts/sync-calendar.mjs`) fills `src/data/sync/` with calendar, results and rankings from the nightly [RBFA downloads](https://www.rbfa.be/nl/competities/downloads); the deploy workflow runs it every morning. `import/README.md` explains how to override it with a calendar file or link.
 
 ## Designs

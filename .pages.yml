@@ -47,6 +47,7 @@ content:
       - { name: facebook, label: Link naar het Facebook-evenement, type: string }
       - { name: image, label: Afbeelding of affiche, type: image }
       - { name: showFrom, label: Tonen vanaf (leeg laten voor 30 dagen vooraf), type: date }
+      - { name: showUntil, label: Tonen tot en met (leeg laten voor de laatste dag zelf), type: date }
       - { name: titleEn, label: Titel in het Engels (optioneel), type: string }
       - { name: summaryEn, label: Korte tekst in het Engels (optioneel), type: text }
 

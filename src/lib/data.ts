@@ -204,16 +204,17 @@ export function postView(p: CollectionEntry<'news'>, lang: Lang): PostView {
 
 const DAY = 86400000;
 
-/** The current spotlight event: shown from `showFrom` (30 days before by default) until the end of its last day, the soonest first. */
+/** The current spotlight event: shown from `showFrom` (30 days before by default) until the end of `showUntil` (its last day by default), the soonest first. */
 export async function getSpotlight(lang: Lang, now = new Date()): Promise<SpotlightView | null> {
   const entries = (await getCollection('spotlight'))
     .map((e) => {
       const start = e.data.start;
       const end = e.data.end && e.data.end >= start ? e.data.end : start;
       const from = e.data.showFrom ?? new Date(start.getTime() - 30 * DAY);
-      return { e, start, end, from };
+      const until = e.data.showUntil ?? end;
+      return { e, start, end, from, until };
     })
-    .filter(({ from, end }) => from.getTime() <= now.getTime() && now.getTime() < end.getTime() + DAY)
+    .filter(({ from, until }) => from.getTime() <= now.getTime() && now.getTime() < until.getTime() + DAY)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
   const hit = entries[0];
   if (!hit) return null;

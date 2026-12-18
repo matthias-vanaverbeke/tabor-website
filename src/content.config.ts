@@ -58,6 +58,7 @@ const spotlight = defineCollection({
     facebook: text,
     image: text,
     showFrom: z.coerce.date().nullish(),
+    showUntil: z.coerce.date().nullish(),
     titleEn: text,
     summaryEn: text,
   }),
