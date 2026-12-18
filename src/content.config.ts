@@ -2,7 +2,6 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const text = z.string().nullish();
-const num = z.number().nullish();
 const team = z
   .string()
   .nullish()
@@ -28,21 +27,6 @@ const players = defineCollection({
     team,
     position: z.string(),
     photo: text,
-  }),
-});
-
-const fixtures = defineCollection({
-  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/fixtures' }),
-  schema: z.object({
-    opponent: z.string(),
-    team,
-    date: z.coerce.date(),
-    time: text,
-    home: z.boolean().nullish(),
-    competition: text,
-    location: text,
-    goalsFor: num,
-    goalsAgainst: num,
   }),
 });
 
@@ -73,4 +57,4 @@ const sponsors = defineCollection({
   }),
 });
 
-export const collections = { news, players, fixtures, sponsors, spotlight };
+export const collections = { news, players, sponsors, spotlight };

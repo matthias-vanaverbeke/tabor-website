@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      # Sent by the "Site publiceren" button in Pages CMS (.pages.yml). Not used by the steps; optional so a manual run from GitHub still works.
+      payload:
+        description: Pages CMS context as JSON
+        required: false
+        type: string
   schedule:
     - cron: '17 4 * * *'
 
