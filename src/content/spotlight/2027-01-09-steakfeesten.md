@@ -2,7 +2,6 @@
 title: Steakfeesten
 start: 2027-01-09
 end: 2027-01-10
-time: vanaf 18:00
 summary: >-
   Twee avonden steak met frietjes, ten voordele van de club. Iedereen welkom,
   ook wie nooit een bal raakt.
