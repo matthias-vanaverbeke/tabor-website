@@ -25,8 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Sync calendar, results and rankings from RBFA
-        # RBFA being unreachable must not block a deploy: the site then keeps the last good data.
-        continue-on-error: true
+        # If this fails the run stops here: nothing is deployed and the live site stays as it was.
         run: node scripts/sync-calendar.mjs
         env:
           CALENDAR_URL_EERSTE_PLOEG: ${{ vars.CALENDAR_URL_EERSTE_PLOEG }}
