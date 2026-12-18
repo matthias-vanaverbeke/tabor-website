@@ -2,9 +2,11 @@
  * hero: Index · nav: masthead · footer: colophon block · imagery: photographs, the club's own 1, mono · signature: the masthead, the crest beside the paper's name over a double rule, the kick-off marked in the margin
  * axes: light/slab-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V5 · weakest: E, the front's lead story is a sample post until the club writes one; the frame holds either way */
+/* Hallmark · waive 79 · the Steakfeesten band centres its head, its days and its one action in the band · the hero of the club follows beneath the band, with its own head */
+/* Hallmark · waive 44a · the Steakfeesten band is one centred object, the days beside the head · the hero of the club beneath keeps its own posture and head */
 /* Hallmark · swap: shape Feature Stack to Index-First, hero Ledge to Index and nav floating pill to masthead, a paper's front is its index, with nothing to pin · accent: the club's navy carries the links where the theme's brick stood, its yellow one highlighter band on the kick-off */
 /* Hallmark · waive 77 · the Kom meespelen band holds one statement at the section size, the ground's address and one action · a paper's notice is a band, once on this page */
-/* Hallmark · waive 44c · an Index hero, the Kalender listings in the margin are the content and the visual · a paper's front runs past the fold, the lead and the listings start on the first screen */
+/* Hallmark · waive 44c · an Index hero, the Kalender listings in the margin are the content and the visual, or the Steakfeesten notice ahead of it in three quarters of the screen · a paper's front runs past the fold, the lead and the listings start on the first screen */
 /* Hallmark · waive 49b · the wrapping link is the lead story's own headline, Welkom op onze nieuwe website, two lines at 375 · the lead story Welkom op onze nieuwe website keeps its full title as its link */
 /* Hallmark · dismissed 58 · the 87-word window at y 550 is the front: the Kalender listings in the margin are rows, counted with the lead */
 @import url("./tokens.css");
@@ -202,3 +204,15 @@ mark { background: var(--color-mark); color: var(--color-ink); padding: 0 0.2em;
 .colophon__text { max-width: 72ch; padding-top: var(--space-md); font-size: var(--text-sm); line-height: 1.6; color: var(--color-muted); }
 .colophon__text a { overflow-wrap: anywhere; }
 .colophon__text strong { font-family: var(--font-display); font-weight: 700; color: var(--color-ink); }
+
+/* the notice: the spotlight event between two double rules, ahead of the front */
+.notice { padding-top: var(--space-xl); padding-bottom: var(--space-2xl); display: grid; align-content: center; min-height: calc(76dvh - 15rem); }
+.notice__grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-lg) var(--col-gap); align-items: center; padding: var(--space-2xl) 0; }
+@media (max-width: 60rem) { .notice { min-height: 0; } }
+.notice__text { display: grid; gap: var(--space-sm); }
+.notice__title { font-size: var(--text-display); max-width: 14ch; }
+.notice__link { font-weight: 500; }
+.notice__days { display: flex; gap: var(--space-lg); justify-content: flex-end; font: 700 var(--text-lg)/1 var(--font-display); }
+.notice__day { display: grid; justify-items: center; gap: var(--space-2xs); padding: var(--space-md) var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); }
+.notice__day b { font-size: clamp(3.5rem, 7vw, 6rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+@media (max-width: 60rem) { .notice__grid { grid-template-columns: minmax(0, 1fr); } .notice__days { justify-content: flex-start; } }

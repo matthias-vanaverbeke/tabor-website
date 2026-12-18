@@ -2,6 +2,7 @@
 import Layout from './Layout.astro';
 import Agate from './Agate.astro';
 import Table from './Table.astro';
+import Spotlight from './Spotlight.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { copy } from './copy';
@@ -16,24 +17,26 @@ const c = copy[ctx.lang];
 const lead = data.news[0] ?? null;
 const rest = data.news.slice(1, 4);
 const next = data.next;
+const Title = data.spotlight ? 'h2' : 'h1';
 const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}` : `${c.dateline}, ${data.tagline.toLowerCase()}`;
 ---
 
 <Layout ctx={ctx} data={data}>
+  <Spotlight ctx={ctx} data={data} />
   <section class="front">
     <div class="container front__grid">
       <div class="front__lead">
         {
           lead ? (
             <article>
-              <h1 class="front__head"><a href={ctx.postHref(lead.id)}>{lead.title}</a></h1>
+              <Title class="front__head"><a href={ctx.postHref(lead.id)}>{lead.title}</a></Title>
               <p class="dateline"><time datetime={lead.dateIso}>{lead.date}</time></p>
               {lead.summary && <p class="deck">{lead.summary}</p>}
               <p><a href={ctx.postHref(lead.id)}>{c.read}</a></p>
             </article>
           ) : (
             <article>
-              <h1 class="front__head">{data.name}</h1>
+              <Title class="front__head">{data.name}</Title>
               <p class="deck">{data.description}</p>
             </article>
           )
@@ -63,7 +66,7 @@ const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}`
           )
         }
         <h2 class="margin-head">{c.listings}</h2>
-        <Agate ctx={ctx} matches={data.upcoming.slice(0, 6)} showTeam empty={t.noFixtures} />
+        <Agate ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} facts={false} />
         <p class="margin-link"><a href={ctx.href('fixtures')}>{t.nav.fixtures}</a></p>
         <p class="join-note"><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
       </aside>
@@ -79,9 +82,9 @@ const dateline = next ? `${c.dateline}, ${next.long}, ${c.kickoff} ${next.time}`
             <div class="score__team">
               <h2>{team.name}</h2>
               <h3>{t.results}</h3>
-              <Agate ctx={ctx} matches={team.results.slice(0, 4)} empty={t.noResults} />
+              <Agate ctx={ctx} matches={team.results.slice(0, 2)} empty={t.noResults} facts={false} />
               <h3>{t.ranking}</h3>
-              <Table ctx={ctx} team={team} />
+              <Table ctx={ctx} team={team} compact />
               <p><a href={ctx.href(team.key)}>{team.name}: {t.squad.toLowerCase()}, {t.calendar.toLowerCase()}</a></p>
             </div>
           ))

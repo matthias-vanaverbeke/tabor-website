@@ -2,6 +2,9 @@ import type { Lang } from '../../i18n';
 
 export const copy: Record<Lang, Record<string, string>> = {
   nl: {
+    spotFacebook: 'Het evenement op Facebook',
+    spotWhere: 'in de kantine',
+    spotMail: 'Vragen? Mail de secretaris',
     skip: 'Naar de inhoud',
     heroLine: 'Twee ploegen, elke week een match, altijd plaats voor wie graag voetbalt.',
     nextMatch: 'Volgende match',
@@ -14,6 +17,7 @@ export const copy: Record<Lang, Record<string, string>> = {
     squadLink: 'Bekijk de ploeg',
     colDate: 'Datum',
     colMatch: 'Wedstrijd',
+    colOpponent: 'Tegenstander',
     colTeam: 'Ploeg',
     colTime: 'Aftrap',
     colScore: 'Uitslag',
@@ -40,6 +44,9 @@ export const copy: Record<Lang, Record<string, string>> = {
     built: 'Gebouwd met Astryx, thema Butter.',
   },
   en: {
+    spotFacebook: 'The event on Facebook',
+    spotWhere: 'in the clubhouse',
+    spotMail: 'Questions? Email the secretary',
     skip: 'Skip to content',
     heroLine: 'Two teams, a match every week, always room for anyone who loves to play.',
     nextMatch: 'Next match',
@@ -52,6 +59,7 @@ export const copy: Record<Lang, Record<string, string>> = {
     squadLink: 'See the squad',
     colDate: 'Date',
     colMatch: 'Match',
+    colOpponent: 'Opponent',
     colTeam: 'Team',
     colTime: 'Kick-off',
     colScore: 'Score',

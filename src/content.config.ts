@@ -46,6 +46,23 @@ const fixtures = defineCollection({
   }),
 });
 
+const spotlight = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/spotlight' }),
+  schema: z.object({
+    title: z.string(),
+    start: z.coerce.date(),
+    end: z.coerce.date().nullish(),
+    time: text,
+    location: text,
+    summary: text,
+    facebook: text,
+    image: text,
+    showFrom: z.coerce.date().nullish(),
+    titleEn: text,
+    summaryEn: text,
+  }),
+});
+
 const sponsors = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/sponsors' }),
   schema: z.object({
@@ -55,4 +72,4 @@ const sponsors = defineCollection({
   }),
 });
 
-export const collections = { news, players, fixtures, sponsors };
+export const collections = { news, players, fixtures, sponsors, spotlight };

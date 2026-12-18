@@ -1,0 +1,39 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+/** The event in the spotlight: an ink band, the days as condensed figures, the Facebook event as the one action. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const c = copy[ctx.lang];
+const s = data.spotlight;
+---
+
+{
+  s && (
+    <section class="spot" aria-labelledby="spot-title">
+      <div class="container spot__grid">
+        <div class="spot__days" aria-hidden="true">
+          {s.days.slice(0, 2).map((d) => (
+            <span class="spot__day">
+              <b>{d.day}</b>
+              <span>{d.month}</span>
+            </span>
+          ))}
+        </div>
+        <div class="spot__text">
+          <h1 id="spot-title" class="spot__title">{s.title}</h1>
+          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
+          <div class="actions">
+            {s.facebook ? <a class="btn btn--primary" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}
+          </div>
+        </div>
+        {s.image && <img class="spot__image" src={s.image} alt="" width="800" height="1000" />}
+      </div>
+    </section>
+  )
+}

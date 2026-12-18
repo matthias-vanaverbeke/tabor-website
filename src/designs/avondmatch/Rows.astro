@@ -9,8 +9,9 @@ interface Props {
   matches: MatchView[];
   showTeam?: boolean;
   empty?: string;
+  facts?: boolean;
 }
-const { ctx, matches, showTeam = false, empty } = Astro.props;
+const { ctx, matches, showTeam = false, empty, facts: showFacts = true } = Astro.props;
 const c = copy[ctx.lang];
 const t = ctx.t;
 const facts = (m: MatchView) => [showTeam && m.team, m.atHome ? c.home : c.away, m.competition, !m.played && m.location].filter(Boolean).join(', ');
@@ -26,7 +27,7 @@ const when = (m: MatchView) => `${m.weekday} ${m.day} ${m.month}`;
           <p class="row__when num"><time datetime={m.played ? m.dateIso : m.kickoff}>{when(m)}</time>{!m.played && m.time && <span class="row__time">{m.time}</span>}</p>
           <div class="row__body">
             <p class="row__teams">{m.home}{' '}<span class="vs">{t.vs}</span>{' '}{m.away}</p>
-            {facts(m) && <p class="row__facts">{facts(m)}</p>}
+            {showFacts && facts(m) && <p class="row__facts">{facts(m)}</p>}
           </div>
           <p class="row__fig num">{m.played && <span class="score"><b>{m.homeGoals}</b><b>{m.awayGoals}</b></span>}</p>
         </li>

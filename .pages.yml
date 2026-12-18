@@ -25,6 +25,31 @@ content:
       - { name: image, label: Afbeelding, type: image }
       - { name: body, label: Tekst, type: rich-text }
 
+  - name: spotlight
+    label: Uitgelicht
+    type: collection
+    path: src/content/spotlight
+    filename: '{fields.start}-{primary}.md'
+    view:
+      fields: [title, start, end]
+      primary: title
+      sort: [start, title]
+      default:
+        sort: start
+        order: desc
+    fields:
+      - { name: title, label: Titel (bv. Steakfeesten), type: string, required: true }
+      - { name: start, label: Eerste dag, type: date, required: true }
+      - { name: end, label: Laatste dag (leeg laten bij één dag), type: date }
+      - { name: time, label: Uur (bv. vanaf 18:00), type: string }
+      - { name: location, label: Waar (leeg laten voor de kantine), type: string }
+      - { name: summary, label: Korte tekst, type: text }
+      - { name: facebook, label: Link naar het Facebook-evenement, type: string }
+      - { name: image, label: Afbeelding of affiche, type: image }
+      - { name: showFrom, label: Tonen vanaf (leeg laten voor 30 dagen vooraf), type: date }
+      - { name: titleEn, label: Titel in het Engels (optioneel), type: string }
+      - { name: summaryEn, label: Korte tekst in het Engels (optioneel), type: text }
+
   - name: players
     label: Spelers
     type: collection

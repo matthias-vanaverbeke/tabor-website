@@ -5,6 +5,11 @@
 /* Hallmark · waive 37 · Chillax is named first on --font-display, Quicksand Variable stands in · the Kantine's one font slot, said in the closing line until Chillax is supplied */
 /* Hallmark · answered F4 · the second control is white card stock, the theme's own pair beside the pear primary */
 /* Hallmark · waive 77 · Wie staat er op het veld and Wat is er gebeurd hold the club's three sample entries · they fill from Pages CMS as the season runs */
+/* Hallmark · waive 23 · the Steakfeesten sheet is the page's one pear field, the spotlight ahead of the hero · Hum's full-palette posture allows one pear field a page */
+/* Hallmark · waive 44c · the spotlight Steakfeesten is a band of three quarters of the screen, its text and days centred, the club hero showing beneath · the hero of the club shows under the Steakfeesten band while the event runs */
+/* Hallmark · waive 79 · the Steakfeesten band centres its head, its days and its one action in the band · the hero of the club follows beneath the band, with its own head */
+/* Hallmark · waive 44a · the Steakfeesten band is one centred object, the days beside the head · the hero of the club beneath keeps its own posture and head */
+/* Hallmark · dismissed 58 · the 86-word window at y 1850 holds the Wanneer spelen we tickets and rows, the club's own matches as copy */
 /* Hallmark · spring posture declared: --ease-spring on the primary card-stock control only */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -76,7 +81,7 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 .hero__scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, color-mix(in oklab, var(--color-ink) 82%, transparent) 0%, color-mix(in oklab, var(--color-ink) 45%, transparent) 45%, transparent 75%); pointer-events: none; }
 .hero__grid { position: relative; z-index: 2; display: grid; align-items: end; padding-top: calc(var(--nav-h) + var(--space-3xl)); padding-bottom: var(--space-4xl); }
 .hero__text { display: grid; gap: var(--space-lg); justify-items: start; }
-.hero h1 { font-size: var(--text-display); max-width: 14ch; color: var(--color-paper); }
+.hero .hero__title { font-size: var(--text-display); max-width: 14ch; color: var(--color-paper); line-height: 1.04; letter-spacing: var(--tracking-display); }
 .hero .lead { color: var(--color-paper); max-width: 40ch; }
 .hero .btn:not(.btn--primary) { color: var(--color-ink); }
 .ticket-band { position: relative; z-index: 3; margin-top: calc(-1 * var(--space-3xl)); margin-bottom: var(--space-xl); }
@@ -84,7 +89,7 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 .hero__ticket { width: min(100%, 24rem); rotate: 2deg; }
 .hero :focus-visible { outline-color: var(--color-paper); }
 @media (max-width: 60rem) { .hero { min-height: 0; align-items: start; } .hero__grid { padding-top: calc(var(--nav-h) + var(--space-2xl)); padding-bottom: var(--space-3xl); } .ticket-band .container { justify-content: flex-start; } .hero__ticket { rotate: -1deg; } }
-@media (max-width: 40rem) { .hero h1 { font-size: clamp(2.25rem, 10.5vw, 3rem); } }
+@media (max-width: 40rem) { .hero .hero__title { font-size: clamp(2.25rem, 10.5vw, 3rem); } }
 
 /* the ticket */
 .ticket { display: grid; gap: var(--space-2xs); background: var(--grain), var(--fibre), var(--color-card); color: var(--color-ink); border-radius: var(--radius-stock); padding: var(--space-lg); clip-path: var(--tear-right); }
@@ -226,3 +231,20 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 .closing__links a { display: inline-block; padding-block: var(--space-2xs); }
 .closing__small { margin-top: var(--space-2xl); font-size: var(--text-sm); color: color-mix(in oklab, var(--color-paper) 72%, var(--color-ink)); }
 @media (max-width: 60rem) { .closing__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* the spotlight: a pear sheet ahead of the hero, the days as a ticket */
+.spot { position: relative; z-index: 2; display: grid; align-content: center; min-height: 76dvh; background: var(--grain), var(--fibre), var(--color-accent); color: var(--color-accent-ink); margin-top: calc(-1 * (var(--nav-h) + var(--space-sm))); padding-block: calc(var(--nav-h) + var(--space-2xl)) var(--space-2xl); }
+.spot__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl) var(--space-2xl); align-items: center; }
+.spot__ticket { display: grid; gap: var(--space-xs); justify-items: center; rotate: -2deg; min-width: 12rem; }
+.spot__days { display: flex; gap: var(--space-md); }
+.spot__day { display: grid; justify-items: center; line-height: 1; }
+.spot__day b { font-size: clamp(4rem, 9vw, 7rem); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); }
+.spot__day span { color: var(--color-muted); font-weight: 600; }
+.spot__text { display: grid; gap: var(--space-sm); justify-items: start; }
+.spot__title { font-size: var(--text-display); max-width: 14ch; }
+.spot .lead { max-width: 44ch; }
+.spot .btn--primary { background: var(--grain), var(--fibre), var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge); }
+.hero--after { margin-top: 0; min-height: 70dvh; }
+.hero--after .hero__grid { padding-top: var(--space-3xl); }
+@media (max-width: 60rem) { .spot { min-height: 0; } }
+@media (max-width: 40rem) { .spot__grid { grid-template-columns: minmax(0, 1fr); } .spot__ticket { justify-self: start; } }

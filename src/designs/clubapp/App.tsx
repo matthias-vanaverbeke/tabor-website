@@ -123,13 +123,15 @@ function NextMatch({ m, match }: { m: Model; match: MatchRow | null }) {
   );
 }
 
-function matchColumns(m: Model, withTeam: boolean, withScore: boolean) {
+function matchColumns(m: Model, withTeam: boolean, withScore: boolean, withFacts = true) {
   const cols: any[] = [
     { key: 'when', header: m.c.colDate, renderCell: (r: MatchRow) => <Text hasTabularNumbers>{r.when}</Text> },
-    { key: 'match', header: m.c.colMatch, renderCell: (r: MatchRow) => <Text weight="medium">{r.home} {m.t.vs} {r.away}</Text> },
+    withFacts
+      ? { key: 'match', header: m.c.colMatch, renderCell: (r: MatchRow) => <Text weight="medium">{r.home} {m.t.vs} {r.away}</Text> }
+      : { key: 'match', header: m.c.colOpponent, renderCell: (r: MatchRow) => <Text weight="medium">{r.opponent} ({r.atHome ? m.c.home : m.c.away})</Text> },
   ];
   if (withTeam) cols.push({ key: 'team', header: m.c.colTeam });
-  cols.push({ key: 'facts', header: m.c.colFacts, renderCell: (r: MatchRow) => <Text type="supporting">{r.facts}</Text> });
+  if (withFacts) cols.push({ key: 'facts', header: m.c.colFacts, renderCell: (r: MatchRow) => <Text type="supporting">{r.facts}</Text> });
   cols.push(
     withScore
       ? { key: 'score', header: m.c.colScore, align: 'end', renderCell: (r: MatchRow) => <Text weight="semibold" hasTabularNumbers>{r.score}</Text> }
@@ -138,11 +140,11 @@ function matchColumns(m: Model, withTeam: boolean, withScore: boolean) {
   return cols;
 }
 
-function MatchTable({ m, rows, withTeam, results }: { m: Model; rows: MatchRow[]; withTeam?: boolean; results?: boolean }) {
+function MatchTable({ m, rows, withTeam, results, facts = true }: { m: Model; rows: MatchRow[]; withTeam?: boolean; results?: boolean; facts?: boolean }) {
   return (
     <Table
       data={rows}
-      columns={matchColumns(m, !!withTeam, !!results)}
+      columns={matchColumns(m, !!withTeam, !!results, facts)}
       idKey="id"
       emptyState={<EmptyState title={results ? m.c.noResults : m.c.noFixtures} description={results ? m.c.noResultsLine : m.c.noFixturesLine} isCompact />}
     />
@@ -203,12 +205,37 @@ function Logos({ m, large }: { m: Model; large?: boolean }) {
   );
 }
 
+function Spotlight({ m }: { m: Model }) {
+  const s = m.spotlight;
+  if (!s) return null;
+  return (
+    <Card elevation="low" padding={6} variant="yellow" minHeight="calc(76dvh - 8rem)">
+      <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="center" height="100%">
+        <VStack gap={2} hAlign="start">
+          <Heading level={1} type="display-1">{s.title}</Heading>
+          <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}, {s.location || m.c.spotWhere}. {s.summary}</Text>
+          <Button variant="primary" size="lg" label={s.facebook ? m.c.spotFacebook : m.c.spotMail} href={s.facebook || `mailto:${m.contact.email}`} />
+        </VStack>
+        <HStack gap={4} hAlign="end">
+          {s.days.slice(0, 2).map((d) => (
+            <VStack key={d.iso} gap={0} hAlign="center">
+              <Text size="4xl" weight="bold" as="span" hasTabularNumbers>{d.day}</Text>
+              <Text type="label" as="span">{d.month}</Text>
+            </VStack>
+          ))}
+        </HStack>
+      </Grid>
+    </Card>
+  );
+}
+
 function Home({ m }: { m: Model }) {
   return (
     <>
+      <Spotlight m={m} />
       <Grid columns={{ minWidth: 360, max: 2 }} gap={8} align="center">
         <VStack gap={4} hAlign="start">
-          <Heading level={1} type="display-2">{m.name}</Heading>
+          <Heading level={m.spotlight ? 2 : 1} type="display-2">{m.name}</Heading>
           <Text type="large" as="p">{m.c.heroLine}</Text>
           <HStack gap={2} wrap="wrap">
             <Button variant="primary" size="lg" label={m.t.joinUs} href={m.hrefs.contact} />
@@ -226,7 +253,6 @@ function Home({ m }: { m: Model }) {
               <VStack gap={1}>
                 <Heading level={3} type="display-3">{t.name}</Heading>
                 <Text as="p">{t.countLabel}</Text>
-                <Text type="supporting" as="p">{t.next ? `${m.c.nextMatch}: ${t.next.when}, ${t.next.home} ${m.t.vs} ${t.next.away}` : m.c.noMatch}</Text>
               </VStack>
             </ClickableCard>
           ))}
@@ -234,12 +260,8 @@ function Home({ m }: { m: Model }) {
       </VStack>
       <VStack gap={4}>
         <Heading level={2}>{m.t.calendar}</Heading>
-        <MatchTable m={m} rows={m.upcoming.slice(0, 6)} withTeam />
+        <MatchTable m={m} rows={m.upcoming.slice(0, 4)} withTeam facts={false} />
         <Link href={m.hrefs.fixtures} isStandalone>{m.t.nav.fixtures}</Link>
-      </VStack>
-      <VStack gap={4}>
-        <Heading level={2}>{m.t.results}</Heading>
-        <MatchTable m={m} rows={m.results.slice(0, 6)} withTeam results />
       </VStack>
       <VStack gap={4}>
         <Heading level={2}>{m.c.newsHead}</Heading>

@@ -40,10 +40,10 @@ const next = team.next;
     </div>
     <div class="chapter__flow">
       <h3>{t.calendar}</h3>
-      <Rows ctx={ctx} matches={team.upcoming.slice(0, 5)} empty={t.noFixtures} />
+      <Rows ctx={ctx} matches={team.upcoming.slice(0, 3)} empty={t.noFixtures} facts={false} />
       <h3>{t.results}</h3>
-      <Rows ctx={ctx} matches={team.results.slice(0, 5)} empty={t.noResults} />
-      <Ranking ctx={ctx} team={team} />
+      <Rows ctx={ctx} matches={team.results.slice(0, 3)} empty={t.noResults} facts={false} />
+      <Ranking ctx={ctx} team={team} compact />
     </div>
   </div>
 </section>

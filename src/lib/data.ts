@@ -134,6 +134,24 @@ export interface PostView {
   english: string[] | null;
 }
 
+export interface SpotlightView {
+  id: string;
+  title: string;
+  summary: string;
+  /** "zaterdag 9 en zondag 10 januari 2027" */
+  when: string;
+  /** "9 en 10 jan", for a figure. */
+  short: string;
+  startIso: string;
+  endIso: string;
+  time: string;
+  location: string;
+  facebook: string;
+  image: string | null;
+  /** The event's days, for designs that set each day as a figure. */
+  days: { day: string; month: string; weekday: string; iso: string }[];
+}
+
 export interface ContactView {
   email: string;
   phone: string;
@@ -165,6 +183,8 @@ export interface SiteData {
   teams: TeamView[];
   sponsors: SponsorView[];
   contact: ContactView;
+  /** The event in the spotlight, when one is current at build time. */
+  spotlight: SpotlightView | null;
   facebookEmbed: string;
   instagramEmbed: string;
 }
@@ -179,6 +199,56 @@ export function postView(p: CollectionEntry<'news'>, lang: Lang): PostView {
     dateIso: p.data.date.toISOString().slice(0, 10),
     image: p.data.image ? url(p.data.image) : null,
     english,
+  };
+}
+
+const DAY = 86400000;
+
+/** The current spotlight event: shown from `showFrom` (30 days before by default) until the end of its last day, the soonest first. */
+export async function getSpotlight(lang: Lang, now = new Date()): Promise<SpotlightView | null> {
+  const entries = (await getCollection('spotlight'))
+    .map((e) => {
+      const start = e.data.start;
+      const end = e.data.end && e.data.end >= start ? e.data.end : start;
+      const from = e.data.showFrom ?? new Date(start.getTime() - 30 * DAY);
+      return { e, start, end, from };
+    })
+    .filter(({ from, end }) => from.getTime() <= now.getTime() && now.getTime() < end.getTime() + DAY)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const hit = entries[0];
+  if (!hit) return null;
+  const { e, start, end } = hit;
+  const a = dateParts(start, lang);
+  const b = dateParts(end, lang);
+  const sameDay = start.getTime() === end.getTime();
+  const sameMonth = a.month === b.month && a.year === b.year;
+  const and = lang === 'nl' ? 'en' : 'and';
+  const to = lang === 'nl' ? 'tot' : 'to';
+  const when = sameDay
+    ? fmtDate(start, true, lang)
+    : sameMonth
+      ? `${a.weekday} ${a.day} ${and} ${b.weekday} ${b.day} ${fmtDate(end, false, lang).replace(/^\d+\s/, '')}`
+      : `${fmtDate(start, true, lang)} ${to} ${fmtDate(end, true, lang)}`;
+  const short = sameDay ? `${a.day} ${a.month}` : sameMonth ? `${a.day} ${and} ${b.day} ${a.month}` : `${a.day} ${a.month} ${to} ${b.day} ${b.month}`;
+  const days = [];
+  for (let t = start.getTime(); t <= end.getTime() && days.length < 7; t += DAY) {
+    const d = new Date(t);
+    const parts = dateParts(d, lang);
+    days.push({ day: parts.day, month: parts.month, weekday: parts.weekday, iso: d.toISOString().slice(0, 10) });
+  }
+  return {
+    id: e.id,
+    title: pick(lang, e.data.title, e.data.titleEn),
+    summary: pick(lang, e.data.summary, e.data.summaryEn),
+    when,
+    short,
+    startIso: start.toISOString().slice(0, 10),
+    endIso: end.toISOString().slice(0, 10),
+    time: e.data.time ?? '',
+    location: e.data.location ?? '',
+    facebook: e.data.facebook ?? '',
+    image: e.data.image ? url(e.data.image) : null,
+    days,
   };
 }
 
@@ -268,6 +338,7 @@ async function build(lang: Lang): Promise<SiteData> {
     teams: teamViews,
     sponsors,
     contact,
+    spotlight: await getSpotlight(lang),
     facebookEmbed: site.facebook
       ? `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(site.facebook)}&tabs=timeline&width=500&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`
       : '',

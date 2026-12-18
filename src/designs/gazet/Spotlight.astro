@@ -1,0 +1,37 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+/** The event in the spotlight as the paper's front-page notice: between two double rules, the head at the display size. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const c = copy[ctx.lang];
+const s = data.spotlight;
+---
+
+{
+  s && (
+    <section class="notice" aria-labelledby="spot-title">
+      <div class="container">
+        <hr class="rule--double" />
+        <div class="notice__grid">
+          <div class="notice__text">
+            <h1 id="spot-title" class="notice__title">{s.title}</h1>
+            <p class="deck"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
+            <p class="notice__link">{s.facebook ? <a href={s.facebook}>{c.spotFacebook}</a> : <a href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}</p>
+          </div>
+          <div class="notice__days" aria-hidden="true">
+            {s.days.slice(0, 2).map((d) => (
+              <span class="notice__day"><b>{d.day}</b> {d.month}</span>
+            ))}
+          </div>
+        </div>
+        <hr class="rule--double" />
+      </div>
+    </section>
+  )
+}

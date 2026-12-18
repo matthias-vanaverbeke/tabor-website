@@ -7,8 +7,14 @@ import { copy } from './copy';
 interface Props {
   ctx: Ctx;
   team: TeamView;
+  /** Five rows around the club instead of the whole table. */
+  compact?: boolean;
 }
-const { ctx, team } = Astro.props;
+const { ctx, team, compact = false } = Astro.props;
+const all = team.ranking;
+const at = Math.max(0, all.findIndex((r) => /tabor/i.test(r.team)));
+const from = compact && all.length > 6 ? Math.min(Math.max(0, at - 2), all.length - 5) : 0;
+const rows = compact && all.length > 6 ? all.slice(from, from + 5) : all;
 const t = ctx.t;
 const c = copy[ctx.lang];
 const col = t.rankCols;
@@ -36,9 +42,9 @@ const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
           </tr>
         </thead>
         <tbody>
-          {team.ranking.map((r, i) => (
+          {rows.map((r, i) => (
             <tr class:list={{ us: /tabor/i.test(r.team) }}>
-              <td class="agate num">{i + 1}</td>
+              <td class="agate num">{from + i + 1}</td>
               <th scope="row">{r.team}</th>
               <td class="agate num">{r.played}</td>
               <td class="agate num wide">{r.won}</td>
@@ -50,6 +56,7 @@ const diff = (n: number) => (n > 0 ? `+${n}` : `${n}`);
           ))}
         </tbody>
       </table>
+      {rows.length < all.length && <p class="small"><a href={ctx.href(team.key)}>{t.ranking}: {all.length} {ctx.lang === 'nl' ? 'ploegen' : 'teams'}</a></p>}
       {team.rankingUpdated && <p class="muted small">{t.updated}{' '}{team.rankingUpdated}</p>}
     </div>
   )

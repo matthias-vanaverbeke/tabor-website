@@ -1,5 +1,5 @@
 import type { Ctx } from '../../lib/ctx';
-import type { SiteData, MatchView, TeamView, PostView } from '../../lib/data';
+import type { SiteData, MatchView, TeamView, PostView, SpotlightView } from '../../lib/data';
 import { copy } from './copy';
 
 /** Plain data for the React views: strings and arrays only, so a view could be hydrated without losing anything. */
@@ -21,6 +21,8 @@ export interface MatchRow {
   played: boolean;
   score: string;
   result: string | null;
+  opponent: string;
+  atHome: boolean;
 }
 export interface TeamModel {
   key: string;
@@ -71,6 +73,7 @@ export interface Model {
   news: PostModel[];
   sponsors: { name: string; href: string | null; logo: string | null }[];
   contact: SiteData['contact'];
+  spotlight: SpotlightView | null;
 }
 
 const row = (m: MatchView, c: Record<string, string>): MatchRow => ({
@@ -86,6 +89,8 @@ const row = (m: MatchView, c: Record<string, string>): MatchRow => ({
   played: m.played,
   score: m.played ? `${m.homeGoals}-${m.awayGoals}` : '',
   result: m.result,
+  opponent: m.opponent,
+  atHome: m.atHome,
 });
 
 const team = (tm: TeamView, ctx: Ctx, c: Record<string, string>): TeamModel => ({
@@ -131,5 +136,6 @@ export function toModel(ctx: Ctx, data: SiteData): Model {
     news: data.news.map(post),
     sponsors: data.sponsors,
     contact: data.contact,
+    spotlight: data.spotlight,
   };
 }

@@ -5,6 +5,9 @@
 /* Hallmark · waive 77 · the Veteranen chapter and the news index hold only the club's three sample entries today · they fill from Pages CMS as the season runs */
 /* Hallmark · dismissed F4 · the second hero action is the outlined secondary of the theme's control pair */
 /* Hallmark · dismissed 58 · the 82-word window at y 1650 spans the Eerste ploeg rows and the Veteranen heads, two sections counted once */
+/* Hallmark · waive 44c · the spotlight Steakfeesten is a band of three quarters of the screen, its text and days centred, the club hero showing beneath · the hero of the club shows under the Steakfeesten band while the event runs */
+/* Hallmark · waive 79 · the Steakfeesten band centres its head, its days and its one action in the band · the hero of the club follows beneath the band, with its own head */
+/* Hallmark · waive 44a · the Steakfeesten band is one centred object, the days beside the head · the hero of the club beneath keeps its own posture and head */
 /* Hallmark · swap: nav search-led bar to slab, a club site has nothing to search · accent: the kit's yellow stands where the theme's volt stood, supplied by the club */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -13,7 +16,7 @@
 
 /* type */
 h1, h2, h3 { text-transform: uppercase; line-height: 1.02; }
-h1 { font-size: clamp(3.5rem, 9vw, 7rem); letter-spacing: var(--tracking-display); }
+h1, .hero__title { font-size: clamp(3.5rem, 9vw, 7rem); letter-spacing: var(--tracking-display); }
 .mono { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; }
 .lead { color: var(--color-ink-2); }
 .muted { color: var(--color-muted); }
@@ -63,14 +66,14 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 /* the hero: one corridor, the head larger than usual, the next kick-off as the figure */
 .hero { display: grid; align-content: center; min-height: calc(100dvh - var(--nav-h)); padding-block: var(--space-2xl) var(--space-3xl); }
 .hero__col { display: grid; justify-items: center; text-align: center; gap: var(--space-lg); max-width: 56rem; }
-.hero h1 { max-width: 12ch; }
+.hero .hero__title { max-width: 12ch; }
 .hero .lead { max-width: 44ch; }
 .hero .actions { justify-content: center; }
 .kickoff { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule-2); width: min(100%, 36rem); display: grid; gap: var(--space-2xs); }
 .kickoff__label { font-size: var(--text-sm); color: var(--color-muted); }
 .kickoff__time { font-size: clamp(1.5rem, 3.5vw, var(--text-3xl)); line-height: 1.1; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-md); }
 .kickoff__time time { display: contents; }
-.kickoff__clock { display: inline-block; background: var(--color-accent); color: var(--color-accent-ink); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-card); line-height: 1; }
+.kickoff__clock { display: inline-block; background: var(--color-accent); color: var(--color-accent-ink); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); line-height: 1; }
 .kickoff__teams { font: var(--display-weight) var(--text-xl)/1.1 var(--font-display); text-transform: uppercase; }
 .kickoff__facts { font-size: var(--text-sm); color: var(--color-muted); }
 .row__vs { font-family: var(--font-body); font-weight: 400; text-transform: none; color: var(--color-muted); }
@@ -215,3 +218,21 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 .foot__line { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-sm); color: color-mix(in oklab, var(--color-paper) 72%, var(--color-ink)); }
 @media (max-width: 60rem) { .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .foot__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* the spotlight: one ink band ahead of everything, the days as condensed figures */
+.spot { display: grid; align-content: center; min-height: calc(76dvh - var(--nav-h)); background: var(--color-ink); color: var(--color-paper); padding-block: var(--space-2xl); }
+.spot__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl) var(--gap-columns); align-items: center; }
+.spot__days { display: flex; gap: var(--space-md); }
+.spot__day { display: grid; justify-items: center; min-width: 7rem; padding: var(--space-md) var(--space-lg); background: var(--color-paper); color: var(--color-ink); border-radius: var(--radius-card); line-height: 1; }
+.spot__day b { font: var(--display-weight) clamp(4rem, 9vw, 7rem)/0.9 var(--font-display); font-variant-numeric: tabular-nums; }
+.spot__day span { margin-top: var(--space-2xs); font-weight: 500; }
+.spot__text { display: grid; gap: var(--space-sm); justify-items: start; }
+.spot__title { font-size: var(--text-display); color: var(--color-paper); max-width: 14ch; }
+.spot .lead { color: var(--color-paper); max-width: 52ch; }
+.spot .actions { margin-top: var(--space-xs); }
+.spot .btn--primary:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
+.spot :focus-visible { outline-color: var(--color-accent); }
+.spot__image { grid-column: 1 / -1; width: 100%; max-width: 32rem; border-radius: var(--radius-card); }
+.hero--after { min-height: 0; padding-block: var(--section-gap-s); }
+@media (max-width: 60rem) { .spot { min-height: 0; } }
+@media (max-width: 40rem) { .spot__grid { grid-template-columns: minmax(0, 1fr); } .spot__day { min-width: 4.5rem; } }

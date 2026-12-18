@@ -9,8 +9,10 @@ interface Props {
   matches: MatchView[];
   showTeam?: boolean;
   empty?: string;
+  /** The facts line under the teams; off on the home page to keep a screen light. */
+  facts?: boolean;
 }
-const { ctx, matches, showTeam = false, empty } = Astro.props;
+const { ctx, matches, showTeam = false, empty, facts: showFacts = true } = Astro.props;
 const c = copy[ctx.lang];
 const t = ctx.t;
 const wd = (m: MatchView) => (ctx.lang === 'nl' ? m.weekday.slice(0, 2) : m.weekday.slice(0, 3));
@@ -33,7 +35,7 @@ const facts = (m: MatchView) =>
             <p class="row__teams">
               {m.home}{' '}<span class="row__vs">{t.vs}</span>{' '}{m.away}
             </p>
-            {facts(m) && <p class="row__facts">{facts(m)}</p>}
+            {showFacts && facts(m) && <p class="row__facts">{facts(m)}</p>}
           </div>
           {m.played ? (
             <span class="row__score mono" aria-label={`${m.homeGoals} ${t.vs} ${m.awayGoals}`}>

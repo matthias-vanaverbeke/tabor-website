@@ -1,0 +1,35 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+/** The event in the spotlight as a pear sheet pinned above the hero, its days on a card-stock ticket. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const c = copy[ctx.lang];
+const s = data.spotlight;
+---
+
+{
+  s && (
+    <section class="spot" aria-labelledby="spot-title">
+      <div class="container spot__grid">
+        <div class="spot__ticket sheet sheet--stock">
+          <div class="spot__days" aria-hidden="true">
+            {s.days.slice(0, 2).map((d) => (
+              <span class="spot__day"><b>{d.day}</b><span>{d.month}</span></span>
+            ))}
+          </div>
+        </div>
+        <div class="spot__text">
+          <h1 id="spot-title" class="spot__title">{s.title}</h1>
+          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
+          <p>{s.facebook ? <a class="btn btn--primary" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}</p>
+        </div>
+      </div>
+    </section>
+  )
+}

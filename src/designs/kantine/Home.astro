@@ -3,6 +3,7 @@ import Layout from './Layout.astro';
 import Ticket from './Ticket.astro';
 import Rows from './Rows.astro';
 import Question from './Question.astro';
+import Spotlight from './Spotlight.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { copy } from './copy';
@@ -15,10 +16,12 @@ const { ctx, data } = Astro.props;
 const t = ctx.t;
 const c = copy[ctx.lang];
 const posts = data.news.slice(0, 3);
+const Title = data.spotlight ? 'h2' : 'h1';
 ---
 
 <Layout ctx={ctx} data={data}>
-  <section class="hero">
+  <Spotlight ctx={ctx} data={data} />
+  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
     {
       data.photo && (
         <div class="hero__photo" data-slot="pitch" data-alt={t.heroAlt}>
@@ -29,7 +32,7 @@ const posts = data.news.slice(0, 3);
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>{c.heroHead}</h1>
+        <Title class="hero__title">{c.heroHead}</Title>
         <p class="lead">{c.heroLine}</p>
         <div class="actions">
           <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
@@ -50,7 +53,7 @@ const posts = data.news.slice(0, 3);
     <div class="tickets">
       {data.teams.map((team) => <div class="sheet sheet--stock"><Ticket ctx={ctx} match={team.next} label={team.name} /></div>)}
     </div>
-    <Rows ctx={ctx} matches={data.upcoming.slice(0, 5)} showTeam empty={t.noFixtures} />
+    <Rows ctx={ctx} matches={data.upcoming.slice(0, 3)} showTeam empty={t.noFixtures} facts={false} />
     <p class="question__more"><a href={ctx.href('fixtures')}>{c.allMatches}</a></p>
   </Question>
 

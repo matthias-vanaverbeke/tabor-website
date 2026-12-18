@@ -1,6 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import Chapter from './Chapter.astro';
+import Spotlight from './Spotlight.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { copy } from './copy';
@@ -14,12 +15,14 @@ const t = ctx.t;
 const c = copy[ctx.lang];
 const next = data.next;
 const posts = data.news.slice(0, 3);
+const Title = data.spotlight ? 'h2' : 'h1';
 ---
 
 <Layout ctx={ctx} data={data}>
-  <section class="hero">
+  <Spotlight ctx={ctx} data={data} />
+  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
     <div class="container hero__col">
-      <h1>{data.name}</h1>
+      <Title class="hero__title">{data.name}</Title>
       <p class="lead">{data.tagline}.</p>
       <div class="actions">
         <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
