@@ -216,14 +216,17 @@ function Spotlight({ m }: { m: Model }) {
           <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}, {s.location || m.c.spotWhere}. {s.summary}</Text>
           <Button variant="primary" size="lg" label={s.facebook ? m.c.spotFacebook : m.c.spotMail} href={s.facebook || `mailto:${m.contact.email}`} />
         </VStack>
-        <HStack gap={4} hAlign="end">
-          {s.days.slice(0, 2).map((d) => (
-            <VStack key={d.iso} gap={0} hAlign="center">
-              <Text size="4xl" weight="bold" as="span" hasTabularNumbers>{d.day}</Text>
-              <Text type="label" as="span">{d.month}</Text>
-            </VStack>
-          ))}
-        </HStack>
+        <VStack gap={4} hAlign="end">
+          {s.image && <img className="club-photo" src={s.image} alt="" width={1640} height={924} />}
+          <HStack gap={4} hAlign="end">
+            {s.days.slice(0, 2).map((d) => (
+              <VStack key={d.iso} gap={0} hAlign="center">
+                <Text size="4xl" weight="bold" as="span" hasTabularNumbers>{d.day}</Text>
+                <Text type="label" as="span">{d.month}</Text>
+              </VStack>
+            ))}
+          </HStack>
+        </VStack>
       </Grid>
     </Card>
   );

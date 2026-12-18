@@ -233,8 +233,13 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 @media (max-width: 60rem) { .closing__grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* the spotlight: a pear sheet ahead of the hero, the days as a ticket */
-.spot { position: relative; z-index: 2; display: grid; align-content: center; min-height: 76dvh; background: var(--grain), var(--fibre), var(--color-accent); color: var(--color-accent-ink); margin-top: calc(-1 * (var(--nav-h) + var(--space-sm))); padding-block: calc(var(--nav-h) + var(--space-2xl)) var(--space-2xl); }
+.spot { position: relative; z-index: 2; display: grid; align-content: center; min-height: 76dvh; background: var(--grain), var(--fibre), var(--color-accent); color: var(--color-accent-ink); margin-top: calc(-1 * (var(--nav-h) + var(--space-sm))); padding-block: calc(var(--nav-h) + var(--space-2xl)) var(--section-gap-s); }
 .spot__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl) var(--space-2xl); align-items: center; }
+.spot__grid--image { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+.spot__pin { display: grid; justify-items: start; }
+.spot__grid--image .spot__pin { gap: var(--space-md); }
+.spot__image { display: block; width: 100%; height: auto; rotate: 1deg; padding: var(--space-xs); background: var(--color-card); }
+.spot__grid--image .spot__ticket { margin-top: calc(-1 * var(--space-xl)); margin-left: var(--space-lg); }
 .spot__ticket { display: grid; gap: var(--space-xs); justify-items: center; rotate: -2deg; min-width: 12rem; }
 .spot__days { display: flex; gap: var(--space-md); }
 .spot__day { display: grid; justify-items: center; line-height: 1; }
@@ -247,4 +252,5 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 .hero--after { margin-top: 0; min-height: 70dvh; }
 .hero--after .hero__grid { padding-top: var(--space-3xl); }
 @media (max-width: 60rem) { .spot { min-height: 0; } }
+@media (max-width: 60rem) { .spot__grid--image { grid-template-columns: minmax(0, 1fr); } .spot__image { max-width: 36rem; } }
 @media (max-width: 40rem) { .spot__grid { grid-template-columns: minmax(0, 1fr); } .spot__ticket { justify-self: start; } }

@@ -16,7 +16,7 @@ const s = data.spotlight;
 {
   s && (
     <section class="spot" aria-labelledby="spot-title">
-      <div class="container spot__grid">
+      <div class:list={["container spot__grid", { "spot__grid--image": s.image }]}>
         <div class="spot__days" aria-hidden="true">
           {s.days.slice(0, 2).map((d) => (
             <span class="spot__day">
@@ -32,7 +32,7 @@ const s = data.spotlight;
             {s.facebook ? <a class="btn btn--primary" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn btn--primary" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}
           </div>
         </div>
-        {s.image && <img class="spot__image" src={s.image} alt="" width="800" height="1000" />}
+        {s.image && <img class="spot__image" src={s.image} alt="" width="1640" height="924" loading="eager" />}
       </div>
     </section>
   )

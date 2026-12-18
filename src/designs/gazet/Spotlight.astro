@@ -18,7 +18,7 @@ const s = data.spotlight;
     <section class="notice" aria-labelledby="spot-title">
       <div class="container">
         <hr class="rule--double" />
-        <div class="notice__grid">
+        <div class:list={["notice__grid", { "notice__grid--image": s.image }]}>
           <div class="notice__text">
             <h1 id="spot-title" class="notice__title">{s.title}</h1>
             <p class="deck"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
@@ -29,6 +29,7 @@ const s = data.spotlight;
               <span class="notice__day"><b>{d.day}</b> {d.month}</span>
             ))}
           </div>
+          {s.image && <img class="notice__image" src={s.image} alt="" width="1640" height="924" loading="eager" />}
         </div>
         <hr class="rule--double" />
       </div>

@@ -17,7 +17,7 @@ const s = data.spotlight;
   s && (
     <section class="spot well" aria-labelledby="spot-title">
       <div class="container spot__grid">
-        <div class="spot__fig fig num" aria-hidden="true">{s.short}</div>
+        {s.image ? <img class="spot__image" src={s.image} alt="" width="1640" height="924" loading="eager" /> : <div class="spot__fig fig num" aria-hidden="true">{s.short}</div>}
         <div class="spot__text">
           <h1 id="spot-title" class="spot__title">{s.title}</h1>
           <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}, {s.location || c.spotWhere}. {s.summary}</p>
