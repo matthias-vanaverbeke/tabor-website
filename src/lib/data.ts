@@ -219,6 +219,9 @@ export function postView(p: CollectionEntry<'news'>, lang: Lang): PostView {
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 const standing = (rank: number, of: number, lang: Lang) => (lang === 'nl' ? `${rank}e van ${of}` : `${ordinal(rank)} of ${of}`);
 
+/** Pages CMS leaves out fields that are empty, so every field of the club file is optional. */
+const clubFile = club as { intro?: string; introEn?: string; photo?: string; facts?: { label?: string; labelEn?: string; value?: string }[] };
+
 const DAY = 86400000;
 
 /** The current spotlight event: shown from `showFrom` (30 days before by default) until the end of `showUntil` (its last day by default), the soonest first. */
@@ -357,9 +360,9 @@ async function build(lang: Lang): Promise<SiteData> {
     teams: teamViews,
     sponsors,
     club: {
-      paragraphs: pick(lang, club.intro, club.introEn).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
-      photo: club.photo ? url(club.photo) : site.heroImage ? url(site.heroImage) : null,
-      facts: (club.facts as { label?: string; labelEn?: string; value?: string }[])
+      paragraphs: pick(lang, clubFile.intro, clubFile.introEn).split(/\n+/).map((p) => p.trim()).filter(Boolean),
+      photo: clubFile.photo ? url(clubFile.photo) : site.heroImage ? url(site.heroImage) : null,
+      facts: (clubFile.facts ?? [])
         .map((f) => ({ label: pick(lang, f.label, f.labelEn), value: f.value ?? '' }))
         .filter((f) => f.label && f.value),
     },

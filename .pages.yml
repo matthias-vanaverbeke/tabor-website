@@ -124,7 +124,7 @@ content:
     type: file
     path: src/data/club.json
     fields:
-      - { name: intro, label: Voorstelling van de club (lege regel tussen alinea's), type: text }
+      - { name: intro, label: Voorstelling van de club (elke regel is een alinea), type: text }
       - { name: introEn, label: Voorstelling in het Engels (optioneel), type: text }
       - { name: photo, label: Foto (leeg laten voor de foto van de startpagina), type: image }
       - name: facts
