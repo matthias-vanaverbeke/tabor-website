@@ -3,18 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Also started by the RBFA workflow (rbfa.yml) after it has fetched the data.
   workflow_dispatch:
-    inputs:
-      # Sent by the "Site publiceren" button in Pages CMS (.pages.yml). Not used by the steps; optional so a manual run from GitHub still works.
-      payload:
-        description: Pages CMS context as JSON
-        required: false
-        type: string
-  schedule:
-    - cron: '17 4 * * *'
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -30,21 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Sync calendar, results and rankings from RBFA
-        # If this fails the run stops here: nothing is deployed and the live site stays as it was.
-        run: node scripts/sync-calendar.mjs
-        env:
-          CALENDAR_URL_EERSTE_PLOEG: ${{ vars.CALENDAR_URL_EERSTE_PLOEG }}
-          CALENDAR_URL_VETERANEN: ${{ vars.CALENDAR_URL_VETERANEN }}
-      - name: Save updated calendar
-        run: |
-          if [ -n "$(git status --porcelain src/data/sync)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add src/data/sync
-            git commit -m "Update calendar data"
-            git push
-          fi
       - run: npm install
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

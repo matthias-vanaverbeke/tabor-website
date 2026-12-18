@@ -1,0 +1,54 @@
+name: Fetch RBFA data
+
+# Fetches calendar, results and rankings from RBFA, commits them when they changed and then starts the deploy.
+# A commit made by a workflow does not trigger other workflows, hence the explicit start at the end.
+# If the fetch fails the run stops: nothing is committed or deployed and the live site stays as it was.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      # Sent by the "Uitslagen ophalen" button in Pages CMS (.pages.yml). Not used by the steps.
+      payload:
+        description: Pages CMS context as JSON
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: rbfa
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync calendar, results and rankings from RBFA
+        run: node scripts/sync-calendar.mjs
+        env:
+          CALENDAR_URL_EERSTE_PLOEG: ${{ vars.CALENDAR_URL_EERSTE_PLOEG }}
+          CALENDAR_URL_VETERANEN: ${{ vars.CALENDAR_URL_VETERANEN }}
+      - name: Save updated data
+        run: |
+          if [ -n "$(git status --porcelain src/data/sync)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/sync
+            git commit -m "Update RBFA data"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Deploy the site
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

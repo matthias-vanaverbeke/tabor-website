@@ -2,17 +2,16 @@ media:
   input: public/media
   output: /media
 
-# Button in the sidebar of Pages CMS that runs the deploy workflow: fetches the RBFA data and publishes the site.
+# Button in the sidebar of Pages CMS that runs the RBFA workflow: fetches the data, then the site is deployed.
 actions:
-  - name: deploy
-    label: Site publiceren
-    icon: Rocket01
-    workflow: deploy.yml
+  - name: rbfa
+    label: Uitslagen ophalen
+    workflow: rbfa.yml
     ref: main
     confirm:
-      title: Site publiceren?
-      message: Haalt de laatste kalender, uitslagen en klassementen op bij de KBVB en zet de site opnieuw online. Dat duurt een paar minuten.
-      button: Publiceren
+      title: Uitslagen ophalen?
+      message: Haalt de laatste kalender, uitslagen en klassementen op bij de KBVB en zet ze op de site. Dat duurt een paar minuten.
+      button: Ophalen
 
 content:
   - name: news
