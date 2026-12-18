@@ -1,0 +1,57 @@
+---
+// One file serves every missing address on GitHub Pages, so it carries both languages
+// and a small script picks the visitor's language and design from the address.
+import '@fontsource-variable/albert-sans';
+import '../chooser/style.css';
+import site from '../data/site.json';
+import { designList } from '../designs';
+import { url } from '../lib/util';
+
+const home = url('/');
+const slugs = designList.map((d) => d.slug);
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pagina niet gevonden | {site.name}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href={url('/icon-fc-tabor.png')} />
+  </head>
+  <body>
+    <header class="top">
+      <div class="container top__row">
+        <p class="top__club"><img src={url(site.logo)} alt="" width="36" height="44" />{site.name}</p>
+      </div>
+    </header>
+    <main id="main">
+      <section class="head">
+        <div class="container">
+          <h1 data-nl="Naast het doel" data-en="Wide of the goal">Naast het doel</h1>
+          <p class="lead" data-nl="Deze pagina bestaat niet of is verhuisd. Controleer het adres of ga terug naar de startpagina." data-en="This page does not exist or has moved. Check the address or go back to the home page.">
+            Deze pagina bestaat niet of is verhuisd. Controleer het adres of ga terug naar de startpagina.
+          </p>
+          <p class="lead"><a class="btn" id="home" href={home} data-nl="Naar de startpagina" data-en="To the home page">Naar de startpagina</a></p>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <div class="container">
+        <p>© {new Date().getFullYear()} {site.name}</p>
+      </div>
+    </footer>
+    <script is:inline define:vars={{ home, slugs }}>
+      const parts = location.pathname.slice(home.length).split('/').filter(Boolean);
+      const design = slugs.includes(parts[0]) ? parts[0] : null;
+      const en = parts[design ? 1 : 0] === 'en';
+      if (en) {
+        document.documentElement.lang = 'en';
+        document.title = document.title.replace('Pagina niet gevonden', 'Page not found');
+        for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+      }
+      document.getElementById('home').href = home + (design ? design + '/' : '') + (en ? 'en/' : '');
+    </script>
+  </body>
+</html>
