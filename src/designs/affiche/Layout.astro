@@ -1,5 +1,5 @@
 ---
-import '@fontsource/six-caps';
+import '@fontsource/league-gothic';
 import '@fontsource/bevan';
 import '@fontsource/archivo-narrow/400.css';
 import '@fontsource/archivo-narrow/500.css';
@@ -109,7 +109,7 @@ const k = data.contact;
         var run = function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
         run();
         if (document.fonts) {
-          document.fonts.load('100px "Six Caps"').then(run, run);
+          document.fonts.load('100px "League Gothic"').then(run, run);
           if (document.fonts.ready) document.fonts.ready.then(run);
           document.fonts.addEventListener('loadingdone', run);
         }
