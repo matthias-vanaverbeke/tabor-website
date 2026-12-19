@@ -82,7 +82,7 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 @media (max-width: 60rem) { .hero { padding-block: var(--space-2xl); } }
 
 /* the matchday: per team the last result as a score and the next match as a stopwatch figure */
-.matchday { padding-block: 0 var(--section-gap-s); }
+.matchday { padding-block: 0 var(--space-2xl); }
 .duel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: var(--space-lg) var(--gap-columns); align-items: start; padding-block: var(--space-xl); border-top: var(--rule-bar) solid var(--color-rule-2); }
 .duel:last-child { border-bottom: var(--rule-bar) solid var(--color-rule-2); }
 .duel__pane { display: grid; gap: var(--space-xs); justify-items: start; }
@@ -132,7 +132,7 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 @media (max-width: 40rem) { .sheet .wide { display: none; } }
 
 /* the news index */
-.news { padding-block: var(--section-gap); border-top: var(--rule-bar) solid var(--color-rule-2); }
+.news { padding-block: var(--section-gap-s); border-top: var(--rule-bar) solid var(--color-rule-2); }
 .head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin-bottom: var(--space-xl); }
 .index { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-rule); }
 .index__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-md) var(--gap-columns); padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -216,7 +216,7 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 @media (max-width: 60rem) { .contact { grid-template-columns: minmax(0, 1fr); } }
 
 /* the footer: index columns under a bar rule */
-.foot { margin-top: var(--section-gap-s); background: var(--color-ink); color: var(--color-paper); padding-block: var(--space-2xl) var(--space-xl); }
+.foot { margin-top: 0; background: var(--color-ink); color: var(--color-paper); padding-block: var(--space-2xl) var(--space-xl); }
 .foot__grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
 .foot h2 { font-size: var(--text-lg); margin-bottom: var(--space-sm); color: var(--color-paper); }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); }

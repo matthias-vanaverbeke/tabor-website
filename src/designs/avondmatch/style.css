@@ -190,7 +190,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-color: var(
 .prose { max-width: 65ch; display: grid; gap: var(--space-md); line-height: 1.7; }
 
 /* the colophon */
-.colophon { margin-top: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }
+.colophon { margin-top: 0; border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }
 .colophon__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-lg) var(--col-gap); }
 .colophon__text { max-width: 60ch; color: var(--color-ink-2); }
 .colophon__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); }

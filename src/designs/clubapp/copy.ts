@@ -28,7 +28,6 @@ export const copy: Record<Lang, Record<string, string>> = {
     mail: 'Mail de secretaris',
     address: 'Adres',
     openMaps: 'Open in Google Maps',
-    built: 'Gebouwd met Astryx, thema Butter.',
   },
   en: {
     spotFacebook: 'The event on Facebook',
@@ -57,6 +56,5 @@ export const copy: Record<Lang, Record<string, string>> = {
     mail: 'Email the secretary',
     address: 'Address',
     openMaps: 'Open in Google Maps',
-    built: 'Built with Astryx, Butter theme.',
   },
 };

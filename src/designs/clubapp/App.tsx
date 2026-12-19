@@ -16,7 +16,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Center } from '@astryxdesign/core/Center';
 import { Overlay } from '@astryxdesign/core/Overlay';
-import { themes, defaultThemeSlug } from '../../astryx-themes';
+import { themes } from '../../astryx-themes';
 import type { Model, MatchRow, TeamModel } from './model';
 
 type View = 'home' | 'club' | 'news' | 'post' | 'team' | 'sponsors' | 'contact';
@@ -41,7 +41,7 @@ export function App({ view, model, teamKey, postId, children }: Props) {
     view === 'sponsors' ? <Sponsors m={m} /> :
     <Contact m={m} />;
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="light">
+    <Theme theme={themes.tabor} mode="light">
       <AppShell height="auto" variant="surface" mobileNav={{ breakpoint: 'none' }} topNav={<Nav m={m} />}>
         <Center axis="horizontal">
           <VStack gap={10} padding={4} width="100%" maxWidth={1200}>
@@ -63,7 +63,7 @@ function Nav({ m }: { m: Model }) {
       endContent={
         <HStack gap={3} vAlign="center">
           <Link href={m.other.href} color="secondary">{m.other.label}</Link>
-          <Button variant="primary" label={m.t.joinUs} href={m.hrefs.contact} />
+          <Button label={m.t.joinUs} href={m.hrefs.contact} />
         </HStack>
       }
     />
@@ -87,7 +87,7 @@ function Footer({ m }: { m: Model }) {
             <Link href={m.other.href} color="primary">{m.other.label}</Link>
             <Link href={m.chooser} color="primary">{m.c.designs}</Link>
           </HStack>
-          <Text type="supporting" as="p">© {m.year} {m.name}. {m.c.built}</Text>
+          <Text type="supporting" as="p">© {m.year} {m.name}</Text>
         </Grid>
       </Center>
     </Section>
@@ -117,10 +117,10 @@ function Hero({ m }: { m: Model }) {
 function TeamMatches({ m, team }: { m: Model; team: TeamModel }) {
   const { last, next } = team;
   return (
-    <Card elevation="low" padding={5} variant="yellow">
-      <VStack gap={4} hAlign="start">
-        <Heading level={2}>{team.name}</Heading>
-        <Grid columns={{ minWidth: 200, max: 2 }} gap={4} align="start" width="100%">
+    <VStack gap={3} hAlign="start">
+      <Heading level={2}>{team.name}</Heading>
+      <Grid columns={{ minWidth: 200, max: 2 }} gap={4} align="stretch" width="100%">
+        <Card padding={5} variant="muted">
           <VStack gap={1}>
             <Heading level={3}>{m.t.lastResult}</Heading>
             {last ? (
@@ -133,6 +133,8 @@ function TeamMatches({ m, team }: { m: Model; team: TeamModel }) {
               <Text as="p" color="secondary">{m.t.noLast}</Text>
             )}
           </VStack>
+        </Card>
+        <Card padding={5} variant="yellow">
           <VStack gap={1}>
             <Heading level={3}>{m.t.nextMatch}</Heading>
             {next ? (
@@ -145,10 +147,10 @@ function TeamMatches({ m, team }: { m: Model; team: TeamModel }) {
               <Text as="p" color="secondary">{m.t.noNext}</Text>
             )}
           </VStack>
-        </Grid>
-        <Link href={team.href} isStandalone>{m.t.teamMore}</Link>
-      </VStack>
-    </Card>
+        </Card>
+      </Grid>
+      <Link href={team.href} isStandalone>{m.t.teamMore}</Link>
+    </VStack>
   );
 }
 
@@ -240,16 +242,10 @@ function Spotlight({ m }: { m: Model }) {
   const s = m.spotlight;
   if (!s) return null;
   return (
-    <Card elevation="low" padding={6} variant="yellow" minHeight="calc(76dvh - 8rem)">
-      <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="center" height="100%">
-        <VStack gap={2} hAlign="start">
-          <Heading level={1} type="display-1">{s.title}</Heading>
-          <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}{s.location ? `, ${s.location}` : ''}. {s.summary}</Text>
-          <Button variant="primary" size="lg" label={s.facebook ? m.c.spotFacebook : m.c.spotMail} href={s.facebook || `mailto:${m.contact.email}`} />
-        </VStack>
-        <VStack gap={4} hAlign="end">
-          {s.image && <img className="club-photo" src={s.image} alt="" width={1640} height={924} />}
-          <HStack gap={4} hAlign="end">
+    <Card padding={6} variant="muted">
+      <Grid columns={{ minWidth: 320, max: 2 }} gap={6} align="center">
+        <VStack gap={3} hAlign="start">
+          <HStack gap={4}>
             {s.days.slice(0, 2).map((d) => (
               <VStack key={d.iso} gap={0} hAlign="center">
                 <Text size="4xl" weight="bold" as="span" hasTabularNumbers>{d.day}</Text>
@@ -257,7 +253,11 @@ function Spotlight({ m }: { m: Model }) {
               </VStack>
             ))}
           </HStack>
+          <Heading level={1} type="display-1">{s.title}</Heading>
+          <Text type="large" as="p">{s.when}{s.time ? `, ${s.time}` : ''}{s.location ? `, ${s.location}` : ''}. {s.summary}</Text>
+          <Button variant="primary" size="lg" label={s.facebook ? m.c.spotFacebook : m.c.spotMail} href={s.facebook || `mailto:${m.contact.email}`} />
         </VStack>
+        {s.image && <img className="club-photo" src={s.image} alt="" width={1640} height={924} />}
       </Grid>
     </Card>
   );

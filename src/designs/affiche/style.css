@@ -257,7 +257,7 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 @media (max-width: 60rem) { .contact { grid-template-columns: minmax(0, 1fr); } }
 
 /* the colophon: one paragraph, one ruled line of links, the legal line */
-.colophon { margin-top: var(--section-gap-s); background: var(--color-paper-2); border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-2xl) var(--space-xl); }
+.colophon { margin-top: 0; background: var(--color-paper-2); border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-2xl) var(--space-xl); }
 .colophon__line { display: grid; gap: var(--space-3xs); max-width: 70ch; font-size: var(--text-md); }
 .colophon__links { list-style: none; margin: var(--space-xl) 0 0; padding: var(--space-md) 0; border-top: var(--rule-hair) solid var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-ink); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
 .colophon__links a { font-weight: 600; text-decoration: none; display: inline-block; padding-block: var(--space-2xs); }
