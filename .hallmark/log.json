@@ -31,36 +31,6 @@
   "mode": "build"
  },
  {
-  "shape": "Index-First",
-  "theme": "werkstatt",
-  "axes": "mid/geometric-sans/cool",
-  "hero": "Banner",
-  "nav": "ruled cell strip",
-  "footer": "index columns",
-  "imagery": "the club photographs, mono",
-  "photos": [],
-  "entry": "src/designs/programma",
-  "fingerprint": "index-first/banner/cell-strip/index-columns",
-  "sections": [
-   "Spotlight",
-   "Cover",
-   "Schedule",
-   "Teams",
-   "News",
-   "Sponsors",
-   "Join band",
-   "Footer"
-  ],
-  "signature": "the season sheet, a column a team, a home match fills its cell with the team primary",
-  "waived": [
-   "44c",
-   "77"
-  ],
-  "prompt": "an additional FC Tabor design with Werkstatt",
-  "date": "2026-12-19",
-  "mode": "build"
- },
- {
   "shape": "Catalogue",
   "theme": "broadside",
   "axes": "light/display-condensed/warm",

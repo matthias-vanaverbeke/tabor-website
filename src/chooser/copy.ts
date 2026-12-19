@@ -3,7 +3,7 @@ import type { Lang } from '../i18n';
 export const copy: Record<Lang, Record<string, string>> = {
   nl: {
     title: 'Kies een ontwerp',
-    line: 'Negen richtingen voor dezelfde website. Elk ontwerp bevat alle pagina’s, in het Nederlands en het Engels. Kies er een en zeg wat je ervan vindt.',
+    line: 'Acht richtingen voor dezelfde website. Elk ontwerp bevat alle pagina’s, in het Nederlands en het Engels. Kies er een en zeg wat je ervan vindt.',
     view: 'Bekijk',
     built: 'Gemaakt met',
     pages: 'Alle pagina’s: home, club, eerste ploeg, veteranen, nieuws, sponsors en contact.',
@@ -13,7 +13,7 @@ export const copy: Record<Lang, Record<string, string>> = {
   },
   en: {
     title: 'Pick a design',
-    line: 'Nine directions for the same website. Each design holds every page, in Dutch and in English. Pick one and say what you think.',
+    line: 'Eight directions for the same website. Each design holds every page, in Dutch and in English. Pick one and say what you think.',
     view: 'View',
     built: 'Made with',
     pages: 'Every page: home, club, first team, veterans, news, sponsors and contact.',

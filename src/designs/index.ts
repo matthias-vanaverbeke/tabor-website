@@ -6,7 +6,6 @@ import { meta as avondmatch } from './avondmatch/meta';
 import { meta as clubapp } from './clubapp/meta';
 import { meta as affiche } from './affiche/meta';
 import { meta as overdruk } from './overdruk/meta';
-import { meta as programma } from './programma/meta';
 import { meta as vertrekbord } from './vertrekbord/meta';
 
 /** What the chooser knows about each design. The views live in each design's index.ts, imported only by its own route. */
@@ -18,4 +17,4 @@ export interface DesignMeta {
   theme: string;
 }
 
-export const designList: DesignMeta[] = [speeldag, gazet, kantine, avondmatch, clubapp, affiche, overdruk, programma, vertrekbord];
+export const designList: DesignMeta[] = [speeldag, gazet, kantine, avondmatch, clubapp, affiche, overdruk, vertrekbord];
