@@ -13,20 +13,17 @@ export const routes = {
 } as const;
 export type Page = keyof typeof routes;
 
-/** Team and position names are stored in Dutch; these are their display names. */
+/** Team and role names are stored in Dutch; these are their display names. */
 const names: Record<string, string> = {
   'Eerste ploeg': 'First team',
   Veteranen: 'Veterans',
-  Doelman: 'Goalkeeper',
-  Verdediger: 'Defender',
-  Middenvelder: 'Midfielder',
-  Aanvaller: 'Forward',
+  Speler: 'Player',
   Staf: 'Staff',
 };
 export const label = (lang: Lang, dutch: string) => (lang === 'en' ? (names[dutch] ?? dutch) : dutch);
 const plurals: Record<Lang, Record<string, string>> = {
-  nl: { Doelman: 'Doelmannen', Verdediger: 'Verdedigers', Middenvelder: 'Middenvelders', Aanvaller: 'Aanvallers', Staf: 'Staf' },
-  en: { Doelman: 'Goalkeepers', Verdediger: 'Defenders', Middenvelder: 'Midfielders', Aanvaller: 'Forwards', Staf: 'Staff' },
+  nl: { Speler: 'Spelers', Staf: 'Staf' },
+  en: { Speler: 'Players', Staf: 'Staff' },
 };
 export const plural = (lang: Lang, position: string) => plurals[lang][position] ?? position;
 

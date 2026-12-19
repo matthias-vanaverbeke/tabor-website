@@ -81,11 +81,12 @@ content:
         options:
           values: [Eerste ploeg, Veteranen]
       - name: position
-        label: Positie
+        label: Rol
         type: select
         required: true
+        default: Speler
         options:
-          values: [Doelman, Verdediger, Middenvelder, Aanvaller, Staf]
+          values: [Speler, Staf]
       - { name: photo, label: Foto, type: image }
 
   - name: sponsors

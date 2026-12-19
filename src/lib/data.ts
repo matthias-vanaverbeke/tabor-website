@@ -92,7 +92,7 @@ export interface PlayerView {
 }
 export interface GroupView {
   position: string;
-  /** Plural, localised: "Verdedigers", "Defenders". */
+  /** Plural, localised: "Spelers", "Players". */
   title: string;
   players: PlayerView[];
 }
@@ -286,7 +286,7 @@ async function build(lang: Lang): Promise<SiteData> {
   const upcoming = all.filter((m) => !m.played).sort((a, b) => a.date.getTime() - b.date.getTime() || a.time.localeCompare(b.time));
   const results = all.filter((m) => m.played).sort((a, b) => b.date.getTime() - a.date.getTime() || b.time.localeCompare(a.time));
   const players = await getCollection('players');
-  const order = ['Doelman', 'Verdediger', 'Middenvelder', 'Aanvaller', 'Staf'];
+  const order = ['Speler', 'Staf'];
 
   const teamViews: TeamView[] = (['first', 'vets'] as TeamKey[]).map((key) => {
     const dutch = teamName[key];
