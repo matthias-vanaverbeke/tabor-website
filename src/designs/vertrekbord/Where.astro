@@ -1,18 +1,15 @@
 ---
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
-import { copy } from './copy';
 
-/** The way to the ground as one sign: the address on the ink plate, the next home match on the amber one. */
+/** The way to the ground as one sign: the address on the ink plate, the map of the ground beside it. */
 interface Props {
   ctx: Ctx;
   data: SiteData;
 }
 const { ctx, data } = Astro.props;
 const t = ctx.t;
-const c = copy[ctx.lang];
 const k = data.contact;
-const home = data.upcoming.find((m) => m.atHome);
 ---
 
 <h2>{t.ground}</h2>
@@ -20,24 +17,17 @@ const home = data.upcoming.find((m) => m.atHome);
   k.addressLines.length === 0 ? (
     <p class="empty">{t.addressSoon}</p>
   ) : (
-    <div class="sign">
+    <div class={k.mapEmbed ? 'sign' : 'sign sign--solo'}>
       <div class="sign__place">
         <address>{k.addressLines.map((l) => <span>{l}</span>)}</address>
         <p>{t.clubGroundLine}</p>
         {k.mapLink && <a class="btn btn--paper" href={k.mapLink}>{t.openMaps}</a>}
       </div>
-      <div class="sign__next">
-        <h3>{c.nextHome}</h3>
-        {home ? (
-          <>
-            <p class="sign__time"><time datetime={home.kickoff}>{home.time || `${home.day} ${home.month}`}</time></p>
-            <p><b>{home.weekday}{' '}{home.day}{' '}{home.month}</b></p>
-            <p>{home.team}{' '}{t.vs}{' '}{home.opponent}</p>
-          </>
-        ) : (
-          <p>{c.noHome}</p>
-        )}
-      </div>
+      {k.mapEmbed && (
+        <div class="sign__map">
+          <iframe src={k.mapEmbed} title={t.mapTitle} width="800" height="440" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" />
+        </div>
+      )}
     </div>
   )
 }
