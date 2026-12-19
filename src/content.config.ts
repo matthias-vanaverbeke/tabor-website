@@ -7,6 +7,12 @@ const team = z
   .nullish()
   .transform((v) => v || 'Eerste ploeg');
 
+/** A person's roles within one team; Pages CMS may write a list, one value, or nothing. */
+const roles = z
+  .union([z.array(z.string()), z.string()])
+  .nullish()
+  .transform((v) => (Array.isArray(v) ? v : v ? [v] : []));
+
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
   schema: z.object({
@@ -24,8 +30,8 @@ const players = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/players' }),
   schema: z.object({
     name: z.string(),
-    team,
-    position: z.string(),
+    eerstePloeg: roles,
+    veteranen: roles,
     photo: text,
   }),
 });

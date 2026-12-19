@@ -68,24 +68,22 @@ content:
     path: src/content/players
     filename: '{primary}.yml'
     view:
-      fields: [name, team, position]
+      fields: [name, eerstePloeg, veteranen]
       primary: name
       sort: [name]
     fields:
       - { name: name, label: Naam, type: string, required: true }
-      - name: team
-        label: Ploeg
+      - name: eerstePloeg
+        label: Rol in de eerste ploeg (leeg laten als de persoon er niet bij hoort)
         type: select
-        required: true
-        default: Eerste ploeg
         options:
-          values: [Eerste ploeg, Veteranen]
-      - name: position
-        label: Rol
+          multiple: true
+          values: [Speler, Staf]
+      - name: veteranen
+        label: Rol bij de veteranen (leeg laten als de persoon er niet bij hoort)
         type: select
-        required: true
-        default: Speler
         options:
+          multiple: true
           values: [Speler, Staf]
       - { name: photo, label: Foto, type: image }
 

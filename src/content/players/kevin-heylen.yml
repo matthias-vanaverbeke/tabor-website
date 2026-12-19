@@ -1,4 +1,4 @@
 name: Kevin Heylen
-team: Eerste ploeg
-position: Speler
-photo:
+eerstePloeg: [Speler, Staf]
+veteranen: [Speler]
+photo: 

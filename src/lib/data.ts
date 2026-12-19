@@ -291,14 +291,15 @@ async function build(lang: Lang): Promise<SiteData> {
   const teamViews: TeamView[] = (['first', 'vets'] as TeamKey[]).map((key) => {
     const dutch = teamName[key];
     const info = teamInfo[key];
-    const mine = players.filter((p) => p.data.team === dutch);
-    const positions = [...order, ...new Set(mine.map((p) => p.data.position).filter((p) => !order.includes(p)))];
+    const rolesOf = (p: (typeof players)[number]) => (key === 'first' ? p.data.eerstePloeg : p.data.veteranen);
+    const mine = players.filter((p) => rolesOf(p).length > 0);
+    const positions = [...order, ...new Set(mine.flatMap(rolesOf).filter((p) => !order.includes(p)))];
     const groups = positions
       .map((position) => ({
         position,
         title: plural(lang, position),
         players: mine
-          .filter((p) => p.data.position === position)
+          .filter((p) => rolesOf(p).includes(position))
           .sort((a, b) => a.data.name.localeCompare(b.data.name))
           .map((p) => ({ name: p.data.name, photo: p.data.photo ? url(p.data.photo) : null, initials: initials(p.data.name) })),
       }))
@@ -314,7 +315,7 @@ async function build(lang: Lang): Promise<SiteData> {
       photo: info.photo ? url(info.photo) : null,
       trainer: info.trainer,
       competition: info.competition,
-      count: mine.filter((p) => p.data.position !== 'Staf').length,
+      count: mine.filter((p) => rolesOf(p).some((r) => r !== 'Staf')).length,
       groups,
       upcoming: upcoming.filter((m) => m.teamKey === key),
       results: results.filter((m) => m.teamKey === key),
