@@ -208,3 +208,31 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-color: var(
 .spot .lead { max-width: 44ch; }
 .hero--after { min-height: 70dvh; }
 @media (max-width: 60rem) { .spot { min-height: 0; } .spot__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* a news post: the text at reading measure, the facts of the day in a well beside it */
+.post__head .post__lead { max-width: 60ch; color: var(--color-ink); }
+.post { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl) var(--col-gap); align-items: start; }
+.post__main { min-width: 0; }
+.post__body { display: grid; min-width: 0; }
+.post__body > * + * { margin-top: var(--space-md); }
+.post__body :is(ul, ol) { margin-block: 0; padding-left: var(--space-lg); }
+.post__body li + li { margin-top: var(--space-2xs); }
+.post__body blockquote { margin-inline: 0; padding-left: var(--space-md); border-left: 2px solid var(--color-accent); color: var(--color-ink-2); }
+.page .post__body > :is(h2, h3, h4) { margin: var(--space-xl) 0 0; max-width: 40ch; font-size: var(--text-xl); font-weight: 500; font-stretch: var(--display-stretch); letter-spacing: 0; line-height: 1.2; }
+.page .post__body > :is(h3, h4) { font-size: var(--text-lg); }
+.page .post__body > :is(h2, h3, h4) + * { margin-top: var(--space-sm); }
+.post__back { margin-top: var(--space-md); }
+.post__side { display: grid; gap: var(--space-xl); padding: var(--space-lg); min-width: 0; }
+.post__block { display: grid; gap: var(--space-sm); min-width: 0; }
+.post__block + .post__block { padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.page .post__block h2 { margin: 0; font-size: var(--text-md); font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--color-muted); }
+.post__team { display: grid; gap: var(--space-xs); }
+.post__team + .post__team { margin-top: var(--space-sm); }
+.post__team h3 { font-size: var(--text-lg); font-weight: 500; }
+.post__side .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.post__side .row__fig:empty { display: none; }
+.post__side .row__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); }
+@media (min-width: 60rem) {
+  .post { grid-template-columns: minmax(0, 65ch) minmax(18rem, 1fr); column-gap: var(--space-2xl); }
+  .post__side { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); max-height: calc(100dvh - var(--nav-h) - var(--space-2xl)); overflow-y: auto; }
+}

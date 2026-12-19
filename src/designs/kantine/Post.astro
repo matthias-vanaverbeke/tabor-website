@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
 import Head from './Head.astro';
+import Ticket from './Ticket.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { postView } from '../../lib/data';
@@ -15,12 +16,16 @@ const { ctx, data, post } = Astro.props;
 const t = ctx.t;
 const view = postView(post, ctx.lang);
 const { Content } = await render(post);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
+const coming = data.teams.filter((team) => team.next);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
-  <Head title={view.title} line={view.date} />
+  <Head title={view.title} line={view.summary || undefined}>
+    <p class="post__date"><time datetime={view.dateIso}>{view.date}</time></p>
+  </Head>
   <section class="page">
-    <div class="container">
+    <div class="container read">
       <article class="prose sheet sheet--stock">
         {view.image && <img class="prose__image" src={view.image} alt="" width="1200" height="800" />}
         {
@@ -29,14 +34,53 @@ const { Content } = await render(post);
           ) : (
             <>
               {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
-              <div lang="nl">
+              <div class="prose__body" lang="nl">
                 <Content />
               </div>
             </>
           )
         }
-        <p><a href={ctx.href('news')}>{t.backToNews}</a></p>
+        <p class="read__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
       </article>
+
+      <aside class="read__side">
+        <section class="sheet sheet--stock read__brief">
+          <h2 class="read__label">{t.inBrief}</h2>
+          <p class="post__date"><time datetime={view.dateIso}>{view.date}</time></p>
+          {view.summary && <p>{view.summary}</p>}
+        </section>
+
+        {
+          coming.length > 0 && (
+            <section class="read__block">
+              <h2 class="read__label">{t.nextMatches}</h2>
+              {coming.map((team) => (
+                <div class="sheet sheet--stock read__match">
+                  <Ticket ctx={ctx} match={team.next} label={team.name} empty={t.noNext} />
+                  <p class="question__more"><a href={ctx.href(team.key)}>{t.teamMore}</a></p>
+                </div>
+              ))}
+            </section>
+          )
+        }
+
+        {
+          more.length > 0 && (
+            <section class="read__block">
+              <h2 class="read__label">{t.moreNews}</h2>
+              <ul class="posts">
+                {more.map((p) => (
+                  <li class="post">
+                    <p class="post__date"><time datetime={p.dateIso}>{p.date}</time></p>
+                    <h3><a href={ctx.postHref(p.id)}>{p.title}</a></h3>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <p class="question__more"><a href={ctx.href('news')}>{t.allPosts}</a></p>
+      </aside>
     </div>
   </section>
 </Layout>

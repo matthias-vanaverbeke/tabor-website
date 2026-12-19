@@ -11,5 +11,6 @@ const { title, line } = Astro.props;
   <div class="container">
     <h1>{title}</h1>
     {line && <p class="lead">{line}</p>}
+    <slot />
   </div>
 </header>

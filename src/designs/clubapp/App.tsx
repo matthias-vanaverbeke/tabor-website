@@ -363,22 +363,70 @@ function News({ m }: { m: Model }) {
 
 function Post({ m, postId, children }: { m: Model; postId: string; children?: ReactNode }) {
   const p = m.news.find((x) => x.id === postId)!;
+  const others = m.news.filter((x) => x.id !== postId).slice(0, 3);
+  const upcoming = m.teams.filter((t) => t.next);
   return (
-    <VStack gap={6} maxWidth={760}>
-      <VStack gap={2}>
+    <VStack gap={6}>
+      <VStack gap={3} maxWidth={880}>
         <Heading level={1} type="display-2">{p.title}</Heading>
-        <Text type="supporting" as="p" hasTabularNumbers>{p.date}</Text>
+        {p.summary && <Text type="large" as="p" textWrap="pretty">{p.summary}</Text>}
+        <Text type="supporting" as="p" hasTabularNumbers><time dateTime={p.dateIso}>{p.date}</time></Text>
       </VStack>
       {p.image && (
         <Card padding={0}>
           <img className="club-photo" src={p.image} alt="" width={1200} height={800} />
         </Card>
       )}
-      {m.lang === 'en' && !p.english && <Text as="p" color="secondary">{m.t.onlyDutch}</Text>}
-      <Section variant="transparent" padding={0}>
-        <article className="club-prose" lang={p.english ? undefined : 'nl'}>{children}</article>
-      </Section>
-      <Link href={m.hrefs.news} isStandalone>{m.t.backToNews}</Link>
+      <Grid className="club-post" gap={10} align="start">
+        <VStack gap={6} hAlign="start">
+          {m.lang === 'en' && !p.english && <Text as="p" color="secondary">{m.t.onlyDutch}</Text>}
+          <Section variant="transparent" padding={0}>
+            <article className="club-prose" lang={p.english ? undefined : 'nl'}>{children}</article>
+          </Section>
+          <Link href={m.hrefs.news} isStandalone>{m.t.backToNews}</Link>
+        </VStack>
+        <VStack as="aside" className="club-post__aside" gap={8}>
+          <Card padding={5} variant="muted">
+            <VStack gap={2}>
+              <Heading level={2}>{m.t.inBrief}</Heading>
+              {p.summary && <Text as="p">{p.summary}</Text>}
+              <Text type="supporting" as="p" hasTabularNumbers><time dateTime={p.dateIso}>{p.date}</time></Text>
+            </VStack>
+          </Card>
+          {upcoming.length > 0 && (
+            <VStack gap={3}>
+              <Heading level={2}>{m.t.nextMatches}</Heading>
+              {upcoming.map((t) => {
+                const n = t.next!;
+                return (
+                  <Card key={t.key} padding={5} variant="yellow">
+                    <VStack gap={1} hAlign="start">
+                      <Heading level={3}>{t.name}</Heading>
+                      <Text size="xl" weight="semibold" as="p" hasTabularNumbers><time dateTime={n.dateIso}>{n.when}{n.time && `, ${n.time}`}</time></Text>
+                      <Text as="p">{n.home} {m.t.vs} {n.away}</Text>
+                      {n.facts && <Text type="supporting" as="p">{n.facts}</Text>}
+                      <Link href={t.href} isStandalone>{m.t.teamMore}</Link>
+                    </VStack>
+                  </Card>
+                );
+              })}
+            </VStack>
+          )}
+          <VStack gap={3} hAlign="start">
+            {others.length > 0 && (
+              <>
+                <Heading level={2}>{m.t.moreNews}</Heading>
+                <List hasDividers edge="flush">
+                  {others.map((o) => (
+                    <ListItem key={o.id} href={o.href} label={o.title} description={<Text type="supporting" hasTabularNumbers><time dateTime={o.dateIso}>{o.date}</time></Text>} />
+                  ))}
+                </List>
+              </>
+            )}
+            <Link href={m.hrefs.news} isStandalone>{m.t.allPosts}</Link>
+          </VStack>
+        </VStack>
+      </Grid>
     </VStack>
   );
 }

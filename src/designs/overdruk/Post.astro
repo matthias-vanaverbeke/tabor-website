@@ -14,22 +14,25 @@ const { ctx, data, post } = Astro.props;
 const t = ctx.t;
 const view = postView(post, ctx.lang);
 const { Content } = await render(post);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
+const next = data.teams.filter((team) => team.next);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
   <header class="page-head">
     <div class="container">
       <h1>{view.title}</h1>
-      <p class="lead"><time datetime={view.dateIso}>{view.date}</time></p>
+      {view.summary && <p class="lead post__lead">{view.summary}</p>}
+      <p class="post__date small"><time datetime={view.dateIso}>{view.date}</time></p>
     </div>
   </header>
   <section class="page">
-    <div class="container">
+    <div class="container post">
       <article class="prose">
         {view.image && <div class="prose__photo pass-1 grain"><img src={view.image} alt="" width="1200" height="800" /></div>}
         {
           view.english ? (
-            view.english.map((p) => <p>{p}</p>)
+            <div>{view.english.map((p) => <p>{p}</p>)}</div>
           ) : (
             <>
               {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
@@ -41,6 +44,57 @@ const { Content } = await render(post);
         }
         <p class="prose__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
       </article>
+
+      <aside class="post__aside">
+        <section class="aside-block">
+          <h2 class="aside-block__head">{t.inBrief}</h2>
+          {view.summary && <p>{view.summary}</p>}
+          <p class="small muted"><time datetime={view.dateIso}>{view.date}</time></p>
+        </section>
+
+        {
+          next.length > 0 && (
+            <section class="aside-block">
+              <h2 class="aside-block__head">{t.nextMatches}</h2>
+              <ul class="aside-bills">
+                {next.map((team, i) => (
+                  <li class:list={['aside-bill grain', i === 0 ? 'pass-1' : 'pass-2']}>
+                    <p class="bill__label">
+                      <a href={ctx.href(team.key === 'first' ? 'first' : 'vets')}>{team.name}</a>
+                    </p>
+                    <p class="aside-bill__when figure">
+                      <time datetime={team.next!.kickoff}>
+                        {team.next!.weekday.slice(0, ctx.lang === 'nl' ? 2 : 3)}{' '}{team.next!.day}{' '}{team.next!.month}
+                        {team.next!.time && <>{' '}{team.next!.time}</>}
+                      </time>
+                    </p>
+                    <p class="aside-bill__teams">
+                      {team.next!.home}{' '}<span class="listing__vs">{t.vs}</span>{' '}{team.next!.away}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          more.length > 0 && (
+            <section class="aside-block">
+              <h2 class="aside-block__head">{t.moreNews}</h2>
+              <ul class="aside-news">
+                {more.map((p) => (
+                  <li>
+                    <a href={ctx.postHref(p.id)}>{p.title}</a>
+                    <time class="small muted" datetime={p.dateIso}>{p.date}</time>
+                  </li>
+                ))}
+              </ul>
+              <p><a class="small" href={ctx.href('news')}>{t.allPosts}</a></p>
+            </section>
+          )
+        }
+      </aside>
     </div>
   </section>
 </Layout>

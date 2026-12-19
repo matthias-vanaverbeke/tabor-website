@@ -6,6 +6,7 @@ import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { postView } from '../../lib/data';
 
+/** A post: the story at a reading measure, and beside it on a wide wall the small print of the bill: the gist, the next kick-offs on their yellow blocks, more news. */
 interface Props {
   ctx: Ctx;
   data: SiteData;
@@ -15,28 +16,87 @@ const { ctx, data, post } = Astro.props;
 const t = ctx.t;
 const view = postView(post, ctx.lang);
 const { Content } = await render(post);
+const upcoming = data.teams.filter((team) => team.next);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
   <PageHead title={view.title} line={view.date} />
   <section class="page">
-    <div class="container">
-      <article class="prose">
-        {view.image && <div class="frame frame--photo"><img src={view.image} alt="" width="1200" height="800" /></div>}
-        {
-          view.english ? (
-            view.english.map((p) => <p>{p}</p>)
-          ) : (
-            <>
-              {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
-              <div lang="nl">
-                <Content />
-              </div>
-            </>
-          )
-        }
+    <div class="container post">
+      <article class="post__main">
+        {view.summary && <p class="lead post__lead">{view.summary}</p>}
+        {view.image && <div class="frame frame--photo post__image"><img src={view.image} alt="" width="1200" height="800" /></div>}
+        <div class="prose">
+          {
+            view.english ? (
+              view.english.map((p) => <p>{p}</p>)
+            ) : (
+              <>
+                {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
+                <div lang="nl">
+                  <Content />
+                </div>
+              </>
+            )
+          }
+        </div>
         <p class="prose__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
       </article>
+
+      <aside class="post__side">
+        <section class="post__block">
+          <h2 class="post__label">{t.inBrief}</h2>
+          <time class="post__date" datetime={view.dateIso}>{view.date}</time>
+          {view.summary && <p class="post__gist">{view.summary}</p>}
+        </section>
+
+        {
+          upcoming.length > 0 && (
+            <section class="post__block">
+              <h2 class="post__label">{t.nextMatches}</h2>
+              <ul class="post__bills">
+                {upcoming.map((team) => {
+                  const m = team.next!;
+                  return (
+                    <li class="post__bill">
+                      <p class="post__team">
+                        <a href={ctx.href(team.key === 'first' ? 'first' : 'vets')}>{team.name}</a>
+                      </p>
+                      <p class="post__when">
+                        <time datetime={m.kickoff}>{m.long}</time>
+                        {m.time && <span class="post__hour display">{m.time}</span>}
+                      </p>
+                      <p class="post__sides">
+                        {m.home}{' '}<span class="bill__vs">{t.vs}</span>{' '}{m.away}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )
+        }
+
+        <section class="post__block">
+          {
+            more.length > 0 && (
+              <>
+                <h2 class="post__label">{t.moreNews}</h2>
+                <ul class="post__more">
+                  {more.map((p) => (
+                    <li>
+                      <a href={ctx.postHref(p.id)}>{p.title}</a>
+                      <time datetime={p.dateIso}>{p.date}</time>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          }
+          <p class="post__all"><a href={ctx.href('news')}>{t.allPosts}</a></p>
+        </section>
+      </aside>
     </div>
   </section>
 </Layout>

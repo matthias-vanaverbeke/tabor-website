@@ -238,6 +238,35 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 /* prose */
 .prose { max-width: 68ch; display: grid; gap: var(--space-md); line-height: 1.65; padding: var(--space-xl); }
 .prose__image { border-radius: var(--radius-card); }
+.prose__body > * { margin: 0; max-width: 65ch; }
+.prose__body > * + * { margin-top: var(--space-md); }
+.prose__body :where(ul, ol) { padding-left: var(--space-lg); display: grid; gap: var(--space-2xs); }
+.prose__body blockquote { padding-left: var(--space-md); border-left: 3px solid var(--color-accent-deep); color: var(--color-ink-2); }
+.page .prose__body :where(h2, h3, h4) { margin: var(--space-xl) 0 0; line-height: 1.2; letter-spacing: -0.01em; max-width: 40ch; }
+.page .prose__body h2 { font-size: var(--text-2xl); }
+.page .prose__body h3 { font-size: var(--text-xl); }
+.page .prose__body h4 { font-size: var(--text-lg); font-weight: 600; }
+.page .prose__body :where(h2, h3, h4) + * { margin-top: var(--space-xs); }
+.read__back { font-weight: 600; }
+
+/* a post: the article on card stock, beside it the brief, the next matches and more news */
+.read { display: grid; gap: var(--space-xl) var(--col-gap); align-items: start; }
+.read > .prose { max-width: none; min-width: 0; }
+.read__side { display: grid; gap: var(--space-lg); align-content: start; min-width: 0; }
+.read__block { display: grid; gap: var(--space-sm); }
+.read__brief { display: grid; gap: var(--space-xs); }
+.page .read__label { font-size: var(--text-lg); margin: 0; letter-spacing: -0.01em; }
+.read__match { display: grid; gap: var(--space-sm); }
+.read__match .ticket__when { font-size: var(--text-lg); }
+.read__match .ticket__teams { font-size: var(--text-md); }
+.read__side .posts { gap: 0; }
+.read__side .post h3 { font-size: var(--text-md); line-height: 1.3; margin: 0; }
+.page-head .post__date { font-weight: 600; }
+@media (max-width: 40rem) { .read > .prose { padding: var(--space-lg) var(--space-md); } }
+@media (min-width: 60.0625rem) {
+  .read { grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); }
+  .read__side { position: sticky; top: calc(var(--banner-height) + var(--space-lg)); }
+}
 .photo-sheet { margin: 0 0 var(--space-lg); }
 .photo-sheet__frame { aspect-ratio: 16 / 9; border-radius: var(--radius-stock); }
 

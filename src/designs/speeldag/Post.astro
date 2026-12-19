@@ -14,33 +14,87 @@ const { ctx, data, post } = Astro.props;
 const t = ctx.t;
 const view = postView(post, ctx.lang);
 const { Content } = await render(post);
+const upcoming = data.teams.filter((team) => team.next);
+const others = data.news.filter((p) => p.id !== view.id).slice(0, 3);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
   <header class="page-head">
     <div class="container">
       <h1>{view.title}</h1>
-      <p class="lead"><time datetime={view.dateIso}>{view.date}</time></p>
+      <p class="post__date mono"><time datetime={view.dateIso}>{view.date}</time></p>
+      {view.summary && <p class="lead post__lead">{view.summary}</p>}
     </div>
   </header>
   <section class="page">
-    <div class="container">
-    <article class="prose">
-      {view.image && <img src={view.image} alt="" width="1200" height="800" />}
-      {
-        view.english ? (
-          view.english.map((p) => <p>{p}</p>)
-        ) : (
-          <>
-            {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
-            <div lang="nl">
-              <Content />
-            </div>
-          </>
-        )
-      }
-      <p class="prose__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
-    </article>
+    <div class="container post">
+      <article class="prose post__body">
+        {view.image && <img src={view.image} alt="" width="1200" height="800" />}
+        {
+          view.english ? (
+            view.english.map((p) => <p>{p}</p>)
+          ) : (
+            <>
+              {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
+              <div lang="nl" class="prose__md">
+                <Content />
+              </div>
+            </>
+          )
+        }
+        <p class="prose__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
+      </article>
+
+      <aside class="post__aside">
+        <section class="side">
+          <h2 class="side__label">{t.inBrief}</h2>
+          <p class="side__date mono"><time datetime={view.dateIso}>{view.date}</time></p>
+          {view.summary && <p class="side__text">{view.summary}</p>}
+        </section>
+
+        {
+          upcoming.length > 0 && (
+            <section class="side">
+              <h2 class="side__label">{t.nextMatches}</h2>
+              <ul class="side__list">
+                {upcoming.map((team) => (
+                  <li class="side__match">
+                    <p class="side__team">
+                      <a href={ctx.href(team.key)}>{team.name}</a>
+                    </p>
+                    <p class="side__when mono">
+                      <time datetime={team.next!.kickoff}>
+                        {team.next!.weekday} {team.next!.day} {team.next!.month}
+                      </time>
+                      {team.next!.time && <span class="side__clock">{team.next!.time}</span>}
+                    </p>
+                    <p class="row__teams">
+                      {team.next!.home}{' '}<span class="row__vs">{t.vs}</span>{' '}{team.next!.away}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          others.length > 0 && (
+            <section class="side">
+              <h2 class="side__label">{t.moreNews}</h2>
+              <ul class="side__list">
+                {others.map((p) => (
+                  <li class="side__post">
+                    <a href={ctx.postHref(p.id)}>{p.title}</a>
+                    <time class="mono" datetime={p.dateIso}>{p.date}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <p class="side__all"><a href={ctx.href('news')}>{t.allPosts}</a></p>
+      </aside>
     </div>
   </section>
 </Layout>

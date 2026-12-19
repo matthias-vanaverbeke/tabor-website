@@ -242,6 +242,49 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 .prose { max-width: 65ch; line-height: 1.6; display: grid; gap: var(--space-md); font-size: var(--text-lg); }
 .prose .frame--photo { margin-bottom: var(--space-md); }
 .prose__back { margin-top: var(--space-lg); }
+/* the Markdown arrives inside one wrapper, so the grid gap never reaches its paragraphs: space them by flow */
+.prose > div > * { margin: 0; max-width: 65ch; }
+.prose > div > * + * { margin-top: var(--space-md); }
+.prose :where(ul, ol) { padding-left: var(--space-lg); }
+.prose li + li { margin-top: var(--space-2xs); }
+.prose blockquote { padding-left: var(--space-md); border-left: var(--rule-bar) solid var(--color-accent); color: var(--color-ink-2); }
+.prose hr { border: 0; border-top: var(--rule-hair) solid var(--color-ink); margin-block: var(--space-xl); }
+/* headings inside a story set in the slab, at the size of a team name, never at the bill head's */
+.page .prose > div > :where(h2, h3, h4) { font-family: var(--font-display-2); font-weight: 400; text-transform: uppercase; line-height: 1.15; letter-spacing: 0; max-width: 40ch; }
+.page .prose > div > h2 { font-size: var(--text-2xl); margin: var(--space-xl) 0 0; }
+.page .prose > div > h3 { font-size: var(--text-xl); margin: var(--space-xl) 0 0; }
+.page .prose > div > h4 { font-size: var(--text-lg); margin: var(--space-lg) 0 0; }
+.prose > div > :where(h2, h3, h4) + * { margin-top: var(--space-sm); }
+
+/* a post: the story at its measure, the small print of the bill beside it on a wide wall */
+.post { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl) var(--space-3xl); align-items: start; }
+.post__main { display: grid; gap: var(--space-xl); min-width: 0; }
+.post__main > .prose__back { margin-top: 0; }
+.post__lead { max-width: 52ch; font-size: var(--text-xl); line-height: 1.4; }
+.post__image { max-width: none; }
+.post__side { display: grid; gap: var(--space-xl); min-width: 0; }
+.post__block { display: grid; gap: var(--space-sm); align-content: start; border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md); }
+.page .post__label { font-size: var(--text-lg); margin: 0; }
+.post__date { font-weight: 600; color: var(--color-muted); font-size: var(--text-sm); }
+.post__gist { color: var(--color-ink-2); }
+.post__bills { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.post__bill { display: grid; gap: var(--space-xs); padding: var(--space-md); border: var(--rule-frame) solid var(--color-ink); background: var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 0 0 3px var(--color-accent), inset 0 0 0 4px var(--color-ink); }
+.post__team { font-weight: 600; font-size: var(--text-sm); }
+.post__team a { text-decoration-color: var(--color-ink); }
+.post__when { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs) var(--space-md); padding-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-ink); }
+.post__hour { font-size: var(--text-3xl); line-height: 0.9; }
+.post__sides { font: 400 var(--text-md)/1.2 var(--font-display-2); text-transform: uppercase; overflow-wrap: anywhere; }
+.post__bill .bill__vs { color: var(--color-ink-2); }
+.post__more { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-ink); }
+.post__more li { display: grid; gap: var(--space-3xs); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.post__more a { font: 400 var(--text-md)/1.2 var(--font-display-2); text-transform: uppercase; text-decoration: none; }
+.post__more a:hover { text-decoration: underline; text-decoration-color: var(--color-accent-deep); }
+.post__more time { font-size: var(--text-sm); color: var(--color-muted); }
+.post__all { font-weight: 600; }
+@media (min-width: 60rem) {
+  .post { grid-template-columns: minmax(0, 42rem) minmax(18rem, 1fr); }
+  .post__side { position: sticky; top: calc(var(--nav-h) + var(--rule-bar) + var(--space-lg)); }
+}
 .notice { margin-top: var(--space-2xl); padding: var(--space-2xl); display: grid; gap: var(--space-md); justify-items: start; }
 .notice__head { font-size: var(--text-display-s); max-width: 14ch; }
 .notice > .lead { max-width: 40ch; }

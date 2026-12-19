@@ -163,6 +163,7 @@ mark { background: var(--color-mark); color: var(--color-ink); padding: 0 0.2em;
 .cols { columns: 2 20rem; column-gap: var(--space-xl); column-rule: var(--rule-hair) solid var(--color-rule); text-align: justify; hyphens: auto; line-height: 1.65; }
 .cols p { max-width: none; margin-bottom: var(--space-md); }
 .cols img { border: var(--rule-hair) solid var(--color-rule); margin: var(--space-sm) 0; }
+.cols :where(h2, h3, h4) { font-size: var(--text-xl); margin: var(--space-lg) 0 var(--space-xs); text-align: left; break-after: avoid; }
 .dropcap > p:first-child::first-letter, .dropcap > div > p:first-child::first-letter { float: left; font: 700 3.4em/0.8 var(--font-display); padding-right: 0.08em; color: var(--color-ink); }
 .story__back { font-weight: 500; }
 

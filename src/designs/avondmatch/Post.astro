@@ -1,7 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
-import Head from './Head.astro';
+import Rows from './Rows.astro';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
 import { postView } from '../../lib/data';
@@ -15,13 +15,21 @@ const { ctx, data, post } = Astro.props;
 const t = ctx.t;
 const view = postView(post, ctx.lang);
 const { Content } = await render(post);
+const teams = data.teams.filter((team) => team.next);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
-  <Head title={view.title} line={view.date} />
+  <header class="page-head">
+    <div class="container post__head">
+      <h1>{view.title}</h1>
+      {view.summary && <p class="lead post__lead">{view.summary}</p>}
+      <p class="muted num"><time datetime={view.dateIso}>{view.date}</time></p>
+    </div>
+  </header>
   <section class="page">
-    <div class="container">
-      <article class="prose">
+    <div class="container post">
+      <article class="prose post__main">
         {
           view.image && (
             <div class="photo__frame photo__frame--post" data-slot="post" data-alt={view.title}>
@@ -31,18 +39,55 @@ const { Content } = await render(post);
         }
         {
           view.english ? (
-            view.english.map((p) => <p>{p}</p>)
+            <div class="post__body">{view.english.map((p) => <p>{p}</p>)}</div>
           ) : (
             <>
               {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
-              <div lang="nl">
+              <div class="post__body" lang="nl">
                 <Content />
               </div>
             </>
           )
         }
-        <p><a href={ctx.href('news')}>{t.backToNews}</a></p>
+        <p class="post__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
       </article>
+
+      <aside class="post__side well">
+        <section class="post__block">
+          <h2>{t.inBrief}</h2>
+          {view.summary && <p>{view.summary}</p>}
+          <p class="muted num"><time datetime={view.dateIso}>{view.date}</time></p>
+        </section>
+        {
+          teams.length > 0 && (
+            <section class="post__block">
+              <h2>{t.nextMatches}</h2>
+              {teams.map((team) => (
+                <div class="post__team">
+                  <h3><a href={ctx.href(team.key)}>{team.name}</a></h3>
+                  <Rows ctx={ctx} matches={[team.next!]} />
+                </div>
+              ))}
+            </section>
+          )
+        }
+        <section class="post__block">
+          {more.length > 0 && <h2>{t.moreNews}</h2>}
+          {
+            more.length > 0 && (
+              <ul class="rows">
+                {more.map((p) => (
+                  <li class="row">
+                    <p class="row__teams"><a href={ctx.postHref(p.id)}>{p.title}</a></p>
+                    <p class="row__facts num"><time datetime={p.dateIso}>{p.date}</time></p>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <p><a href={ctx.href('news')}>{t.allPosts}</a></p>
+        </section>
+      </aside>
     </div>
   </section>
 </Layout>
