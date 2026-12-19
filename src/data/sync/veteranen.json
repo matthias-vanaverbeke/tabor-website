@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T09:03:38.480Z",
+  "updated": "2026-12-19T07:41:07.015Z",
   "fixtures": [
     {
       "date": "2026-09-04",
@@ -234,6 +234,16 @@
       "points": 31
     },
     {
+      "team": "SC.Out-Hoegaarden",
+      "played": 12,
+      "won": 8,
+      "drawn": 3,
+      "lost": 1,
+      "goalsFor": 42,
+      "goalsAgainst": 14,
+      "points": 27
+    },
+    {
       "team": "Korbeek Sp.",
       "played": 10,
       "won": 8,
@@ -241,16 +251,6 @@
       "lost": 2,
       "goalsFor": 34,
       "goalsAgainst": 10,
-      "points": 24
-    },
-    {
-      "team": "SC.Out-Hoegaarden",
-      "played": 11,
-      "won": 7,
-      "drawn": 3,
-      "lost": 1,
-      "goalsFor": 34,
-      "goalsAgainst": 13,
       "points": 24
     },
     {
@@ -325,12 +325,12 @@
     },
     {
       "team": "VC.Bertem-Leefdaal A",
-      "played": 10,
+      "played": 11,
       "won": 1,
       "drawn": 1,
-      "lost": 8,
-      "goalsFor": 13,
-      "goalsAgainst": 41,
+      "lost": 9,
+      "goalsFor": 14,
+      "goalsAgainst": 49,
       "points": 4
     },
     {
