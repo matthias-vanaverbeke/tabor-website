@@ -21,7 +21,6 @@ const k = data.contact;
       <div class="sign__place">
         <address>{k.addressLines.map((l) => <span>{l}</span>)}</address>
         <p>{t.clubGroundLine}</p>
-        {k.mapLink && <a class="btn btn--paper" href={k.mapLink}>{t.openMaps}</a>}
       </div>
       {k.mapEmbed && (
         <div class="sign__map">

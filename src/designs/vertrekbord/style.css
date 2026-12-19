@@ -42,8 +42,6 @@ b { font-weight: 800; }
 .btn:hover { background: var(--color-ink); color: var(--color-paper); }
 .btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .btn--primary:hover { background: var(--color-accent-deep); color: var(--color-accent-ink); }
-.btn--paper { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
-.btn--paper:hover { background: var(--color-accent-2); color: var(--color-ink); }
 .btn:active { background: var(--color-ink-2); color: var(--color-paper); }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .btn:disabled, .btn[aria-disabled="true"] { color: var(--color-muted); border-color: var(--color-muted); background: transparent; cursor: not-allowed; }
