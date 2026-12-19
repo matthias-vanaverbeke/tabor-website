@@ -21,7 +21,8 @@ const coming = data.teams.filter((team) => team.next);
 ---
 
 <Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
-  <Head title={view.title} line={view.summary || undefined}>
+  <Head title={view.title}>
+    {view.summary && <p class="lead post__lead">{view.summary}</p>}
     <p class="post__date"><time datetime={view.dateIso}>{view.date}</time></p>
   </Head>
   <section class="page">

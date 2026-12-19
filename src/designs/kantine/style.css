@@ -304,3 +304,6 @@ mark { background: color-mix(in oklab, var(--color-accent) 70%, transparent); co
 @media (max-width: 60rem) { .spot { min-height: 0; } }
 @media (max-width: 60rem) { .spot__grid--image { grid-template-columns: minmax(0, 1fr); } .spot__image { max-width: 36rem; } }
 @media (max-width: 40rem) { .spot__grid { grid-template-columns: minmax(0, 1fr); } .spot__ticket { justify-self: start; } }
+/* The summary is the lead under the title on one column; with the side column it sits there only, under In brief. */
+@media (min-width: 60.0625rem) { .post__lead { display: none; } }
+@media (max-width: 60rem) { .read__brief { display: none; } }

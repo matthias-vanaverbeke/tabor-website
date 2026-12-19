@@ -321,3 +321,6 @@ a:hover { text-decoration-color: var(--color-accent-deep); text-decoration-thick
 .spot .lead { max-width: 52ch; }
 .spot__image { background: var(--color-paper-2); box-shadow: inset 0 0 0 3px var(--color-paper-2), inset 0 0 0 4px var(--color-ink); }
 @media (max-width: 60rem) { .spot { min-height: 0; } .spot__grid--image { grid-template-columns: minmax(0, 1fr); } .spot__day { min-width: 4.5rem; } }
+/* The summary is the lead under the title on one column; with the side column it sits there only, under In brief. */
+@media (min-width: 60rem) { .post__lead { display: none; } }
+@media (max-width: 59.99rem) { .post__brief { display: none; } }

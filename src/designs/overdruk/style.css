@@ -333,3 +333,6 @@ main > section, .hero { isolation: isolate; }
 .close__links a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--color-accent); }
 .close__line { margin-top: var(--space-xl); color: color-mix(in oklab, var(--color-paper) 72%, var(--color-ink)); }
 .close :focus-visible { outline-color: var(--color-accent); }
+/* The summary is the lead under the title on one column; with the side column it sits there only, under In brief. */
+@media (min-width: 60rem) { .post__lead { display: none; } }
+@media (max-width: 59.99rem) { .post__brief { display: none; } }

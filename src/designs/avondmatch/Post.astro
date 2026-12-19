@@ -53,7 +53,7 @@ const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
       </article>
 
       <aside class="post__side well">
-        <section class="post__block">
+        <section class="post__block post__brief">
           <h2>{t.inBrief}</h2>
           {view.summary && <p>{view.summary}</p>}
           <p class="muted num"><time datetime={view.dateIso}>{view.date}</time></p>

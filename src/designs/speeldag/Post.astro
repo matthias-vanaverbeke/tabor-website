@@ -46,7 +46,7 @@ const others = data.news.filter((p) => p.id !== view.id).slice(0, 3);
       </article>
 
       <aside class="post__aside">
-        <section class="side">
+        <section class="side post__brief">
           <h2 class="side__label">{t.inBrief}</h2>
           <p class="side__date mono"><time datetime={view.dateIso}>{view.date}</time></p>
           {view.summary && <p class="side__text">{view.summary}</p>}
