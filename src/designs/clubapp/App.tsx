@@ -117,9 +117,9 @@ function Hero({ m }: { m: Model }) {
 function TeamMatches({ m, team }: { m: Model; team: TeamModel }) {
   const { last, next } = team;
   return (
-    <VStack gap={3} hAlign="start">
+    <VStack gap={3} hAlign="start" height="100%">
       <Heading level={2}>{team.name}</Heading>
-      <Grid columns={{ minWidth: 200, max: 2 }} gap={4} align="stretch" width="100%">
+      <Grid className="club-team__tiles" columns={{ minWidth: 200, max: 2 }} gap={4} align="stretch" width="100%">
         <Card padding={5} variant="muted">
           <VStack gap={1}>
             <Heading level={3}>{m.t.lastResult}</Heading>
