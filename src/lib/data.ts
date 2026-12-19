@@ -333,14 +333,17 @@ async function build(lang: Lang): Promise<SiteData> {
     .map((s) => ({ name: s.data.name, href: s.data.url || null, logo: s.data.logo ? url(s.data.logo) : null }));
 
   const addressFlat = site.address.replace(/\s+/g, ' ').trim();
+  // The pin can sit on the pitch itself; the address alone lands Google on the street side.
+  const pin = ((site as { mapPin?: string }).mapPin ?? '').replace(/\s+/g, '');
+  const mapQuery = pin || addressFlat;
   const contact: ContactView = {
     email: site.email,
     phone: site.phone,
     address: site.address,
     addressLines: site.address.split('\n').map((l) => l.trim()).filter(Boolean),
     addressFlat,
-    mapEmbed: addressFlat ? `https://www.google.com/maps?q=${encodeURIComponent(addressFlat)}&output=embed` : '',
-    mapLink: addressFlat ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressFlat)}` : '',
+    mapEmbed: mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=17&output=embed` : '',
+    mapLink: mapQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}` : '',
     facebook: site.facebook,
     instagram: site.instagram,
   };

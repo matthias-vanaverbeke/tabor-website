@@ -114,6 +114,7 @@ content:
       - { name: descriptionEn, label: Korte beschrijving in het Engels, type: text }
       - { name: email, label: E-mailadres, type: string }
       - { name: address, label: Adres terrein, type: text }
+      - { name: mapPin, label: "Locatie terrein op de kaart (breedte,lengte, bv. 50.867123,4.663364; leeg = het adres)", type: string }
       - { name: phone, label: Telefoon, type: string }
       - { name: facebook, label: Facebook-link, type: string }
       - { name: instagram, label: Instagram-link, type: string }
