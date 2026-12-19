@@ -21,6 +21,7 @@ const { Content } = await render(post);
   <Head title={view.title} line={view.date} />
   <section class="page">
     <div class="container">
+      {view.summary && <p class="deck story__deck">{view.summary}</p>}
       {
         view.image && (
           <figure class="photo photo--wide">

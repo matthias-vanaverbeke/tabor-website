@@ -166,6 +166,9 @@ mark { background: var(--color-mark); color: var(--color-ink); padding: 0 0.2em;
 .cols :where(h2, h3, h4) { font-size: var(--text-xl); margin: var(--space-lg) 0 var(--space-xs); text-align: left; break-after: avoid; }
 .dropcap > p:first-child::first-letter, .dropcap > div > p:first-child::first-letter { float: left; font: 700 3.4em/0.8 var(--font-display); padding-right: 0.08em; color: var(--color-ink); }
 .story__back { font-weight: 500; }
+/* The summary opens the article as a standfirst, across both columns. */
+.story__deck { font-size: var(--text-xl); line-height: 1.4; max-width: 52ch; font-weight: 500; margin-bottom: var(--space-xl); }
+@media (max-width: 40rem) { .story__deck { font-size: var(--text-lg); } }
 
 /* the team: the presentation, then the listings beside the box score */
 .present { display: grid; gap: var(--space-sm); padding-bottom: var(--space-xl); }
