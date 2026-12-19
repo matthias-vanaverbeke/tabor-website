@@ -1,0 +1,41 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView, TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+/** The two teams as lines on a status board: the square, the name, where it stands, the last result, the way in. */
+interface Props {
+  ctx: Ctx;
+  teams: TeamView[];
+}
+const { ctx, teams } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const scoreLine = (m: MatchView) => `${m.home} ${m.homeGoals}–${m.awayGoals} ${m.away}`;
+---
+
+<ul class="lines">
+  {
+    teams.map((team) => (
+      <li class="lines__row">
+        <h3 class="lines__name">
+          <span class:list={['line line--big', `line--${team.key}`]} aria-hidden="true" />
+          {team.name}
+        </h3>
+        <dl class="lines__facts">
+          {team.standing && (
+            <div>
+              <dt>{c.standing}</dt>
+              <dd>{team.standing}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{t.lastResult}</dt>
+            <dd>{team.last ? scoreLine(team.last) : t.noLast}</dd>
+          </div>
+        </dl>
+        <a class="btn btn--secondary" href={ctx.href(team.key)}>{t.teamMore}</a>
+      </li>
+    ))
+  }
+</ul>

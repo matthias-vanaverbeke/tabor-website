@@ -1,0 +1,90 @@
+---
+import Layout from './Layout.astro';
+import Board from './Board.astro';
+import Ranking from './Ranking.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData, TeamView } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  team: TeamView;
+}
+const { ctx, data, team } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const facts = [
+  { label: c.standing, value: team.standing },
+  { label: t.trainer, value: team.trainer },
+  { label: c.playersLabel, value: team.count > 0 ? `${team.count}` : '' },
+].filter((f) => f.value);
+---
+
+<Layout ctx={ctx} data={data} title={team.name} description={team.intro || undefined}>
+  <header class="page-head">
+    <div class="container team-head">
+      <div class="team-head__text">
+        <h1><span class:list={['line line--huge', `line--${team.key}`]} aria-hidden="true" />{team.name}</h1>
+        {team.competition && <p class="lead">{team.competition}</p>}
+        {team.intro && <p class="team-head__intro">{team.intro}</p>}
+        {facts.length > 0 && (
+          <dl class="particulars">
+            {facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      {team.photo ? (
+        <img class="photo team-head__photo" src={team.photo} alt={`${t.teamPhoto} ${team.name}`} width="1600" height="1200" sizes="(min-width: 60rem) 58vw, 100vw" fetchpriority="high" />
+      ) : (
+        <p class="team-head__soon">{t.teamPhotoSoon}</p>
+      )}
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="container">
+      <h2>{t.calendar}</h2>
+      {team.upcoming.length > 0 ? <Board ctx={ctx} matches={team.upcoming} caption={t.calendar} /> : <p class="empty">{t.noFixtures}</p>}
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container split">
+      <div>
+        <h2>{t.results}</h2>
+        {team.results.length > 0 ? <Board ctx={ctx} matches={team.results} caption={t.results} results /> : <p class="empty">{t.noResults}</p>}
+      </div>
+      <div>
+        <h2>{t.ranking}</h2>
+        <Ranking ctx={ctx} team={team} />
+        <p><a href={team.rbfa}>{t.rbfaButton}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect sect--last">
+    <div class="container">
+      <h2>{t.squad}</h2>
+      {team.groups.length === 0 && <p class="empty">{c.noSquad}</p>}
+      {team.groups.map((group) => (
+        <div class="squad">
+          <h3>{group.title}</h3>
+          <ul>
+            {group.players.map((p) => (
+              <li>
+                {p.photo && <img src={p.photo} alt="" width="40" height="40" loading="lazy" />}
+                <span>{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>

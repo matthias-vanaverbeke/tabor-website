@@ -1,0 +1,29 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+---
+
+{data.sponsors.length === 0 && <p class="empty">{ctx.t.noSponsors}</p>}
+{
+  data.sponsors.length > 0 && (
+    <ul class="logos">
+      {data.sponsors.map((s) => (
+        <li>
+          {s.href ? (
+            <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="280" height="100" loading="lazy" /> : s.name}</a>
+          ) : s.logo ? (
+            <img src={s.logo} alt={s.name} width="280" height="100" loading="lazy" />
+          ) : (
+            <span>{s.name}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

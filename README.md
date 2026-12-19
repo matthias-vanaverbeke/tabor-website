@@ -10,7 +10,7 @@ Astro site for the club, deployed to GitHub Pages and edited through [Pages CMS]
 
 ## Designs
 
-The site currently ships seven complete designs so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
+The site currently ships nine complete designs so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
 
 | Prefix | Name | Built with |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ The site currently ships seven complete designs so the club can pick one. The ro
 | `/clubapp/` | Clubapp | Astryx (Meta's design system), theme Butter |
 | `/affiche/` | Affiche | Hallmark theme Broadside |
 | `/overdruk/` | Overdruk | Hallmark theme Overprint |
+| `/programma/` | Programma | Hallmark theme Werkstatt |
+| `/vertrekbord/` | Vertrekbord | Hallmark theme Wayfind |
 
 How it fits together:
 

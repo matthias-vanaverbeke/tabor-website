@@ -1,0 +1,86 @@
+---
+import '@fontsource-variable/chivo-mono/wght.css';
+import './style.css';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  title?: string;
+  description?: string;
+}
+const { ctx, data, title, description } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+const k = data.contact;
+const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagline}`;
+---
+
+<!doctype html>
+<html lang={ctx.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? data.description} />
+    <link rel="icon" type="image/png" href={ctx.chooser.replace(/en\/$/, '') + 'icon-fc-tabor.png'} />
+    <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+    <header class="strip">
+      <div class="container strip__row">
+        <a class="brand" href={ctx.home}>
+          <img src={data.logo} alt="" width="32" height="39" />
+          <span>{data.name}</span>
+        </a>
+        <nav class="strip__nav" aria-label={t.menu}>
+          {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+          <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+        </nav>
+        <a class="strip__join" href={ctx.href('contact')}>{t.joinUs}</a>
+        <details class="strip__menu">
+          <summary>{c.menu}</summary>
+          <nav aria-label={t.menu}>
+            {ctx.nav.map((item) => <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
+            <a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="foot__statement">{c.statement}</p>
+        <ul class="foot__links">
+          {ctx.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}
+          {k.facebook && <li><a href={k.facebook}>Facebook</a></li>}
+          {k.instagram && <li><a href={k.instagram}>Instagram</a></li>}
+          <li><a href={ctx.other.href} lang={ctx.other.lang} hreflang={ctx.other.lang}>{ctx.other.label}</a></li>
+          <li><a href={ctx.chooser}>{c.designs}</a></li>
+        </ul>
+        <p class="foot__line">
+          © {ctx.year} {data.name}. {k.addressLines.join(', ')}.{' '}
+          {k.email && <a href={`mailto:${k.email}`}>{k.email}</a>}
+        </p>
+      </div>
+    </footer>
+    <script is:inline define:vars={{ words: { day: c.day, days: c.days, today: c.today } }}>
+      // The page is built once a night; this keeps the days to go right in between.
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      document.querySelectorAll('[data-until]').forEach((el) => {
+        const n = Math.round((Date.parse(el.dataset.until) - today) / 86400000);
+        el.textContent = n < 0 ? '–' : n === 0 ? words.today : `${n} ${n === 1 ? words.day : words.days}`;
+      });
+    </script>
+  </body>
+</html>

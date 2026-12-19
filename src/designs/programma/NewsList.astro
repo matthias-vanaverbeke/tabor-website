@@ -1,0 +1,32 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { PostView } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  posts: PostView[];
+  level?: 'h2' | 'h3';
+  /** The first sentence of each summary only, for the front. */
+  brief?: boolean;
+}
+const { ctx, posts, level: H = 'h3', brief = false } = Astro.props;
+const line = (s: string) => (brief ? (s.match(/^.+?[.?!](?=\s|$)/s)?.[0] ?? s) : s);
+---
+
+{posts.length === 0 && <p class="empty">{ctx.t.noNews}</p>}
+{
+  posts.length > 0 && (
+    <ul class="news">
+      {posts.map((post) => (
+        <li class:list={['news__row', { 'news__row--image': post.image }]}>
+          <time class="label" datetime={post.dateIso}>{post.date}</time>
+          <div>
+            <H class="news__title"><a href={ctx.postHref(post.id)}>{post.title}</a></H>
+            {post.summary && <p>{line(post.summary)}</p>}
+          </div>
+          {post.image && <img class="mono" src={post.image} alt="" width="400" height="300" loading="lazy" />}
+        </li>
+      ))}
+    </ul>
+  )
+}

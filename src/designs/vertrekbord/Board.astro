@@ -1,0 +1,53 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import { copy, daysText, shortDay } from './copy';
+
+/** The departure board: upcoming matches with their kick-off in amber, or results with their score, one row each. Lives on the ink band. */
+interface Props {
+  ctx: Ctx;
+  matches: MatchView[];
+  caption: string;
+  /** Show the line square and the team's name. */
+  teams?: boolean;
+  /** Rows shown under "all"; the rest appears once a team is picked. */
+  limit?: number;
+  /** Scores instead of kick-off times. */
+  results?: boolean;
+}
+const { ctx, matches, caption, teams = false, limit = Infinity, results = false } = Astro.props;
+const c = copy[ctx.lang];
+---
+
+<table class:list={['board', { 'board--teams': teams, 'board--results': results }]}>
+  <caption class="visually-hidden">{caption}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{c.date}</th>
+      <th scope="col">{results ? c.score : c.kickoff}</th>
+      {teams && <th scope="col">{c.team}</th>}
+      <th scope="col">{c.opponent}</th>
+      <th scope="col">{c.where}</th>
+      {!results && <th scope="col" class="board__until">{c.until}</th>}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      matches.map((m, i) => (
+        <tr data-team={m.teamKey} data-extra={i >= limit ? '' : undefined}>
+          <td class="board__date"><time datetime={m.dateIso}>{shortDay(ctx.lang, m)}</time></td>
+          <td class="board__figure">{results ? `${m.goalsFor}–${m.goalsAgainst}` : m.time || '–'}</td>
+          {teams && (
+            <td class="board__team">
+              <span class:list={['line', `line--${m.teamKey}`]} aria-hidden="true" />
+              {m.team}
+            </td>
+          )}
+          <td class="board__opp">{m.opponent}</td>
+          <td class="board__where"><span class:list={['tag', { 'tag--home': m.atHome }]}>{m.atHome ? c.home : c.away}</span></td>
+          {!results && <td class="board__until" data-until={m.dateIso}>{daysText(ctx.lang, m.dateIso)}</td>}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

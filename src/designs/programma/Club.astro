@@ -1,0 +1,58 @@
+---
+import Layout from './Layout.astro';
+import TeamCells from './TeamCells.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const club = data.club;
+const k = data.contact;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.club} description={data.description}>
+  <header class="page-head">
+    <div class="container"><h1>{t.nav.club}</h1></div>
+  </header>
+  <div class="container page">
+    {club.photo && <img class="page__photo page__photo--wide mono" src={club.photo} alt={t.heroAlt} width="1561" height="469" />}
+    <div class="page__row">
+      <h2>{t.aboutClub}</h2>
+      <div class="prose prose--large">{club.paragraphs.map((p) => <p>{p}</p>)}</div>
+    </div>
+    {
+      club.facts.length > 0 && (
+        <div class="page__row">
+          <h2>{t.clubFacts}</h2>
+          <dl class="facts">{club.facts.map((f) => <div><dt class="label">{f.label}</dt><dd class="figure">{f.value}</dd></div>)}</dl>
+        </div>
+      )
+    }
+    <section>
+      <h2>{t.clubTeams}</h2>
+      <TeamCells ctx={ctx} data={data} />
+    </section>
+    <div class="page__row">
+      <h2>{t.ground}</h2>
+      {
+        k.addressLines.length > 0 ? (
+          <div class="prose prose--large">
+            <p>{t.clubGroundLine}</p>
+            <address>{k.addressLines.map((l) => <span>{l}</span>)}</address>
+            {k.mapLink && <p><a href={k.mapLink}>{t.openMaps}</a></p>}
+          </div>
+        ) : (
+          <p class="empty">{t.addressSoon}</p>
+        )
+      }
+    </div>
+    <div class="page__row">
+      <h2>{t.clubJoin}</h2>
+      <p><a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a></p>
+    </div>
+  </div>
+</Layout>

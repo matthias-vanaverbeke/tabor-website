@@ -1,0 +1,81 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView, SiteData } from '../../lib/data';
+import { code, copy } from './copy';
+
+/** The season sheet: a row a week, a column a team. A home match fills its cell with the team's primary, an away match leaves it open, a club event runs in red across both columns. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  weeks?: number;
+}
+const { ctx, data, weeks = 6 } = Astro.props;
+const c = copy[ctx.lang];
+const monday = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+const span = (days: { day: string; month: string }[]) => {
+  const a = days[0];
+  const b = days[days.length - 1];
+  return { days: a.day === b.day ? a.day : `${a.day}–${b.day}`, month: a.month === b.month ? a.month : `${a.month}–${b.month}` };
+};
+const groups = new Map<string, MatchView[]>();
+for (const m of data.upcoming) {
+  const key = monday(m.dateIso);
+  groups.set(key, [...(groups.get(key) ?? []), m]);
+}
+const rows = [...groups].slice(0, weeks).map(([key, matches]) => ({ key, matches, ...span(matches) }));
+const s = data.spotlight;
+const eventKey = s && monday(s.startIso);
+const eventSpan = s && span(s.days);
+/** The event goes above the first week after its own, so it closes the weekend it falls in. */
+const eventAt = eventKey ? rows.findIndex((r) => r.key > eventKey) : -1;
+---
+
+<div class="sheet">
+  <table>
+    <caption class="visually-hidden">{ctx.t.calendar}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{c.week}</th>
+        {data.teams.map((team) => <th scope="col" class={code[team.key]}><a class="sheet__name" href={ctx.href(team.key)}>{team.name}</a></th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row, i) => (
+        <>
+          {s && eventSpan && i === eventAt && (
+            <tr>
+              <th scope="row" class="sheet__week"><span class="figure">{eventSpan.days}</span>{' '}<span>{eventSpan.month}</span></th>
+              <td class="sheet__cell is-club" colspan="2">
+                <span class="sheet__opp">{s.title}</span>{' '}
+                <span class="sheet__when">{s.when}</span>
+              </td>
+            </tr>
+          )}
+          <tr>
+            <th scope="row" class="sheet__week"><span class="figure">{row.days}</span>{' '}<span>{row.month}</span></th>
+            {data.teams.map((team) => {
+              const mine = row.matches.filter((m) => m.teamKey === team.key);
+              return mine.length === 0 ? (
+                <td class="sheet__cell sheet__cell--none"><span class="visually-hidden">{c.noMatch}</span></td>
+              ) : (
+                <td class:list={['sheet__cell', { [code[team.key]]: mine.some((m) => m.atHome) }]}>
+                  {mine.map((m) => (
+                    <span class="sheet__match">
+                      <span class="sheet__team">{team.name}</span>{' '}
+                      <span class="sheet__opp">{m.opponent}</span>{' '}
+                      <span class="sheet__when"><time datetime={m.kickoff}>{m.weekday} {m.day} {m.month}{m.time && `, ${m.time}`}</time>, {m.atHome ? c.home : c.away}</span>
+                    </span>
+                  ))}
+                </td>
+              );
+            })}
+          </tr>
+        </>
+      ))}
+    </tbody>
+  </table>
+</div>

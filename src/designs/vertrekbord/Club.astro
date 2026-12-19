@@ -1,0 +1,66 @@
+---
+import Layout from './Layout.astro';
+import Lines from './Lines.astro';
+import Where from './Where.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const club = data.club;
+---
+
+<Layout ctx={ctx} data={data} title={t.nav.club} description={data.description}>
+  <header class="page-head">
+    <div class="container">
+      <h1>{t.nav.club}</h1>
+      <p class="lead">{data.description}</p>
+    </div>
+  </header>
+
+  <section class="page">
+    <div class="container stack">
+      <div class:list={['about', { 'about--solo': !club.photo }]}>
+        <div class="about__text">
+          <h2>{t.aboutClub}</h2>
+          {club.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        {club.photo && <img class="photo about__photo" src={club.photo} alt={t.heroAlt} width="1600" height="1200" sizes="(min-width: 60rem) 50vw, 100vw" />}
+      </div>
+
+      {
+        club.facts.length > 0 && (
+          <div>
+            <h2>{t.clubFacts}</h2>
+            <dl class="particulars">
+              {club.facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )
+      }
+
+      <div>
+        <h2>{t.clubTeams}</h2>
+        <Lines ctx={ctx} teams={data.teams} />
+      </div>
+
+      <div>
+        <Where ctx={ctx} data={data} />
+      </div>
+
+      <div class="join">
+        <h2>{t.clubJoin}</h2>
+        <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

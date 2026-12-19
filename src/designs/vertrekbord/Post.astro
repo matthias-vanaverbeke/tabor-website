@@ -1,0 +1,95 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { postView } from '../../lib/data';
+import { shortDay } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  post: CollectionEntry<'news'>;
+}
+const { ctx, data, post } = Astro.props;
+const t = ctx.t;
+const view = postView(post, ctx.lang);
+const { Content } = await render(post);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
+const next = data.teams.filter((team) => team.next);
+---
+
+<Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
+  <header class="page-head">
+    <div class="container">
+      <h1 class="page-head__long">{view.title}</h1>
+      {view.summary && <p class="lead post__lead">{view.summary}</p>}
+      <p class="small"><time datetime={view.dateIso}>{view.date}</time></p>
+    </div>
+  </header>
+  <section class="page">
+    <div class="container post">
+      <article class="prose">
+        {view.image && <img class="photo" src={view.image} alt="" width="1200" height="800" />}
+        {
+          view.english ? (
+            <div class="prose__body">{view.english.map((p) => <p>{p}</p>)}</div>
+          ) : (
+            <>
+              {ctx.lang === 'en' && <p class="muted">{t.onlyDutch}</p>}
+              <div class="prose__body" lang="nl">
+                <Content />
+              </div>
+            </>
+          )
+        }
+        <p class="prose__back"><a href={ctx.href('news')}>{t.backToNews}</a></p>
+      </article>
+
+      <aside class="post__aside">
+        {
+          view.summary && (
+            <section class="post__brief">
+              <h2>{t.inBrief}</h2>
+              <p>{view.summary}</p>
+            </section>
+          )
+        }
+
+        {
+          next.length > 0 && (
+            <section>
+              <h2>{t.nextMatches}</h2>
+              <ul class="mini">
+                {next.map((team) => (
+                  <li>
+                    <p class="mini__team"><span class:list={['line', `line--${team.key}`]} aria-hidden="true" /><a href={ctx.href(team.key)}>{team.name}</a></p>
+                    <p class="mini__when"><time datetime={team.next!.kickoff}>{shortDay(ctx.lang, team.next!)}{team.next!.time && <>{' '}{team.next!.time}</>}</time></p>
+                    <p>{team.next!.home}{' '}{t.vs}{' '}{team.next!.away}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          more.length > 0 && (
+            <section>
+              <h2>{t.moreNews}</h2>
+              <ul class="more">
+                {more.map((p) => (
+                  <li>
+                    <a href={ctx.postHref(p.id)}>{p.title}</a>
+                    <time class="small" datetime={p.dateIso}>{p.date}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <p><a href={ctx.href('news')}>{t.allPosts}</a></p>
+      </aside>
+    </div>
+  </section>
+</Layout>

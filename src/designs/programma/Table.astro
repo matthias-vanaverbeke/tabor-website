@@ -1,0 +1,46 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { MatchView } from '../../lib/data';
+import { code, copy } from './copy';
+
+/** One team's matches as a ruled table; the home matches carry the team's primary. */
+interface Props {
+  ctx: Ctx;
+  matches: MatchView[];
+  empty: string;
+  caption: string;
+  played?: boolean;
+}
+const { ctx, matches, empty, caption, played = false } = Astro.props;
+const c = copy[ctx.lang];
+const t = ctx.t;
+---
+
+{matches.length === 0 && <p class="empty">{empty}</p>}
+{
+  matches.length > 0 && (
+    <table class="list">
+      <caption class="visually-hidden">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{c.date}</th>
+          <th scope="col">{c.opponent}</th>
+          <th scope="col">{c.where}</th>
+          {played && <th scope="col"><span class="visually-hidden">{t.results}</span></th>}
+          <th scope="col" class="num">{played ? c.score : c.kickoff}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {matches.map((m) => (
+          <tr>
+            <td class="list__date"><time datetime={m.kickoff}>{`${m.weekday.slice(0, ctx.lang === 'nl' ? 2 : 3)} ${m.day} ${m.month}`}</time></td>
+            <td class="list__opp">{m.opponent}</td>
+            <td><span class:list={['tag', { [code[m.teamKey]]: m.atHome }]}>{m.atHome ? c.homeCap : c.awayCap}</span></td>
+            {played && <td>{m.result && <abbr title={t.rankCols[m.result][1]}>{t.rankCols[m.result][0]}</abbr>}</td>}
+            <td class="num figure list__fig">{m.played ? `${m.homeGoals}–${m.awayGoals}` : m.time}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

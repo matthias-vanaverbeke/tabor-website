@@ -1,0 +1,69 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { postView } from '../../lib/data';
+import { code } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+  post: CollectionEntry<'news'>;
+}
+const { ctx, data, post } = Astro.props;
+const t = ctx.t;
+const view = postView(post, ctx.lang);
+const { Content } = await render(post);
+const more = data.news.filter((p) => p.id !== view.id).slice(0, 3);
+---
+
+<Layout ctx={ctx} data={data} title={view.title} description={view.summary || undefined}>
+  <header class="page-head page-head--post">
+    <div class="container">
+      <h1>{view.title}</h1>
+      {view.summary && <p class="lead post__lead">{view.summary}</p>}
+      <p class="label"><time datetime={view.dateIso}>{view.date}</time></p>
+    </div>
+  </header>
+  <div class="container page post">
+    <article>
+      {view.image && <img class="post__image mono" src={view.image} alt="" width="1200" height="800" />}
+      {ctx.lang === 'en' && !view.english && <p class="empty">{t.onlyDutch}</p>}
+      {
+        view.english ? (
+          <div class="prose">{view.english.map((p) => <p>{p}</p>)}</div>
+        ) : (
+          <div class="prose" lang="nl"><Content /></div>
+        )
+      }
+      <p class="page__more"><a href={ctx.href('news')}>{t.backToNews}</a></p>
+    </article>
+    <aside class="side">
+      {view.summary && (
+        <section class="side__cell side__brief">
+          <h2>{t.inBrief}</h2>
+          <p>{view.summary}</p>
+        </section>
+      )}
+      {data.nextPerTeam.map((m) => (
+        <section class:list={['side__cell', code[m.teamKey]]}>
+          <h2><a href={ctx.href(m.teamKey)}>{m.team}</a></h2>
+          <p class="figure"><time datetime={m.kickoff}>{`${m.day} ${m.month}${m.time && `, ${m.time}`}`}</time></p>
+          <p>{m.home} {t.vs} {m.away}</p>
+        </section>
+      ))}
+      <section class="side__cell">
+        {more.length > 0 && (
+          <>
+            <h2>{t.moreNews}</h2>
+            <ul>
+              {more.map((p) => <li><a href={ctx.postHref(p.id)}>{p.title}</a><time class="label" datetime={p.dateIso}>{p.date}</time></li>)}
+            </ul>
+          </>
+        )}
+        <p><a href={ctx.href('news')}>{t.allPosts}</a></p>
+      </section>
+    </aside>
+  </div>
+</Layout>

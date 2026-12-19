@@ -1,0 +1,26 @@
+---
+import type { SponsorView } from '../../lib/data';
+
+/** The sponsors' logos, each in its own cell of one ruled frame. */
+interface Props {
+  sponsors: SponsorView[];
+  big?: boolean;
+}
+const { sponsors, big = false } = Astro.props;
+---
+
+<ul class:list={['logos', { 'logos--big': big }]}>
+  {
+    sponsors.map((s) => (
+      <li>
+        {s.href ? (
+          <a href={s.href}>{s.logo ? <img src={s.logo} alt={s.name} width="280" height="100" loading="lazy" /> : s.name}</a>
+        ) : s.logo ? (
+          <img src={s.logo} alt={s.name} width="280" height="100" loading="lazy" />
+        ) : (
+          <span>{s.name}</span>
+        )}
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,114 @@
+---
+import Layout from './Layout.astro';
+import Spotlight from './Spotlight.astro';
+import Board from './Board.astro';
+import Lines from './Lines.astro';
+import Where from './Where.astro';
+import Sponsorlogos from './Sponsorlogos.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const Title = data.spotlight ? 'h2' : 'h1';
+const posts = data.news.slice(0, 3);
+const ROWS = 6;
+/** The first six of both teams together, and behind the picker the first six of each. */
+const first = data.upcoming.slice(0, ROWS);
+const extra = data.teams.flatMap((team) => team.upcoming.slice(0, ROWS)).filter((m) => !first.includes(m)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+const rows = [...first, ...extra];
+---
+
+<Layout ctx={ctx} data={data}>
+  <Spotlight ctx={ctx} data={data} />
+
+  <section class:list={['hero', { 'hero--after': data.spotlight }]}>
+    <div class="container hero__grid">
+      <Title class="hero__title">{data.name}</Title>
+      <div class="hero__text">
+        <p class="lead">{data.tagline}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+          <a class="btn btn--secondary" href={ctx.href('club')}>{t.aboutClub}</a>
+        </div>
+      </div>
+      {data.photo && <img class="hero__photo" src={data.photo} alt={t.heroAlt} width="1561" height="469" sizes="(min-width: 90rem) 1312px, 100vw" />}
+    </div>
+  </section>
+
+  <section class="band departures">
+    <div class="container">
+      <div class="departures__head">
+        <h2>{t.nextMatches}</h2>
+        {rows.length > 0 && (
+          <fieldset class="picker">
+            <legend class="visually-hidden">{c.pick}</legend>
+            <input type="radio" name="line" id="line-all" checked />
+            <label for="line-all">{c.all}</label>
+            {data.teams.map((team) => (
+              <>
+                <input type="radio" name="line" id={`line-${team.key}`} />
+                <label for={`line-${team.key}`}><span class:list={['line', `line--${team.key}`]} aria-hidden="true" />{team.name}</label>
+              </>
+            ))}
+          </fieldset>
+        )}
+      </div>
+      {rows.length > 0 ? <Board ctx={ctx} matches={rows} caption={t.nextMatches} teams limit={ROWS} /> : <p class="empty">{t.noFixtures}</p>}
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container">
+      <h2>{t.twoTeams}</h2>
+      <Lines ctx={ctx} teams={data.teams} />
+    </div>
+  </section>
+
+  <section class="sect sect--news">
+    <div class="container">
+      <div class="head-row">
+        <h2>{t.newsHeading}</h2>
+        <a href={ctx.href('news')}>{t.allPosts}</a>
+      </div>
+      {posts.length === 0 && <p class="empty">{t.noNews}</p>}
+      {
+        posts.length > 0 && (
+          <ul class="index">
+            {posts.map((post) => (
+              <li>
+                <time datetime={post.dateIso}>{post.date}</time>
+                <div>
+                  <h3><a href={ctx.postHref(post.id)}>{post.title}</a></h3>
+                  {post.summary && <p>{post.summary}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container">
+      <Where ctx={ctx} data={data} />
+    </div>
+  </section>
+
+  <section class="sect sect--last">
+    <div class="container">
+      <div class="head-row">
+        <h2>{t.thanksSponsors}</h2>
+        <a href={ctx.href('sponsors')}>{t.allSponsors}</a>
+      </div>
+      {data.sponsors.length > 0 ? <Sponsorlogos sponsors={data.sponsors} /> : <p class="empty">{t.becomeSponsorShort}</p>}
+    </div>
+  </section>
+</Layout>

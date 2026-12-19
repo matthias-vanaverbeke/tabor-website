@@ -1,0 +1,39 @@
+---
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+/** The event in the spotlight as the first screen: the words, beside its poster framed over an ink plate with the days in amber. */
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const c = copy[ctx.lang];
+const s = data.spotlight;
+---
+
+{
+  s && (
+    <section class="spot" aria-labelledby="spot-title">
+      <div class="container spot__grid">
+        <div class="spot__text">
+          <h1 id="spot-title" class="spot__title">{s.title}</h1>
+          <p class="lead"><time datetime={s.startIso}>{s.when}</time>{s.time && `, ${s.time}`}{s.location && `, ${s.location}`}. {s.summary}</p>
+          <p class="actions">{s.facebook ? <a class="btn btn--secondary" href={s.facebook}>{c.spotFacebook}</a> : <a class="btn btn--secondary" href={`mailto:${data.contact.email}`}>{c.spotMail}</a>}</p>
+        </div>
+        <div class="spot__frame">
+          {s.image && <img src={s.image} alt="" width="1640" height="924" fetchpriority="high" />}
+          <ul class="spot__days" aria-hidden="true">
+            {s.days.slice(0, 3).map((d) => (
+              <li>
+                <b>{d.day}</b>
+                <span>{d.weekday}{' '}{d.month}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}

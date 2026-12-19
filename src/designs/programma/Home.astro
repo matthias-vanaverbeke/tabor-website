@@ -1,0 +1,93 @@
+---
+import Layout from './Layout.astro';
+import Spotlight from './Spotlight.astro';
+import Sheet from './Sheet.astro';
+import TeamCells from './TeamCells.astro';
+import NewsList from './NewsList.astro';
+import Logos from './Logos.astro';
+import type { Ctx } from '../../lib/ctx';
+import type { SiteData } from '../../lib/data';
+import { copy } from './copy';
+
+interface Props {
+  ctx: Ctx;
+  data: SiteData;
+}
+const { ctx, data } = Astro.props;
+const t = ctx.t;
+const c = copy[ctx.lang];
+const k = data.contact;
+const Title = data.spotlight ? 'h2' : 'h1';
+---
+
+<Layout ctx={ctx} data={data}>
+  <Spotlight ctx={ctx} data={data} />
+
+  <section class="cover">
+    <div class="container">
+      <div class="cover__box">
+        {data.photo && <img class="cover__photo mono" src={data.photo} alt={t.heroAlt} width="1561" height="469" loading={data.spotlight ? 'lazy' : 'eager'} />}
+        <div class="cover__text">
+          <Title class="cover__title">{data.name}</Title>
+          <div class="cover__side">
+            <p class="lead">{data.tagline}</p>
+            <div class="actions">
+              <a class="btn btn--primary" href={ctx.href('contact')}>{t.joinUs}</a>
+              <a class="btn" href={ctx.href('club')}>{t.aboutClub}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="season">
+    <div class="container">
+      <div class="head-split">
+        <h2>{c.sheet}</h2>
+        <p class="lead">{c.sheetLine}</p>
+      </div>
+      {data.upcoming.length > 0 ? <Sheet ctx={ctx} data={data} /> : <p class="empty">{t.noFixtures}</p>}
+    </div>
+  </section>
+
+  <section class="teams">
+    <div class="container">
+      <h2>{c.teams}</h2>
+      <TeamCells ctx={ctx} data={data} />
+    </div>
+  </section>
+
+  <section class="latest">
+    <div class="container latest__grid">
+      <div class="latest__head">
+        <h2>{t.nav.news}</h2>
+        <a href={ctx.href('news')}>{t.allPosts}</a>
+      </div>
+      <NewsList ctx={ctx} posts={data.news.slice(0, 3)} brief />
+    </div>
+  </section>
+
+  <section class="thanks">
+    <div class="container thanks__box">
+      <div class="thanks__text">
+        <h2 class="thanks__title">{t.thanksSponsors}</h2>
+        <a href={ctx.href('sponsors')}>{t.allSponsors}</a>
+      </div>
+      <Logos ctx={ctx} data={data} />
+    </div>
+  </section>
+
+  <section class="join band--ink">
+    <div class="container join__grid">
+      <div class="join__text">
+        <h2>{c.join}</h2>
+        <p class="lead">{c.joinLine}</p>
+      </div>
+      <dl class="join__cells">
+        {k.email && <div><dt class="label">{t.email}</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>}
+        {k.addressLines.length > 0 && <div><dt class="label">{t.ground}</dt><dd>{k.addressLines.map((l) => <span>{l}</span>)}<a href={k.mapLink}>{t.openMaps}</a></dd></div>}
+      </dl>
+    </div>
+  </section>
+</Layout>
