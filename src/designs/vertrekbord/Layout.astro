@@ -58,7 +58,6 @@ const pageTitle = title ? `${title} | ${data.name}` : `${data.name}, ${data.tagl
 
     <footer class="foot">
       <div class="container">
-        <p class="foot__statement">{c.statement}</p>
         <ul class="foot__links">
           {ctx.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           {data.teams.map((team) => <li><a href={team.rbfa}>{team.name}{' '}{t.onRbfa}</a></li>)}

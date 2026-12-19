@@ -1,5 +1,5 @@
 /* Hallmark · shape: Letter, opened as a timetable · genre: modern-minimal · theme: Wayfind (by request) · job: join · draw: 458ac5
- * hero: Banner · nav: ink signage strip of joined cells · footer: statement · imagery: photographs, the club's own 1 and the event poster · signature: the departure board, both teams' next matches with the kick-off in amber and a picker per team · wayfind: platform
+ * hero: Banner · nav: ink signage strip of joined cells · footer: index row · imagery: photographs, the club's own 1 and the event poster · signature: the departure board, both teams' next matches with the kick-off in amber and a picker per team · wayfind: platform
  * axes: light/mono/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, a mono line runs wide; the board folds to three lines a match on a phone */
 /* Hallmark · swap: the masthead became a signage strip, since Gazet already carries the masthead and seven destinations read as signs · the letter's prose gave way to the board, the club's matches are the material */
@@ -295,10 +295,9 @@ b { font-weight: 800; }
 .contact__map:focus-within .map { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 60rem) { .contact { grid-template-columns: minmax(0, 1fr); } }
 
-/* the statement: one line, then the links as they stand on a sign */
-.foot { padding-block: var(--space-3xl) var(--space-xl); background: var(--color-ink); color: var(--color-paper); }
-.foot__statement { max-width: 14ch; font-size: var(--text-display-s); font-weight: 800; line-height: 1; letter-spacing: var(--tracking-display); text-wrap: balance; }
-.foot__links { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); list-style: none; margin: var(--space-2xl) 0 var(--space-lg); padding: var(--space-md) 0 0; border-top: var(--rule-bar) solid var(--color-paper); }
+/* the footer: the links as they stand on a sign, then the address */
+.foot { padding-block: var(--space-xl); background: var(--color-ink); color: var(--color-paper); }
+.foot__links { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); list-style: none; margin: 0 0 var(--space-lg); padding: 0; }
 .foot__links a { display: inline-block; padding-block: var(--space-2xs); text-decoration: none; font-size: var(--text-sm); font-weight: 500; }
 .foot a:hover { color: var(--color-accent-2); text-decoration: underline; }
 .foot__line { max-width: none; font-size: var(--text-sm); color: var(--color-on-ink); }

@@ -29,7 +29,6 @@ export const copy: Record<Lang, Record<string, string>> = {
     read: 'Lees het bericht',
     spotFacebook: 'Het evenement op Facebook',
     spotMail: 'Vragen? Mail de secretaris',
-    statement: 'Eindhalte: de kantine',
     designs: 'Alle ontwerpen',
   },
   en: {
@@ -59,7 +58,6 @@ export const copy: Record<Lang, Record<string, string>> = {
     read: 'Read the post',
     spotFacebook: 'The event on Facebook',
     spotMail: 'Questions? Email the secretary',
-    statement: 'Last stop: the clubhouse',
     designs: 'All designs',
   },
 };
