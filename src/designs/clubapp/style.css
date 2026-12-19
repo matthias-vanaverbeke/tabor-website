@@ -37,5 +37,8 @@ html, body { overflow-x: clip; }
   .club-post { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
   .club-post__aside { position: sticky; top: calc(var(--spacing-10, 4rem) + var(--spacing-8, 2rem)); }
 }
+/* The summary is the lead under the title on one column; with the side column it sits there only, under In brief. */
+@media (min-width: 60rem) { .club-post__lead { display: none; } }
+@media not all and (min-width: 60rem) { .club-post__brief { display: none; } }
 /* The seven menu items wrap onto extra rows on a phone (no script, so no drawer); a bar that tall scrolls away with the page instead of sticking. */
 @media (max-width: 48rem) { .astryx-app-shell-header { position: static !important; } }

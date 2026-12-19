@@ -369,16 +369,16 @@ function Post({ m, postId, children }: { m: Model; postId: string; children?: Re
     <VStack gap={6}>
       <VStack gap={3} maxWidth={880}>
         <Heading level={1} type="display-2">{p.title}</Heading>
-        {p.summary && <Text type="large" as="p" textWrap="pretty">{p.summary}</Text>}
+        {p.summary && <Text className="club-post__lead" type="large" as="p" textWrap="pretty">{p.summary}</Text>}
         <Text type="supporting" as="p" hasTabularNumbers><time dateTime={p.dateIso}>{p.date}</time></Text>
       </VStack>
-      {p.image && (
-        <Card padding={0}>
-          <img className="club-photo" src={p.image} alt="" width={1200} height={800} />
-        </Card>
-      )}
       <Grid className="club-post" gap={10} align="start">
         <VStack gap={6} hAlign="start">
+          {p.image && (
+            <Card padding={0} width="100%">
+              <img className="club-photo" src={p.image} alt="" width={1200} height={800} />
+            </Card>
+          )}
           {m.lang === 'en' && !p.english && <Text as="p" color="secondary">{m.t.onlyDutch}</Text>}
           <Section variant="transparent" padding={0}>
             <article className="club-prose" lang={p.english ? undefined : 'nl'}>{children}</article>
@@ -386,7 +386,7 @@ function Post({ m, postId, children }: { m: Model; postId: string; children?: Re
           <Link href={m.hrefs.news} isStandalone>{m.t.backToNews}</Link>
         </VStack>
         <VStack as="aside" className="club-post__aside" gap={8}>
-          <Card padding={5} variant="muted">
+          <Card className="club-post__brief" padding={5} variant="muted">
             <VStack gap={2}>
               <Heading level={2}>{m.t.inBrief}</Heading>
               {p.summary && <Text as="p">{p.summary}</Text>}
