@@ -1,4 +1,10 @@
 {
   "intro": "FC Tabor Heverlee is een voetbalclub voor liefhebbers. We spelen met twee ploegen: een eerste ploeg en een veteranenploeg.\nOnze thuiswedstrijden spelen we op het terrein aan de Sint-Jansbergsesteenweg in Heverlee. ",
-  "introEn": "FC Tabor Heverlee is a football club for people who play for the love of it. We have two teams: a first team and a veterans team.\nWe play our home matches at the ground on Sint-Jansbergsesteenweg in Heverlee. "
+  "introEn": "FC Tabor Heverlee is a football club for people who play for the love of it. We have two teams: a first team and a veterans team.\nWe play our home matches at the ground on Sint-Jansbergsesteenweg in Heverlee. ",
+  "facts": [
+    {
+      "label": "Oprichting",
+      "value": "1969"
+    }
+  ]
 }
