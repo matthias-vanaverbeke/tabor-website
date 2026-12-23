@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T09:03:38.479Z",
+  "updated": "2026-12-23T11:32:02.209Z",
   "fixtures": [
     {
       "date": "2026-09-05",
@@ -113,7 +113,7 @@
     },
     {
       "date": "2027-01-09",
-      "time": "14:30",
+      "time": "13:00",
       "home": "FC Tabor Heverlee",
       "away": "VK Heuvel-lo",
       "homeGoals": null,
