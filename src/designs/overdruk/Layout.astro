@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/util';
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/archivo-narrow/600.css';
@@ -30,7 +31,7 @@ const season = `${startYear}–${String(startYear + 1).slice(2)}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description ?? data.description} />
-    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="icon" type="image/png" href={url('/icon-fc-tabor.png')} />
     <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
     <meta name="generator" content={Astro.generator} />
   </head>

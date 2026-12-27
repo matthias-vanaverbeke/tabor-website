@@ -42,7 +42,7 @@ export function makeCtx(lang: Lang, design: string, page: Page, opts: { altPath?
     href,
     postHref: (id) => url(`/${design}${routes.news[lang]}${id}/`),
     other: { lang: otherLang, label: t.other, href: url(`/${design}${opts.altPath ?? routes[page][otherLang]}`) },
-    chooser: url(lang === 'nl' ? '/' : '/en/'),
+    chooser: url(`${design.startsWith('backup/') ? '/backup' : ''}${lang === 'nl' ? '/' : '/en/'}`),
     home: href('home'),
     year: new Date().getFullYear(),
   };

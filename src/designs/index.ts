@@ -17,4 +17,8 @@ export interface DesignMeta {
   theme: string;
 }
 
-export const designList: DesignMeta[] = [speeldag, gazet, kantine, avondmatch, clubapp, affiche, overdruk, vertrekbord];
+/** The designs on the chooser, in the order they are numbered there. */
+export const designList: DesignMeta[] = [speeldag, kantine, avondmatch, clubapp, affiche, vertrekbord];
+
+/** Designs set aside after the first selection: still built, under /backup/<slug>/, listed only on /backup/ and not linked from the chooser. */
+export const backupList: DesignMeta[] = [gazet, overdruk];

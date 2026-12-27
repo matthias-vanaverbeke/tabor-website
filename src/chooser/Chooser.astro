@@ -2,22 +2,26 @@
 import '@fontsource-variable/albert-sans';
 import './style.css';
 import site from '../data/site.json';
-import { designList } from '../designs';
+import { designList, backupList } from '../designs';
 import { url } from '../lib/util';
 import { pick, type Lang } from '../i18n';
 import { copy } from './copy';
 
 interface Props {
   lang: Lang;
+  /** The page of designs set aside, at /backup/. */
+  backup?: boolean;
 }
-const { lang } = Astro.props;
-const c = copy[lang];
+const { lang, backup = false } = Astro.props;
+const c = backup ? { ...copy[lang], ...copy[lang].backup } : copy[lang];
+const list = backup ? backupList : designList;
+const base = backup ? '/backup' : '';
 const other: Lang = lang === 'nl' ? 'en' : 'nl';
-const otherHref = url(other === 'nl' ? '/' : '/en/');
+const otherHref = url(`${base}${other === 'nl' ? '/' : '/en/'}`);
 const skillNames: Record<string, string> = { hallmark: 'Hallmark', unslop: 'Unslop', '21st': '21st', hairline: 'Hairline', astryx: 'Astryx' };
-const designs = designList.map((d) => ({
+const designs = list.map((d) => ({
   ...d,
-  href: url(lang === 'nl' ? `/${d.slug}/` : `/${d.slug}/en/`),
+  href: url(`${base}/${d.slug}/${lang === 'nl' ? '' : 'en/'}`),
   shot: url(`/media/ontwerpen/${d.slug}.jpg`),
   phone: url(`/media/ontwerpen/${d.slug}-phone.jpg`),
 }));

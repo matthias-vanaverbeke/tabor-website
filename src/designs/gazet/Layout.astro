@@ -7,7 +7,7 @@ import '@fontsource/libre-franklin/500.css';
 import './style.css';
 import type { Ctx } from '../../lib/ctx';
 import type { SiteData } from '../../lib/data';
-import { fmtDate } from '../../lib/util';
+import { fmtDate, url } from '../../lib/util';
 import { copy } from './copy';
 
 interface Props {
@@ -30,7 +30,7 @@ const today = fmtDate(new Date(), true, ctx.lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description ?? data.description} />
-    <link rel="icon" type="image/png" href={ctx.home.replace(/\/[^/]+\/$/, '/') + 'icon-fc-tabor.png'} />
+    <link rel="icon" type="image/png" href={url('/icon-fc-tabor.png')} />
     <link rel="alternate" hreflang={ctx.other.lang} href={ctx.other.href} />
     <meta name="generator" content={Astro.generator} />
   </head>

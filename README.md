@@ -10,18 +10,18 @@ Astro site for the club, deployed to GitHub Pages and edited through [Pages CMS]
 
 ## Designs
 
-The site currently ships eight complete designs so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
+The site currently ships six designs on the chooser, numbered in this order, so the club can pick one. The root page (`/` and `/en/`) is the chooser; each design lives under its own prefix and holds every page in Dutch and English:
 
 | Prefix | Name | Built with |
 | --- | --- | --- |
 | `/speeldag/` | Speeldag | Hallmark theme Sport |
-| `/gazet/` | Gazet | Hallmark theme Newsprint |
 | `/kantine/` | Kantine | Hallmark theme Hum |
 | `/avondmatch/` | Avondmatch | Hallmark theme Midnight |
 | `/clubapp/` | Clubapp | Astryx (Meta's design system), theme Butter |
 | `/affiche/` | Affiche | Hallmark theme Broadside |
-| `/overdruk/` | Overdruk | Hallmark theme Overprint |
 | `/vertrekbord/` | Vertrekbord | Hallmark theme Wayfind |
+
+Two designs fell out of the first selection and are kept as backups under `/backup/` (listed at `/backup/` and `/backup/en/`, not linked from the chooser): `/backup/gazet/` (Gazet, Hallmark theme Newsprint) and `/backup/overdruk/` (Overdruk, Hallmark theme Overprint). `backupList` in `src/designs/index.ts` holds them; moving a design between `designList` and `backupList` (and its route folder between `src/pages/` and `src/pages/backup/`) brings it back or sets it aside.
 
 How it fits together:
 

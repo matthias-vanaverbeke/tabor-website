@@ -4,11 +4,11 @@
 import '@fontsource-variable/albert-sans';
 import '../chooser/style.css';
 import site from '../data/site.json';
-import { designList } from '../designs';
+import { designList, backupList } from '../designs';
 import { url } from '../lib/util';
 
 const home = url('/');
-const slugs = designList.map((d) => d.slug);
+const slugs = [...designList.map((d) => d.slug), ...backupList.map((d) => `backup/${d.slug}`)];
 ---
 
 <!doctype html>
@@ -44,8 +44,9 @@ const slugs = designList.map((d) => d.slug);
     </footer>
     <script is:inline define:vars={{ home, slugs }}>
       const parts = location.pathname.slice(home.length).split('/').filter(Boolean);
-      const design = slugs.includes(parts[0]) ? parts[0] : null;
-      const en = parts[design ? 1 : 0] === 'en';
+      const two = parts.slice(0, 2).join('/');
+      const design = slugs.includes(two) ? two : slugs.includes(parts[0]) ? parts[0] : null;
+      const en = parts[design ? design.split('/').length : 0] === 'en';
       if (en) {
         document.documentElement.lang = 'en';
         document.title = document.title.replace('Pagina niet gevonden', 'Page not found');
